@@ -1,27 +1,10 @@
-name: Deploy web booking form
-
-# هر بار که این برنچ آپدیت شود، این Workflow به‌صورت خودکار:
-#   ۱) کد Flutter را با مقادیر Supabase از GitHub Secrets می‌سازد (flutter build web)
-#   ۲) خروجی build/web را روی GitHub Pages منتشر می‌کند
-#
-# قبل از اولین اجرا باید انجام شود:
-#   1) Settings → Secrets and variables → Actions → New repository secret
-#      سه مقدار زیر را اضافه کنید:
-#        SUPABASE_URL
-#        SUPABASE_PUBLISHABLE_KEY
-#        PUBLIC_SLUG
-#   2) Settings → Pages → Build and deployment → Source: "GitHub Actions"
-#   3) اگر دامنه اختصاصی دارید BASE_HREF را "/" بگذارید (پیش‌فرض).
-#      اگر فقط از آدرس پیش‌فرض usernname.github.io/REPO استفاده می‌کنید،
-#      BASE_HREF را به "/Nobat_pwa_single/" تغییر دهید.
+name: Build and deploy Flutter web
 
 on:
   push:
-    branches: [solo-salon]
-  workflow_dispatch: {}
-
-env:
-  BASE_HREF: "/"
+    branches:
+      - solo-salon
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,41 +12,68 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
   build:
+    name: Build Flutter web
     runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      PUBLIC_SLUG: ${{ vars.PUBLIC_SLUG }}
+      SUPABASE_ENABLED: "true"
+      BASE_HREF: "/nobat_pwa_solo/"
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.50.1"
           channel: stable
+          cache: true
 
-      - run: flutter pub get
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Validate deployment configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL" || { echo "Missing Environment secret: SUPABASE_URL"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "Missing Environment secret: SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          test -n "$PUBLIC_SLUG" || { echo "Missing Environment variable: PUBLIC_SLUG"; exit 1; }
+          [[ "$SUPABASE_URL" == https://*.supabase.co ]] || { echo "SUPABASE_URL format is invalid"; exit 1; }
+          [[ "$SUPABASE_PUBLISHABLE_KEY" == sb_publishable_* ]] || { echo "Expected a Supabase Publishable key (sb_publishable_...)"; exit 1; }
 
       - name: Build web
+        shell: bash
         run: |
-          flutter build web --release \
-            --base-href "${BASE_HREF}" \
-            --dart-define=SUPABASE_ENABLED=true \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }} \
-            --dart-define=PUBLIC_SLUG=${{ secrets.PUBLIC_SLUG }}
+          set -euo pipefail
+          flutter build web --release --no-tree-shake-icons \
+            --base-href "$BASE_HREF" \
+            --dart-define=SUPABASE_ENABLED="$SUPABASE_ENABLED" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=PUBLIC_SLUG="$PUBLIC_SLUG"
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Deploy Pages artifact
+        id: deployment
         uses: actions/deploy-pages@v4

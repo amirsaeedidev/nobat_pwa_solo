@@ -7,16 +7,17 @@ import '../../../../data/models/dashboard_stats.dart';
 
 /// Compatibility adapter; rendering is delegated to the shared chart layer.
 class RevenueBarChart extends StatelessWidget {
-  const RevenueBarChart({super.key, required this.data, this.height = 190, this.onPointTap});
+  const RevenueBarChart({super.key, required this.data, this.height = 190, this.onPointTap, this.axisLabels});
   final List<RevenuePoint> data;
   final double height;
   final ValueChanged<int>? onPointTap;
+  final List<String>? axisLabels;
 
   @override
   Widget build(BuildContext context) => AppChart(
     type: AppChartType.bar,
     height: height,
-    points: [for (final item in data) AppChartPoint(label: item.label, value: item.value)],
+    points: [for (var i = 0; i < data.length; i++) AppChartPoint(label: data[i].label, displayLabel: axisLabels != null && i < axisLabels!.length ? axisLabels![i] : null, value: data[i].value)],
     valueFormatter: (value) => Fmt.compactMoney(value.toDouble()),
     showLegend: false,
     onPointTap: (label, series, value) {
@@ -28,11 +29,12 @@ class RevenueBarChart extends StatelessWidget {
 
 /// Line chart with optional second repository-backed series for comparisons.
 class RevenueLineChart extends StatelessWidget {
-  const RevenueLineChart({super.key, required this.data, this.height = 180, this.showSecondary = false, this.onPointTap});
+  const RevenueLineChart({super.key, required this.data, this.height = 180, this.showSecondary = false, this.onPointTap, this.axisLabels});
   final List<RevenuePoint> data;
   final double height;
   final bool showSecondary;
   final ValueChanged<int>? onPointTap;
+  final List<String>? axisLabels;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,7 @@ class RevenueLineChart extends StatelessWidget {
     return AppChart(
       type: AppChartType.line,
       height: height,
-      points: [for (final item in data) AppChartPoint(label: item.label, value: item.value)],
+      points: [for (var i = 0; i < data.length; i++) AppChartPoint(label: data[i].label, displayLabel: axisLabels != null && i < axisLabels!.length ? axisLabels![i] : null, value: data[i].value)],
       series: [
         AppChartSeries(name: 'درآمد', color: palette.primary,
           values: [for (final item in data) item.value]),

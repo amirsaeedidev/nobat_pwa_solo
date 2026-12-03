@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
+import '../../../../core/utils/fa_num.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_page.dart';
@@ -41,7 +42,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     super.dispose();
   }
 
-  double? _number(String value) => double.tryParse(value.trim().replaceAll(',', '.'));
+  double? _number(String value) => double.tryParse(FaNum.toLatin(value.trim()).replaceAll(',', '.'));
 
   Future<void> _save() async {
     final lat = _number(_latitude.text);

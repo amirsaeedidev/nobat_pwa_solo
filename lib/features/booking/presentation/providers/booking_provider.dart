@@ -479,6 +479,32 @@ class BookingProvider extends DbBoundProvider {
     notifyListeners();
   }
 
+  Future<List<DateTime>> unavailableStartsForReschedule(Appointment appointment, JalaliDate date) async {
+    if (isPublicMode) {
+      final availability = await _publicBooking!.fetchAvailability(
+        serviceId: appointment.serviceIds.first,
+        date: date.toDateTime(),
+      );
+      return availability.slots.where((slot) => !slot.isAvailable).map((slot) => slot.startsAt).toList();
+    }
+    final existing = await _appointments.fetchForDay(date.toDateTime(), employeeId: appointment.employeeId);
+    final starts = <DateTime>[];
+    for (var hour = 8; hour < 21; hour++) {
+      for (final minute in const [0, 15, 30, 45]) {
+        final start = date.toDateTime().add(Duration(hours: hour, minutes: minute));
+        final end = start.add(Duration(minutes: appointment.durationMinutes));
+        final conflict = existing.any((item) {
+          if (item.id == appointment.id ||
+              item.status == AppointmentStatus.cancelled ||
+              item.status == AppointmentStatus.rejected) return false;
+          return item.startAt.isBefore(end) && start.isBefore(item.endAt);
+        });
+        if (conflict || start.isBefore(DateTime.now())) starts.add(start);
+      }
+    }
+    return starts;
+  }
+
   Future<bool> customerReschedule(Appointment appointment, DateTime newStart) async {
     try {
       if (isPublicMode) {

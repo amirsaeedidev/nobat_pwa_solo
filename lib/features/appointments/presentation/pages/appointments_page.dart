@@ -74,12 +74,12 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
-              _AppointmentStatusChip(label: 'همه', count: db.appointments.length, selected: provider.filter.status == null, color: pal.primaryBright, onTap: () => provider.setStatus(null)),
+              _AppointmentStatusChip(label: 'همه', count: provider.page.total, selected: provider.filter.status == null, color: pal.primaryBright, onTap: () => provider.setStatus(null)),
               const SizedBox(width: 7),
               for (final status in AppointmentStatus.values) ...[
                 _AppointmentStatusChip(
                   label: status.label,
-                  count: db.appointments.where((a) => a.status == status).length,
+                  count: provider.items.where((a) => a.status == status).length,
                   selected: provider.filter.status == status,
                   color: status.color,
                   onTap: () => provider.setStatus(status),

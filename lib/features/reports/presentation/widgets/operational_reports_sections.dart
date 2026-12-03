@@ -120,7 +120,7 @@ class OperationalReportsSections extends StatelessWidget {
       AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SectionHeader(title: 'گزارش و رفتار مشتریان', subtitle: 'وفاداری از تعداد مراجعات تکمیل‌شده در کل تاریخچه و غیرفعالی از آخرین مراجعه محاسبه می‌شود.'),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        _SegmentMetricGrid(children: [
           _SegmentMetric(label: 'مشتری جدید', value: analytics.newCustomers, color: pal.info),
           _SegmentMetric(label: 'مشتری قدیمی', value: analytics.oldCustomers, color: pal.primaryBright),
           _SegmentMetric(label: 'وفادار (۴ مراجعه+)', value: analytics.loyalCustomers, color: pal.success),
@@ -128,7 +128,7 @@ class OperationalReportsSections extends StatelessWidget {
           _SegmentMetric(label: 'در معرض ریزش (۶۰ تا ۸۹ روز)', value: analytics.atRiskCustomers, color: pal.warning),
         ]),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        _SegmentMetricGrid(children: [
           _SegmentMetric(label: 'نرخ بازگشت در بازه', value: analytics.repeatCustomerRate, percent: true, color: pal.success),
           _SegmentMetric(label: 'میانگین فاصله مراجعات', value: averageGap ?? 0, suffix: 'روز', decimal: true, color: pal.info),
         ]),
@@ -186,7 +186,7 @@ class OperationalReportsSections extends StatelessWidget {
       AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SectionHeader(title: 'تحلیل نوبت‌ها', subtitle: 'نرخ‌ها از مجموع نوبت‌های منطبق با فیلترها محاسبه می‌شوند.'),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        _SegmentMetricGrid(children: [
           _SegmentMetric(label: 'ثبت‌شده', value: total, color: pal.primaryBright),
           _SegmentMetric(label: 'تکمیل‌شده', value: completed, color: pal.success),
           _SegmentMetric(label: 'لغوشده', value: cancelled, color: pal.danger),
@@ -323,6 +323,22 @@ class _AppointmentReportTableState extends State<_AppointmentReportTable> {
   }
 }
 
+class _SegmentMetricGrid extends StatelessWidget {
+  const _SegmentMetricGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => GridView.count(
+    crossAxisCount: constraints.maxWidth < 220 ? 1 : 2,
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    crossAxisSpacing: 8,
+    mainAxisSpacing: 8,
+    childAspectRatio: 2.2,
+    children: children,
+  ));
+}
+
 class _SegmentMetric extends StatelessWidget {
   const _SegmentMetric({
     required this.label, required this.value, required this.color,
@@ -335,7 +351,7 @@ class _SegmentMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minWidth: 125, maxWidth: 210),
+    width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.08),

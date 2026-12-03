@@ -317,13 +317,8 @@ class SupabaseDashboardRepository implements DashboardRepository {
       ));
     }
 
-    // Allocate each completed appointment's net receipts to its immutable
-    // service snapshots by their booked price weights.
-    final paidByAppointment = <String, int>{};
-    for (final payment in payments) {
-      paidByAppointment[payment.appointmentId] =
-          (paidByAppointment[payment.appointmentId] ?? 0) + payment.signedAmount;
-    }
+    // Allocate each completed appointment's recognized revenue to its
+    // immutable service snapshots by their booked price weights.
     final serviceTotals = <String, ({
       String name, num revenue, int count, num priceTotal,
       num directCostTotal, int knownCosts, Map<DateTime, num> trendRevenue,

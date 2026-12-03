@@ -39,4 +39,14 @@ void main() {
   test('نام روز هفته', () {
     expect(JalaliDate(1405, 8, 21).weekdayName, isNotEmpty);
   });
+  test('تقویم ماه همیشه ۴۲ خانه پیوسته و هم‌تراز با شنبه دارد', () {
+    final month = JalaliDate(1405, 8, 1);
+    final cells = jalaliMonthGrid(month);
+    expect(cells, hasLength(42));
+    expect(cells[month.weekday].sameDay(month), isTrue);
+    for (var i = 1; i < cells.length; i++) {
+      expect(cells[i].sameDay(cells[i - 1].addDays(1)), isTrue);
+    }
+  });
+
 }

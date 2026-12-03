@@ -30,14 +30,17 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // Bounded frames avoid hanging on continuous glass/shimmer tickers.
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump();
 
     expect(find.text('افزودن محدودیت تاریخ‌دار'), findsOneWidget);
     expect(find.text('محدودیت تاریخ‌داری ثبت نشده است.'), findsOneWidget);
     expect(find.byType(ErrorWidget), findsNothing);
 
     await tester.tap(find.text('افزودن محدودیت تاریخ‌دار'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump();
 
     expect(find.text('انتخاب تاریخ محدودیت'), findsOneWidget);
     expect(tester.takeException(), isNull);

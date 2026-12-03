@@ -47,7 +47,7 @@ class AppTopBar extends StatelessWidget {
     return LiquidGlassLayer(
       settings: LiquidGlassSettings.ios27Regular(
         brightness: Theme.of(context).brightness,
-        tintAmount: 0.46,
+        tintAmount: 0.38,
       ),
       defaultAppearance: LiquidGlassAppearance.ios27Regular(
         brightness: Theme.of(context).brightness,
@@ -63,14 +63,14 @@ class AppTopBar extends StatelessWidget {
         ],
         child: Container(
           decoration: BoxDecoration(
-            color: pal.backgroundAlt.withValues(alpha: 0.085),
+            color: pal.backgroundAlt.withValues(alpha: 0.13),
             border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
             borderRadius: BorderRadius.circular(22),
           ),
           child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(narrowHeader ? 12 : 14, 8, narrowHeader ? 12 : 14, 10),
+          padding: EdgeInsets.fromLTRB(narrowHeader ? 12 : 14, 1, narrowHeader ? 12 : 14, 10),
           child: Column(
             children: [
               if (showLogo)
@@ -91,7 +91,7 @@ class AppTopBar extends StatelessWidget {
                       else
                         const Spacer(),
                       if (onSearch != null && !narrowHeader) ...[
-                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 30, tooltip: 'جست‌وجوی سراسری', onTap: onSearch),
+                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 27, tooltip: 'جست‌وجوی سراسری', onTap: onSearch),
                       ],
                       if (onBell != null) ...[
                         CircleIconButton(

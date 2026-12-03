@@ -46,6 +46,13 @@ class ReportsPage extends StatelessWidget {
     final provider = context.watch<ReportsProvider>();
     final pal = context.pal;
     final db = context.watch<AppDatabase>();
+    final chartStart = provider.range.jalaliStart;
+    final chartEnd = provider.range.jalaliEnd;
+    final chartMonthLabel = chartStart.year == chartEnd.year && chartStart.month == chartEnd.month
+        ? '${chartStart.monthName} ${FaNum.ofInt(chartStart.year)}'
+        : '${chartStart.monthName} ${FaNum.ofInt(chartStart.year)} تا ${chartEnd.monthName} ${FaNum.ofInt(chartEnd.year)}';
+    final chartDayLabels = [for (final point in provider.analytics.trend)
+      FaNum.ofInt(JalaliDate.fromDateTime(point.start).day)];
     final dayIso = GoRouterState.of(context).uri.queryParameters['date'];
     final selectedDay = dayIso == null ? null : JalaliDate.parseIso(dayIso);
     final canViewAll = db.hasPermission('appointments.view_all');
@@ -159,10 +166,14 @@ class ReportsPage extends StatelessWidget {
                             onSelected: (_) => provider.setPeriod(period),
                             visualDensity: VisualDensity.compact,
                           ),
-                        ActionChip(
-                          avatar: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 16),
-                          label: Text(provider.period == ReportPeriod.custom ? provider.range.label : 'انتخاب بازه دلخواه'),
-                          onPressed: () => _selectCustomRange(context, provider),
+                        SizedBox(
+                          height: 48,
+                          child: OutlinedButton.icon(
+                            icon: const HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, size: 19),
+                            label: Text(provider.period == ReportPeriod.custom ? provider.range.label : 'انتخاب بازه دلخواه'),
+                            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 18)),
+                            onPressed: () => _selectCustomRange(context, provider),
+                          ),
                         ),
                       ]),
                       const SizedBox(height: 8),
@@ -258,7 +269,7 @@ class ReportsPage extends StatelessWidget {
                               ReportsPhaseFivePanel(database: db, provider: provider),
                     const SizedBox(height: 12),
                     Wrap(spacing: 10, runSpacing: 10, children: [
-                      _MetricCard(label: 'درآمد خالص', value: provider.totalRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success),
+                      _MetricCard(label: 'درآمد خالص', value: provider.totalRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success, width: null),
                       _MetricCard(label: 'هزینه ثبت‌شده', value: provider.totalCost, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning),
                       _MetricCard(label: 'سود خالص تخمینی', value: provider.netProfit, money: true, icon: HugeIcons.strokeRoundedChartLineData01, color: provider.netProfit >= 0 ? pal.success : pal.danger),
                       if (canViewOperations) _MetricCard(label: 'تعداد نوبت', value: provider.totalAppointments, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright),
@@ -270,12 +281,14 @@ class ReportsPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const SectionHeader(title: 'روند درآمد و هزینه', subtitle: 'میله‌ها درآمد و خطوط، درآمد و هزینه ثبت‌شده را نشان می‌دهند'),
+                      const SizedBox(height: 4),
+                      Center(child: Text(chartMonthLabel, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: pal.textPrimary))),
                       const SizedBox(height: 8),
                       const _ChartLegend(),
                       const SizedBox(height: 10),
-                      ReportChartEntrance(child: RevenueBarChart(data: provider.revenueSeries, height: 180, onPointTap: (index) => _openDayReport(context, provider, index),)),
+                      ReportChartEntrance(child: RevenueBarChart(data: provider.revenueSeries, height: 180, axisLabels: chartDayLabels, onPointTap: (index) => _openDayReport(context, provider, index),)),
                       const SizedBox(height: 12),
-                      ReportChartEntrance(child: RevenueLineChart(data: provider.revenueSeries, height: 180, showSecondary: true, onPointTap: (index) => _openDayReport(context, provider, index),)),
+                      ReportChartEntrance(child: RevenueLineChart(data: provider.revenueSeries, height: 180, showSecondary: true, axisLabels: chartDayLabels, onPointTap: (index) => _openDayReport(context, provider, index),)),
                     ])),
                     const SizedBox(height: 12),
                     AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -300,22 +313,33 @@ class ReportsPage extends StatelessWidget {
                     AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const SectionHeader(title: 'تحلیل مالی و سود و زیان', subtitle: 'درآمد شناسایی‌شده، مبالغ وصولی و هزینه‌های ثبت‌شده از هم تفکیک شده‌اند'),
                       const SizedBox(height: 10),
-                      Wrap(spacing: 9, runSpacing: 9, children: [
+                      LayoutBuilder(builder: (context, constraints) {
+                        final columns = constraints.maxWidth < 360 ? 1 : 2;
+                        return GridView.count(
+                          crossAxisCount: columns,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisSpacing: 9,
+                          mainAxisSpacing: 9,
+                          childAspectRatio: columns == 1 ? 3.0 : 2.35,
+                          children: [
                         GestureDetector(onTap: () => _showFinanceSheet(context, 'جزئیات درآمد ناخالص', [
                           'مبلغ ناخالص خدمات تکمیل‌شده: ${Fmt.compactMoney(provider.analytics.grossRevenue)}',
                           'تخفیف و برگشت ثبت‌شده: ${Fmt.compactMoney(provider.analytics.discounts)}',
-                        ]), child: _MetricCard(label: 'درآمد ناخالص', value: provider.analytics.grossRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.primaryBright)),
-                        _MetricCard(label: 'تخفیف‌ها', value: provider.analytics.discounts, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.warning),
+                        ]), child: _MetricCard(label: 'درآمد ناخالص', value: provider.analytics.grossRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.primaryBright), width: null),
+                        _MetricCard(label: 'تخفیف‌ها', value: provider.analytics.discounts, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.warning, width: null),
                         GestureDetector(onTap: () => _showFinanceSheet(context, 'جزئیات درآمد خالص', [
                           for (final item in provider.analytics.services) '${item.name} · ${item.count} نوبت · ${Fmt.compactMoney(item.revenue)}',
                         ]), child: _MetricCard(label: 'درآمد خالص', value: provider.analytics.netRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success)),
-                        GestureDetector(onTap: () => _showPaymentSheet(context, db, provider), child: _MetricCard(label: 'وصول‌شده', value: provider.analytics.collectedRevenue, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.info)),
+                        GestureDetector(onTap: () => _showPaymentSheet(context, db, provider), child: _MetricCard(label: 'وصول‌شده', value: provider.analytics.collectedRevenue, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.info), width: null),
                         GestureDetector(onTap: () => _showFinanceSheet(context, 'مطالبات مشتریان', [
                           for (final item in provider.analytics.customerDebts) '${item.customerName} · ${item.appointmentCount} نوبت · ${Fmt.compactMoney(item.amount)}',
                           for (final item in provider.analytics.partialPayments) 'پرداخت ناقص: ${item.description} · ${Fmt.compactMoney(item.signedAmount)}',
-                        ]), child: _MetricCard(label: 'مطالبات', value: provider.analytics.receivables, money: true, icon: HugeIcons.strokeRoundedAppointment01, color: pal.warning)),
-                        _MetricCard(label: 'سهم مجموعه', value: provider.analytics.companyShare, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.primaryBright),
-                      ]),
+                        ]), child: _MetricCard(label: 'مطالبات', value: provider.analytics.receivables, money: true, icon: HugeIcons.strokeRoundedAppointment01, color: pal.warning), width: null),
+                        _MetricCard(label: 'سهم مجموعه', value: provider.analytics.companyShare, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.primaryBright, width: null),
+                          ],
+                        );
+                      }),
                       const SizedBox(height: 12),
                       LayoutBuilder(builder: (context, constraints) {
                         final methodEntries = provider.analytics.paymentsByMethod.entries.toList();

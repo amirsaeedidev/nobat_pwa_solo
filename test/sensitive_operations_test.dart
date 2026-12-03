@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'support/test_seed.dart';
 import 'package:provider/provider.dart';
 
@@ -28,6 +29,7 @@ import 'package:datetime/data/models/service.dart';
 import 'package:datetime/data/models/employee_wallet.dart';
 import 'package:datetime/data/models/employee_hr.dart';
 import 'package:datetime/data/repositories/operations_repository.dart';
+import 'package:datetime/data/repositories/supabase_employee_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -695,7 +697,10 @@ class ActivityLogsPageWithProvider extends StatelessWidget {
   Widget build(BuildContext context) => MultiProvider(
         providers: [
           ChangeNotifierProvider<ActivityProvider>.value(value: provider),
-          ChangeNotifierProvider(create: (_) => NotificationsProvider(db)),
+          ChangeNotifierProvider(create: (_) {
+            final client = SupabaseClient('http://localhost', 'test-anon-key');
+            return NotificationsProvider(db, client, SupabaseEmployeeTenantScope(client));
+          }),
         ],
         child: const ActivityLogsPage(),
       );

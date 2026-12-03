@@ -90,28 +90,12 @@ class _CustomersPageState extends State<CustomersPage> {
             onChanged: provider.search,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: SolidButton(
-                  label: 'پیام همگانی',
-                  icon: Icons.sms_rounded,
-                  color: pal.purple,
-                  height: 50,
-                  onPressed: () => AppToast.show(context, 'ارسال پیام همگانی در فاز بعدی فعال می‌شود'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: SolidButton(
-                  label: 'افزودن مشتری',
-                  icon: Icons.person_add_alt_1_rounded,
-                  gradient: true,
-                  height: 50,
-                  onPressed: () => context.push('/customers/new'),
-                ),
-              ),
-            ],
+          SolidButton(
+            label: 'افزودن مشتری',
+            icon: Icons.person_add_alt_1_rounded,
+            gradient: true,
+            height: 50,
+            onPressed: () => context.push('/customers/new'),
           ),
           const SizedBox(height: 16),
           if (provider.loadNotice != null)

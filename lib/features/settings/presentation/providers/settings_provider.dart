@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,6 +85,9 @@ class SettingsProvider extends DbBoundProvider {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('datetime_form_theme', _formThemeId);
   }
+
+  Future<String> uploadLocationImage(Uint8List bytes, String extension) =>
+      _repository.uploadLocationImage(bytes, extension);
 
   Future<void> saveBusiness(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     _saving = true;

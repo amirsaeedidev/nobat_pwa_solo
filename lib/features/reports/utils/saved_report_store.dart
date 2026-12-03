@@ -79,23 +79,23 @@ class ReportHistorySnapshot {
 /// ذخیره نماهای دلخواه و نسخه‌های تاریخچه گزارش در Supabase؛
 /// هیچ داده‌ای به حافظه محلی دستگاه وابسته نیست.
 class SavedReportStore {
-  SavedReportStore()
-      : _client = SupabaseService.client ??
-            (throw StateError('اتصال Supabase برای ذخیره گزارش در دسترس نیست.'));
+  SavedReportStore() : _client = SupabaseService.client;
 
-  final SupabaseClient _client;
+  final SupabaseClient? _client;
+  SupabaseClient get _clientOrThrow =>
+      _client ?? (throw StateError('اتصال Supabase برای ذخیره گزارش در دسترس نیست.'));
   late final SupabaseEmployeeTenantScope _scope =
-      SupabaseEmployeeTenantScope(_client);
+      SupabaseEmployeeTenantScope(_clientOrThrow);
 
   Future<String> get _businessId => _scope.businessId;
   String get _userId {
-    final id = _client.auth.currentUser?.id;
+    final id = _clientOrThrow.auth.currentUser?.id;
     if (id == null) throw StateError('برای ذخیره گزارش باید وارد حساب کاربری شوید.');
     return id;
   }
 
   Future<List<Map<String, dynamic>>> _load(String kind) async {
-    final rows = await _client
+    final rows = await _clientOrThrow
         .from('saved_report_items')
         .select('id,payload,created_at')
         .eq('business_id', await _businessId)
@@ -112,7 +112,7 @@ class SavedReportStore {
           .toList(growable: false);
 
   Future<void> saveView(SavedReportView view) async {
-    await _client.from('saved_report_items').upsert({
+    await _clientOrThrow.from('saved_report_items').upsert({
       'id': view.id,
       'business_id': await _businessId,
       'user_id': _userId,
@@ -123,7 +123,7 @@ class SavedReportStore {
   }
 
   Future<void> deleteView(String id) async {
-    await _client.from('saved_report_items')
+    await _clientOrThrow.from('saved_report_items')
         .delete()
         .eq('business_id', await _businessId)
         .eq('user_id', _userId)
@@ -147,7 +147,7 @@ class SavedReportStore {
   }
 
   Future<void> addHistory(ReportHistorySnapshot snapshot) async {
-    await _client.from('saved_report_items').insert({
+    await _clientOrThrow.from('saved_report_items').insert({
       'id': snapshot.id,
       'business_id': await _businessId,
       'user_id': _userId,

@@ -257,8 +257,13 @@ async function buildSlots(client: any, business: BusinessContext, serviceId: str
 
   const todayIso = dateOnlyInTimezone(new Date(), business.timezone);
   if (dateIso < todayIso) return { error: "date_out_of_booking_range" as const };
+  // The salon-wide booking window is the hard upper bound; an individual
+  // service may narrow it further but can never expose extra dates.
   const maxAdvance = Math.max(
-    asInt(service.advance_days, business.rules.max_advance_days),
+    Math.min(
+      asInt(service.advance_days, business.rules.max_advance_days),
+      business.rules.max_advance_days,
+    ),
     0,
   );
   const limit = new Date(`${todayIso}T00:00:00Z`);

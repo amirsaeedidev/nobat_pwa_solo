@@ -202,7 +202,6 @@ class SupabaseDashboardRepository implements DashboardRepository {
         method.label: payments.where((p) => p.method == method)
             .fold<int>(0, (s, p) => s + p.signedAmount),
     };
-    final base = ReportAnalytics.empty(range);
     return ReportAnalytics(
       range: range,
       revenue: revenue,

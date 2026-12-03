@@ -304,17 +304,6 @@ class SupabaseDashboardRepository implements DashboardRepository {
         cost: bucketCost,
         appointments: bucketAppointments,
       ));
-      final freshCustomers = customerMetrics.where((customer) {
-        final firstVisit = customer.firstVisitAt;
-        return customer.isNew && firstVisit != null && _inRange(firstVisit, bucket, next);
-      }).length;
-      newCustomerTrend.add(ReportTrendPoint(
-        label: daily ? j.short : j.monthName,
-        start: bucket,
-        revenue: 0,
-        cost: 0,
-        appointments: freshCustomers,
-      ));
     }
 
     // Allocate each completed appointment's recognized revenue to its
@@ -458,6 +447,32 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final loyalCustomers = customerMetrics.where((item) => item.isLoyal).length;
     final inactiveCustomers = customerMetrics.where((item) => item.isInactive).length;
     final atRiskCustomers = customerMetrics.where((item) => item.isAtRisk).length;
+
+    final newCustomerCounts = <DateTime, int>{};
+    for (final customer in customerMetrics.where((item) => item.isNew)) {
+      final firstVisit = customer.firstVisitAt;
+      if (firstVisit == null || !range.contains(firstVisit)) continue;
+      final bucket = daily
+          ? DateTime(firstVisit.year, firstVisit.month, firstVisit.day)
+          : JalaliDate(
+              JalaliDate.fromDateTime(firstVisit).year,
+              JalaliDate.fromDateTime(firstVisit).month,
+              1,
+            ).toDateTime();
+      newCustomerCounts[bucket] = (newCustomerCounts[bucket] ?? 0) + 1;
+    }
+    final sortedNewCustomerBuckets = newCustomerCounts.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    for (final entry in sortedNewCustomerBuckets) {
+      final j = JalaliDate.fromDateTime(entry.key);
+      newCustomerTrend.add(ReportTrendPoint(
+        label: daily ? j.short : j.monthName,
+        start: entry.key,
+        revenue: 0,
+        cost: 0,
+        appointments: entry.value,
+      ));
+    }
 
     final completedGross = completed.fold<num>(0, (sum, appointment) {
       final snapshots = appointment.serviceSnapshots;

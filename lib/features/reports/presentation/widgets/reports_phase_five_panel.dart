@@ -135,8 +135,9 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
       range: a.range.label, createdAt: DateTime.now(), revenue: a.revenue,
       cost: a.cost, appointments: a.totalAppointments,
       accountId: widget.database.currentAccessAccount.id,
-      includesSalary: widget.database.hasPermission('finance.salary.view'),
-      includesCommission: widget.database.hasPermission('finance.commission.view'),
+      // This solo-salon report currently includes operating expenses only.
+      includesSalary: false,
+      includesCommission: false,
     ));
     await _loadStore();
     if (mounted) AppToast.show(context, 'نسخه گزارش در تاریخچه ثبت شد.');

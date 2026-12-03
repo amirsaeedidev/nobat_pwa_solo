@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../models/business_settings.dart';
 
@@ -10,6 +11,8 @@ abstract class BusinessSettingsRepository {
   Future<BusinessSettings> fetchSettings();
 
   Future<void> saveSettings(BusinessSettings settings);
+
+  Future<String> uploadLogo(Uint8List bytes, String extension);
 }
 
 class UnavailableBusinessSettingsRepository implements BusinessSettingsRepository {
@@ -25,4 +28,7 @@ class UnavailableBusinessSettingsRepository implements BusinessSettingsRepositor
 
   @override
   Future<void> saveSettings(BusinessSettings settings) async => throw _unavailable();
+
+  @override
+  Future<String> uploadLogo(Uint8List bytes, String extension) async => throw _unavailable();
 }

@@ -423,7 +423,7 @@ class CalendarHeader extends StatelessWidget {
     final pal = context.pal;
     return Row(
       children: [
-        CircleIconButton(icon: Icons.chevron_right_rounded, size: 34, onTap: onPrevious),
+        CircleIconButton(icon: Icons.chevron_left_rounded, size: 34, onTap: onPrevious),
         const SizedBox(width: 6),
         Expanded(
           child: Center(
@@ -434,7 +434,7 @@ class CalendarHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        CircleIconButton(icon: Icons.chevron_left_rounded, size: 34, onTap: onNext),
+        CircleIconButton(icon: Icons.chevron_right_rounded, size: 34, onTap: onNext),
         const SizedBox(width: 8),
         SoftButton(label: 'امروز', icon: Icons.today_rounded, dense: true, onTap: onToday),
         if (trailing != null) ...[const SizedBox(width: 8), trailing!],

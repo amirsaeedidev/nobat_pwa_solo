@@ -199,6 +199,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     final categories = context.watch<ServicesProvider>().categories;
 
     return PageScaffold(
+      bottomContentPadding: 120,
       title: widget.serviceId == null ? 'خدمت جدید' : 'ویرایش خدمت',
       subtitle: 'تنظیمات قیمت، زمان و قواعد رزرو',
       icon: Icons.content_cut_rounded,
@@ -447,8 +448,10 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                 );
               },
             ),
-            const SizedBox(height: 14),
-            Row(
+            const SizedBox(height: 24),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
               children: [
                 Expanded(
                   flex: 2,
@@ -463,6 +466,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                   ),
                 ),
               ],
+              ),
             ),
           ],
         ),

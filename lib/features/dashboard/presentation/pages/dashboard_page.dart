@@ -58,7 +58,18 @@ class DashboardPage extends StatelessWidget {
           ? const LoadingState(kind: SkeletonKind.dashboard)
           : stats == null
               ? ErrorStateView(kind: provider.failure?.kind ?? AppErrorKind.fetch, description: provider.failure?.persianMessage, onRetry: provider.load)
-              : Column(
+              : TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 1050),
+              curve: Curves.easeOutCubic,
+              builder: (context, progress, child) => Opacity(
+                opacity: progress,
+                child: Transform.translate(
+                  offset: Offset(0, 14 * (1 - progress)),
+                  child: child,
+                ),
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LayoutBuilder(
@@ -97,6 +108,7 @@ class DashboardPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 _PublicBookingLinkCard(url: publicUrl),
               ],
+            ),
             ),
     );
   }

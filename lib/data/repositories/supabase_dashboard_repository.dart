@@ -304,9 +304,9 @@ class SupabaseDashboardRepository implements DashboardRepository {
         cost: bucketCost,
         appointments: bucketAppointments,
       ));
-      final freshCustomers = customers.where((raw) {
-        final created = DateTime.tryParse(raw['created_at']?.toString() ?? '')?.toLocal();
-        return created != null && _inRange(created, bucket, next);
+      final freshCustomers = customerMetrics.where((customer) {
+        final firstVisit = customer.firstVisitAt;
+        return customer.isNew && firstVisit != null && _inRange(firstVisit, bucket, next);
       }).length;
       newCustomerTrend.add(ReportTrendPoint(
         label: daily ? j.short : j.monthName,
@@ -408,42 +408,57 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final now = DateTime.now();
     for (final raw in customers) {
       final id = raw['id'].toString();
-      final visits = (customerVisits[id] ?? <Appointment>[])
+      final lifetimeVisits = (customerVisits[id] ?? <Appointment>[])
+          .where((item) => item.status == AppointmentStatus.completed)
+          .toList()
         ..sort((a, b) => a.startAt.compareTo(b.startAt));
-      final inPeriodVisits = visits.where((item) => range.contains(item.startAt) &&
-          filteredAppointments.any((filtered) => filtered.id == item.id)).toList();
-      final first = visits.isEmpty ? null : visits.first.startAt;
-      final last = visits.isEmpty ? null : visits.last.startAt;
+      final periodVisits = completed.where((item) => item.customerId == id).toList();
+      final firstVisit = lifetimeVisits.isEmpty ? null : lifetimeVisits.first.startAt;
+      final lastVisit = lifetimeVisits.isEmpty ? null : lifetimeVisits.last.startAt;
+      final createdAt = DateTime.tryParse(raw['created_at']?.toString() ?? '')?.toLocal();
+      final firstOrCreated = firstVisit ?? createdAt;
+      final isNew = firstVisit != null
+          ? range.contains(firstVisit)
+          : createdAt != null && range.contains(createdAt);
+      final daysSinceVisit = lastVisit != null
+          ? now.difference(lastVisit).inDays
+          : createdAt == null ? 99999 : now.difference(createdAt).inDays;
       final spend = allPayments.where((item) => item.customerId == id)
           .fold<int>(0, (sum, item) => sum + item.signedAmount);
       final gaps = <int>[];
-      for (var i = 1; i < visits.length; i++) {
-        gaps.add(visits[i].startAt.difference(visits[i - 1].startAt).inDays);
+      for (var i = 1; i < lifetimeVisits.length; i++) {
+        gaps.add(lifetimeVisits[i].startAt.difference(lifetimeVisits[i - 1].startAt).inDays.abs());
       }
       final averageGap = gaps.isEmpty ? null :
           gaps.fold<int>(0, (sum, value) => sum + value) / gaps.length;
       customerMetrics.add(ReportCustomerMetric(
         customerId: id,
         name: customerNames[id] ?? 'مشتری',
-        visits: inPeriodVisits.length,
-        lifetimeVisits: visits.length,
-        repeatVisits: visits.length > 0 ? visits.length - 1 : 0,
+        visits: periodVisits.length,
+        lifetimeVisits: lifetimeVisits.length,
+        repeatVisits: lifetimeVisits.length > 1 ? lifetimeVisits.length - 1 : 0,
         totalSpent: spend,
-        averageSpend: visits.isEmpty ? 0 : spend / visits.length,
-        firstVisitAt: first,
-        lastVisitAt: last,
+        averageSpend: lifetimeVisits.isEmpty ? 0 : spend / lifetimeVisits.length,
+        firstVisitAt: firstOrCreated,
+        lastVisitAt: lastVisit,
         averageGapDays: averageGap,
-        isNew: (() { final created = DateTime.tryParse(raw['created_at']?.toString() ?? '')?.toLocal(); return created != null && range.contains(created); })(),
-        isLoyal: visits.length >= 5,
-        isInactive: last == null || now.difference(last).inDays >= 90,
-        isAtRisk: last != null && now.difference(last).inDays >= 60,
+        isNew: isNew,
+        isLoyal: lifetimeVisits.length >= 4,
+        isInactive: daysSinceVisit >= 90,
+        isAtRisk: daysSinceVisit >= 60 && daysSinceVisit < 90,
       ));
     }
-    final newCustomers = customers.where((raw) {
-      final created = DateTime.tryParse(raw['created_at']?.toString() ?? '')?.toLocal();
-      return created != null && range.contains(created);
-    }).length;
-    final oldCustomers = customers.length - newCustomers;
+    final activePeriodCustomers = customerMetrics.where((item) => item.visits > 0).toList();
+    final repeatPeriodCustomers = activePeriodCustomers.where((item) => item.visits >= 2).length;
+    final repeatCustomerRate = activePeriodCustomers.isEmpty
+        ? 0.0
+        : repeatPeriodCustomers * 100 / activePeriodCustomers.length;
+    final newCustomers = customerMetrics.where((item) => item.isNew).length;
+    final oldCustomers = activePeriodCustomers.where((item) => !item.isNew).length;
+    final loyalCustomers = customerMetrics.where((item) => item.isLoyal).length;
+    final inactiveCustomers = customerMetrics.where((item) => item.isInactive).length;
+    final atRiskCustomers = customerMetrics.where((item) => item.isAtRisk).length;
+
     final completedGross = completed.fold<num>(0, (sum, appointment) {
       final snapshots = appointment.serviceSnapshots;
       if (snapshots.isEmpty) return sum + appointment.price;

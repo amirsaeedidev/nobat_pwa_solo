@@ -172,6 +172,7 @@ Future<TimeOfDayLite?> showTimePickerSheet(
   BuildContext context, {
   TimeOfDayLite? initial,
   List<TimeOfDayLite>? slots,
+  List<TimeOfDayLite> unavailableSlots = const [],
   String title = 'انتخاب ساعت',
 }) {
   final options = slots ??
@@ -179,36 +180,51 @@ Future<TimeOfDayLite?> showTimePickerSheet(
         for (var hour = 8; hour < 21; hour++)
           for (var minute in const [0, 15, 30, 45]) TimeOfDayLite(hour, minute),
       ];
+  final unavailable = unavailableSlots.map((slot) => slot.hour.toString() + ':' + slot.minute.toString()).toSet();
   return showAppSheet<TimeOfDayLite>(
     context,
     title: title,
     useRootNavigator: true,
     bottomOffset: MediaQuery.sizeOf(context).width < 900 ? 112 : 0,
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final slot in options)
-          GestureDetector(
-            onTap: () => Navigator.of(context).pop(slot),
-            child: Container(
-              width: 78,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: initial != null && initial.hour == slot.hour && initial.minute == slot.minute
-                    ? context.pal.primary
-                    : context.pal.surfaceAlt,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(color: context.pal.border),
-              ),
-              child: Text(
-                Fmt.time(slot.hour, slot.minute),
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.pal.textPrimary),
-              ),
-            ),
-          ),
-      ],
+    child: Builder(
+      builder: (sheetContext) => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final slot in options)
+            Builder(builder: (slotContext) {
+              final key = slot.hour.toString() + ':' + slot.minute.toString();
+              final isBusy = unavailable.contains(key);
+              final isSelected = initial != null && initial.hour == slot.hour && initial.minute == slot.minute;
+              final pal = slotContext.pal;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: isBusy ? null : () => Navigator.of(sheetContext, rootNavigator: true).pop(slot),
+                child: Container(
+                  width: 78,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isBusy ? pal.danger.withValues(alpha: 0.88) : (isSelected ? pal.primary : pal.surfaceAlt),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(color: isBusy ? pal.danger : (isSelected ? pal.primaryBright : pal.border)),
+                    boxShadow: isSelected && !isBusy
+                        ? [BoxShadow(color: pal.primary.withValues(alpha: 0.22), blurRadius: 10)]
+                        : const [],
+                  ),
+                  child: Text(
+                    Fmt.time(slot.hour, slot.minute),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: isBusy || isSelected ? Colors.white : pal.textPrimary,
+                    ),
+                  ),
+                ),
+              );
+            }),
+        ],
+      ),
     ),
   );
 }

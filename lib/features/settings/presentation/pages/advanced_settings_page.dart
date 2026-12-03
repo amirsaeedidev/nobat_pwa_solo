@@ -192,25 +192,22 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
             icon: Icons.event_available_rounded, accent: pal.warning,
             gradient: [pal.warning.withValues(alpha: 0.16), pal.backgroundAlt], expanded: true, onToggle: () {},
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              LiquidGlass(
-                shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: pal.primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: pal.primary.withValues(alpha: 0.28)),
-                  ),
-                  child: OutlinedButton.icon(
-                    onPressed: _addScheduleException,
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('افزودن محدودیت تاریخ‌دار'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      foregroundColor: pal.primaryBright,
-                      side: BorderSide(color: pal.primary.withValues(alpha: 0.30)),
-                      backgroundColor: Colors.white.withValues(alpha: 0.035),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    ),
+              Container(
+                decoration: BoxDecoration(
+                  color: pal.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: pal.primary.withValues(alpha: 0.28)),
+                ),
+                child: OutlinedButton.icon(
+                  onPressed: _addScheduleException,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('افزودن محدودیت تاریخ‌دار'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor: pal.primaryBright,
+                    side: BorderSide(color: pal.primary.withValues(alpha: 0.30)),
+                    backgroundColor: Colors.white.withValues(alpha: 0.035),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   ),
                 ),
               ),

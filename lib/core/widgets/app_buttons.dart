@@ -113,6 +113,7 @@ class CircleIconButton extends StatelessWidget {
     this.active = false,
     this.tooltip,
     this.color,
+    this.forceLtrIcon = false,
   });
 
   final IconData icon;
@@ -122,11 +123,13 @@ class CircleIconButton extends StatelessWidget {
   final bool active;
   final String? tooltip;
   final Color? color;
+  final bool forceLtrIcon;
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
     final tint = color ?? pal.textPrimary;
+    final iconWidget = Icon(icon, size: size * 0.46, color: active ? pal.primaryBright : tint);
     final content = Stack(
       clipBehavior: Clip.none,
       children: [
@@ -138,7 +141,9 @@ class CircleIconButton extends StatelessWidget {
             color: active ? pal.primary.withValues(alpha: 0.18) : pal.surfaceAlt,
             border: Border.all(color: active ? pal.primary.withValues(alpha: 0.5) : pal.borderStrong),
           ),
-          child: Icon(icon, size: size * 0.46, color: active ? pal.primaryBright : tint),
+          child: forceLtrIcon
+              ? Directionality(textDirection: TextDirection.ltr, child: iconWidget)
+              : iconWidget,
         ),
         if (badge)
           PositionedDirectional(

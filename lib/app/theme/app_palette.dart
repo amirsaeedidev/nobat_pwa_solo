@@ -29,6 +29,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     colors: heroGradient, begin: Alignment.centerRight, end: Alignment.centerLeft);
   Color get onPrimary => Colors.white;
 
+  static const purpleLight = AppPalette(
+    id: 'purple', label: 'بنفش', isDark: false,
+    background: Color(0xFFF8F5FF), backgroundAlt: Color(0xFFFFFCFF),
+    surface: Color(0xFFFFFFFF), surfaceAlt: Color(0xFFF2ECFF), surfaceHigh: Color(0xFFE7DCFA),
+    border: Color(0xFFE6DDF2), borderStrong: Color(0xFFD2C2EA),
+    primary: Color(0xFF7C3AED), primaryBright: Color(0xFF9B6BFA),
+    primaryDeep: Color(0xFF5B21B6), accentGlow: Color(0xFFC4A5FF),
+    success: Color(0xFF35836B), warning: Color(0xFFB7791F), danger: Color(0xFFC2415D),
+    purple: Color(0xFF7C3AED), info: Color(0xFF5576C7),
+    textPrimary: Color(0xFF25183A), textSecondary: Color(0xFF625477),
+    textMuted: Color(0xFF9285A8),
+    heroGradient: [Color(0xFF5B21B6), Color(0xFF7C3AED), Color(0xFF9B6BFA)],
+    successSoft: Color(0xFFE5F3EE), dangerSoft: Color(0xFFFFE9EF), purpleSoft: Color(0xFFF1E7FF),
+  );
+
   static const pastelPink = AppPalette(
     id: 'pastel_pink', label: 'صورتی پاستیلی', isDark: false,
     background: Color(0xFFFFF7FA), backgroundAlt: Color(0xFFFFFBFD),
@@ -89,8 +104,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     successSoft: Color(0xFF294638), dangerSoft: Color(0xFF4B2B3A), purpleSoft: Color(0xFF3A2B50),
   );
 
-  static const List<AppPalette> all = [pastelPink, creamBrown, white, purpleDark];
-  static AppPalette byId(String id) => all.firstWhere((p) => p.id == id, orElse: () => pastelPink);
+  static const List<AppPalette> all = [purpleLight, pastelPink, creamBrown, white, purpleDark];
+  static AppPalette byId(String id) => all.firstWhere((p) => p.id == id, orElse: () => purpleLight);
 
   @override
   AppPalette copyWith({String? id, String? label, bool? isDark, Color? background,
@@ -158,5 +173,5 @@ class AppFormTheme {
 }
 
 extension PaletteContext on BuildContext {
-  AppPalette get pal => Theme.of(this).extension<AppPalette>() ?? AppPalette.pastelPink;
+  AppPalette get pal => Theme.of(this).extension<AppPalette>() ?? AppPalette.purpleLight;
 }

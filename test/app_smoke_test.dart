@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'support/test_seed.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import 'package:datetime/data/repositories/service_repository.dart';
 import 'package:datetime/data/repositories/settings_repository.dart';
 import 'package:datetime/data/repositories/sms_repository.dart';
 import 'package:datetime/data/repositories/activity_repository.dart';
+import 'package:datetime/data/repositories/supabase_employee_repository.dart';
 import 'package:datetime/features/activity_logs/presentation/providers/activity_provider.dart';
 import 'package:datetime/features/appointments/presentation/providers/appointments_provider.dart';
 import 'package:datetime/features/booking/presentation/providers/booking_provider.dart';
@@ -50,7 +52,10 @@ void main() {
           ChangeNotifierProvider(create: (_) => ReportsProvider(LocalDashboardRepository(db), db)),
           ChangeNotifierProvider(create: (_) => ActivityProvider(MockActivityRepository(db), db)),
           ChangeNotifierProvider(create: (_) => BookingProvider(appointments, services, customers, db)),
-          ChangeNotifierProvider(create: (_) => NotificationsProvider(db)),
+          ChangeNotifierProvider(create: (_) {
+            final client = SupabaseClient('http://localhost', 'test-anon-key');
+            return NotificationsProvider(db, client, SupabaseEmployeeTenantScope(client));
+          }),
         ],
         child: const DateTimeApp(),
       ),

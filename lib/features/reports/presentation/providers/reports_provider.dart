@@ -140,6 +140,12 @@ class ReportsProvider extends DbBoundProvider {
 
   Future<void> _refresh() async => load();
 
+  Future<ReportAnalytics> fetchDayAnalytics(JalaliDate day) =>
+      _repository.fetchReportAnalytics(
+        range: ReportDateRange.custom(day, day),
+        filter: _filter,
+      );
+
   Future<void> setFilters({
     String? serviceId, String? employeeId, String? customerId,
     String? category, String? paymentMethod,

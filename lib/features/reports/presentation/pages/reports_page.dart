@@ -105,7 +105,7 @@ class ReportsPage extends StatelessWidget {
                               SectionHeader(title: 'گزارش روز ${selectedDay.long}'),
                               const SizedBox(height: 8),
                               const Text('دریافت اطلاعات این روز از Supabase ناموفق بود.'),
-                              TextButton(onPressed: () => setState(() {}), child: const Text('تلاش دوباره')),
+                              TextButton(onPressed: provider.load, child: const Text('تلاش دوباره')),
                             ]));
                           }
                           final dayReport = snapshot.data!;

@@ -71,7 +71,10 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     _userId = auth?.currentUser?.id;
     _subscription = auth?.onAuthStateChange.listen(_onAuthStateChanged);
     if (_userId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _startCloudSync());
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _startCloudSync();
+        if (mounted) _reloadProviders();
+      });
     }
   }
 

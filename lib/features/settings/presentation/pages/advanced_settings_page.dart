@@ -195,7 +195,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               if (_exceptions.isEmpty) Text('محدودیت تاریخ‌داری ثبت نشده است.', style: TextStyle(fontSize: 10, color: pal.textMuted))
               else for (final item in _exceptions) ListTile(dense: true, contentPadding: EdgeInsets.zero,
                 leading: Icon(item.isClosed ? Icons.event_busy_rounded : Icons.schedule_rounded, color: item.isClosed ? pal.danger : pal.warning),
-                title: Text(item.title.isEmpty ? item.dateKey : item.title, style: TextStyle(fontSize: 11, color: pal.textPrimary)),
+                title: Text(item.title.isEmpty ? JalaliDate.fromDateTime(DateTime.parse(item.dateKey)).long : item.title, style: TextStyle(fontSize: 11, color: pal.textPrimary)),
                 subtitle: Text('${JalaliDate.fromDateTime(DateTime.parse(item.dateKey)).long} • ${item.isClosed ? 'تعطیل کامل' : item.shifts.map((s) => s.label).join(' • ')}', style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
                 trailing: IconButton(tooltip: 'حذف محدودیت', icon: Icon(Icons.delete_outline_rounded, color: pal.danger, size: 19), onPressed: () => setState(() => _exceptions.remove(item))),
               ),

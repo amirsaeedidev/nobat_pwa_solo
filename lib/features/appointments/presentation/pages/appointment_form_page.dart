@@ -175,8 +175,44 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePickerSheet(context, initial: _time);
-    if (picked != null) setState(() => _time = picked);
+    final employee = _owner;
+    final options = [
+      for (var hour = 8; hour < 21; hour++)
+        for (final minute in const [0, 15, 30, 45]) TimeOfDayLite(hour, minute),
+    ];
+    var unavailable = <TimeOfDayLite>[];
+    if (employee != null) {
+      try {
+        final appointments = await context.read<AppointmentsProvider>().forDay(
+          _date.toDateTime(),
+          employeeId: employee.id,
+        );
+        final buffer = _services.fold<int>(0, (sum, service) => sum + service.bufferMinutes);
+        unavailable = options.where((slot) {
+          final start = _date.toDateTime().add(Duration(hours: slot.hour, minutes: slot.minute));
+          final end = start.add(Duration(minutes: _totalDuration + buffer));
+          return appointments.any((appointment) {
+            if (appointment.id == _existing?.id ||
+                appointment.status == AppointmentStatus.cancelled ||
+                appointment.status == AppointmentStatus.rejected) return false;
+            final busyEnd = appointment.endAt.add(Duration(minutes: buffer));
+            return appointment.startAt.isBefore(end) && start.isBefore(busyEnd);
+          });
+        }).toList();
+      } catch (_) {
+        if (!mounted) return;
+        AppToast.show(context, 'دریافت زمان‌های رزروشده از سرور ممکن نشد؛ دوباره تلاش کنید.', success: false);
+        return;
+      }
+    }
+    if (!mounted) return;
+    final picked = await showTimePickerSheet(
+      context,
+      initial: _time,
+      slots: options,
+      unavailableSlots: unavailable,
+    );
+    if (picked != null && mounted) setState(() => _time = picked);
   }
 
   Future<void> _save() async {

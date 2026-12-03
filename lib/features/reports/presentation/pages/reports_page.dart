@@ -866,18 +866,19 @@ class _LegendItem extends StatelessWidget {
 }
 
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.label, required this.value, required this.icon, required this.color, this.money = false});
+  const _MetricCard({required this.label, required this.value, required this.icon, required this.color, this.money = false, this.width = 164});
   final String label;
   final num value;
   final List<List<dynamic>> icon;
   final Color color;
   final bool money;
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
     return Container(
-      width: 164,
+      width: width,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: pal.surface, borderRadius: BorderRadius.circular(AppRadius.lg), border: Border.all(color: pal.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

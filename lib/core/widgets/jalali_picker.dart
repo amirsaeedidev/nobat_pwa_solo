@@ -57,11 +57,21 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
     final pal = context.pal;
     final first = JalaliDate(_visible.year, _visible.month, 1);
     final leading = first.weekday;
-    final days = first.monthLength;
-    final cells = <JalaliDate?>[
-      for (var i = 0; i < leading; i++) null,
-      for (var d = 1; d <= days; d++) JalaliDate(first.year, first.month, d),
+    // همان چینش ۶ ردیفی تقویم اصلی: روزهای ماه قبل و بعد نیز نمایش داده می‌شوند.
+    final cells = <JalaliDate>[
+      for (var i = leading; i > 0; i--) first.addDays(-i),
+      for (var d = 1; d <= first.monthLength; d++) JalaliDate(first.year, first.month, d),
     ];
+    while (cells.length < 42) {
+      cells.add(first.addMonths(1).addDays(cells.length - leading - first.monthLength));
+    }
+    final previousMonth = _visible.addMonths(-1);
+    final nextMonth = _visible.addMonths(1);
+    final canGoPrevious = widget.minDate == null ||
+        JalaliDate(previousMonth.year, previousMonth.month, previousMonth.monthLength)
+            .compareTo(widget.minDate!) >= 0;
+    final canGoNext = widget.maxDate == null ||
+        JalaliDate(nextMonth.year, nextMonth.month, 1).compareTo(widget.maxDate!) <= 0;
     final today = JalaliDate.today();
 
     return Column(
@@ -70,8 +80,8 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
         Row(
           children: [
             IconButton(
-              onPressed: () => setState(() => _visible = _visible.addMonths(-1)),
-              icon: Icon(Icons.chevron_right_rounded, color: pal.textSecondary),
+              onPressed: canGoPrevious ? () => setState(() => _visible = previousMonth) : null,
+              icon: Icon(Icons.chevron_right_rounded, color: canGoPrevious ? pal.textSecondary : pal.textMuted),
             ),
             Expanded(
               child: Text(
@@ -81,8 +91,8 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
               ),
             ),
             IconButton(
-              onPressed: () => setState(() => _visible = _visible.addMonths(1)),
-              icon: Icon(Icons.chevron_left_rounded, color: pal.textSecondary),
+              onPressed: canGoNext ? () => setState(() => _visible = nextMonth) : null,
+              icon: Icon(Icons.chevron_left_rounded, color: canGoNext ? pal.textSecondary : pal.textMuted),
             ),
           ],
         ),
@@ -101,7 +111,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: ((cells.length / 7).ceil()) * 7,
+          itemCount: 42,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             mainAxisSpacing: 6,
@@ -109,9 +119,8 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
             childAspectRatio: 1,
           ),
           itemBuilder: (context, index) {
-            if (index >= cells.length) return const SizedBox.shrink();
             final date = cells[index];
-            if (date == null) return const SizedBox.shrink();
+            final isCurrentMonth = date.year == first.year && date.month == first.month;
             final isSelected = date.sameDay(_selected);
             final isToday = date.sameDay(today);
             final enabled = _enabled(date);
@@ -120,10 +129,10 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected ? pal.primary : (isToday ? pal.surfaceAlt : Colors.transparent),
+                  color: isSelected ? pal.primary : (isToday ? pal.surfaceAlt : (isCurrentMonth ? pal.surfaceAlt : Colors.transparent)),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isSelected ? pal.primary : (isToday ? pal.primary.withValues(alpha: 0.5) : pal.border),
+                    color: isSelected ? pal.primary : (isToday ? pal.primary.withValues(alpha: 0.5) : (isCurrentMonth ? pal.border : Colors.transparent)),
                   ),
                 ),
                 child: Text(
@@ -133,7 +142,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: !enabled
                         ? pal.textMuted.withValues(alpha: 0.4)
-                        : (isSelected ? Colors.white : pal.textPrimary),
+                        : (isSelected ? Colors.white : (isCurrentMonth ? pal.textPrimary : pal.textMuted.withValues(alpha: 0.55))),
                   ),
                 ),
               ),

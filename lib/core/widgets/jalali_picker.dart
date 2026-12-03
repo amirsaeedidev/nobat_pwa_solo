@@ -125,7 +125,12 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
             final isToday = date.sameDay(today);
             final enabled = _enabled(date);
             return GestureDetector(
-              onTap: enabled ? () => setState(() => _selected = date) : null,
+              onTap: enabled
+                  ? () => setState(() {
+                        _selected = date;
+                        if (!isCurrentMonth) _visible = date;
+                      })
+                  : null,
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(

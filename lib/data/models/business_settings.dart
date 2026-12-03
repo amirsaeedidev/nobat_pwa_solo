@@ -219,6 +219,7 @@ class BusinessSettings {
     this.publicSlug = 'datetime-salon',
     this.currency = 'تومان',
     this.logoText = 'DT',
+    this.logoUrl = '',
     this.workingHours = const {},
     this.holidays = const [],
     this.smsProvider = const SmsProviderSettings(),
@@ -247,6 +248,7 @@ class BusinessSettings {
   final String publicSlug;
   final String currency;
   final String logoText;
+  final String logoUrl;
 
   /// ساعات کاری مجموعه (کلید = روز هفته، ۰ = شنبه).
   final Map<int, List<Shift>> workingHours;
@@ -287,6 +289,7 @@ class BusinessSettings {
     String? publicSlug,
     String? currency,
     String? logoText,
+    String? logoUrl,
     Map<int, List<Shift>>? workingHours,
     List<int>? holidays,
     Map<int, List<Shift>>? workSchedules,
@@ -315,6 +318,7 @@ class BusinessSettings {
       publicSlug: publicSlug ?? this.publicSlug,
       currency: currency ?? this.currency,
       logoText: logoText ?? this.logoText,
+      logoUrl: logoUrl ?? this.logoUrl,
       workingHours: workingHours ?? this.workingHours,
       holidays: holidays ?? this.holidays,
       workSchedules: workSchedules ?? this.workSchedules,

@@ -128,8 +128,8 @@ Future<void> main() async {
     finance: financeRepository,
     businessId: await tenantScope.businessId,
   );
-  // گزارش‌های تفصیلی تا زمان مهاجرت مستقل خودشان، مسیر فعلی را حفظ می‌کنند.
-  final reportsRepository = LocalDashboardRepository(database);
+  // گزارش‌ها نیز از همان مخزن Supabase و داده‌های اصلی مجموعه استفاده می‌کنند.
+  final reportsRepository = dashboardRepository;
 
   runApp(
     MultiProvider(

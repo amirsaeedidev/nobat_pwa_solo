@@ -85,7 +85,6 @@ class ServicesPage extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 12),
           const SizedBox(height: 10),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -93,7 +92,7 @@ class ServicesPage extends StatelessWidget {
             runSpacing: 8,
             children: [
               PillToggle(
-                options: const ['همه خدمات', 'فقط فعال', 'فقط غیرفعال'],
+                options: const ['همه خدمات', 'خدمات فعال', 'خدمات غیرفعال'],
                 selectedIndex: provider.inactiveOnly ? 2 : (provider.activeOnly ? 1 : 0),
                 onChanged: (i) {
                   if (i == 2) {
@@ -102,7 +101,7 @@ class ServicesPage extends StatelessWidget {
                     provider.setActiveOnly(i == 1);
                   }
                 },
-                dense: true,
+                dense: false,
               ),
               Text(
                 '${FaNum.ofInt(services.length)} خدمت',

@@ -169,7 +169,7 @@ class AppFormTheme {
     description: 'بنفش شاخص و روشن', accent: Color(0xFF8632E6), soft: Color(0xFFF1E7FF));
   static const List<AppFormTheme> all = [pastelPink, creamBrown, white, purple];
   static AppFormTheme byId(String id) =>
-      all.firstWhere((theme) => theme.id == id, orElse: () => pastelPink);
+      all.firstWhere((theme) => theme.id == id, orElse: () => purple);
 }
 
 extension PaletteContext on BuildContext {

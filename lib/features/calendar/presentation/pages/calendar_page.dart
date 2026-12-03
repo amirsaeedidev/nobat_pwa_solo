@@ -217,7 +217,7 @@ class _AgendaViewState extends State<_AgendaView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title: 'نوبت‌های \${provider.selected.weekdayName}', subtitle: provider.selected.long, actionLabel: 'نوبت جدید', onAction: () => context.push('/appointments/new')),
+        SectionHeader(title: 'نوبت‌های ${provider.selected.weekdayName}', subtitle: provider.selected.long, actionLabel: 'نوبت جدید', onAction: () => context.push('/appointments/new')),
         const SizedBox(height: 10),
         AppCard(
           padding: const EdgeInsets.all(10),
@@ -227,7 +227,7 @@ class _AgendaViewState extends State<_AgendaView> {
               child: Row(children: [
                 for (final status in statusTabs) ...[
                   ChoiceChip(
-                    label: Text('\${status.label} (\${FaNum.ofInt(appointments.where((a) => a.status == status).length)})'),
+                    label: Text('${status.label} (${FaNum.ofInt(appointments.where((a) => a.status == status).length)})'),
                     selected: _status == status,
                     selectedColor: status.color.withValues(alpha: 0.18),
                     onSelected: (_) => setState(() => _status = status),
@@ -240,15 +240,16 @@ class _AgendaViewState extends State<_AgendaView> {
             if (provider.loading)
               const LoadingState(kind: SkeletonKind.appointments)
             else if (visible.isEmpty)
-              EmptyState(title: 'نوبت \${_status.label} برای این روز وجود ندارد', description: 'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.', compact: true)
+              EmptyState(title: 'نوبت ${_status.label} برای این روز وجود ندارد', description: 'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.', compact: true)
             else
               for (final appointment in visible)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: AppointmentTile(appointment: appointment, dense: true, onTap: () => context.push('/appointments/\${appointment.id}')),
+                  child: AppointmentTile(appointment: appointment, dense: true, onTap: () => context.push('/appointments/${appointment.id}')),
                 ),
           ]),
         ),
       ],
     );
+  }
 }

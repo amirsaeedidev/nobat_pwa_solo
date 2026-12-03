@@ -9,6 +9,7 @@ class SavedReportView {
     required this.endExclusive, required this.columns, required this.createdAt,
     this.serviceId, this.employeeId, this.customerId, this.statusName,
     this.category, this.paymentMethod, this.settlementStatusName,
+    this.comparisonStart, this.comparisonEndExclusive, this.serviceSortName,
   });
 
   final String id, name, start, endExclusive;
@@ -16,6 +17,7 @@ class SavedReportView {
   final DateTime createdAt;
   final String? serviceId, employeeId, customerId, statusName;
   final String? category, paymentMethod, settlementStatusName;
+  final String? comparisonStart, comparisonEndExclusive, serviceSortName;
 
   Map<String, Object?> toJson() => {
     'id': id, 'name': name, 'start': start, 'endExclusive': endExclusive,
@@ -24,6 +26,9 @@ class SavedReportView {
     'customerId': customerId, 'statusName': statusName,
     'category': category, 'paymentMethod': paymentMethod,
     'settlementStatusName': settlementStatusName,
+    'comparisonStart': comparisonStart,
+    'comparisonEndExclusive': comparisonEndExclusive,
+    'serviceSortName': serviceSortName,
   };
 
   factory SavedReportView.fromJson(Map<String, dynamic> json) => SavedReportView(
@@ -35,6 +40,9 @@ class SavedReportView {
     customerId: json['customerId'] as String?, statusName: json['statusName'] as String?,
     category: json['category'] as String?, paymentMethod: json['paymentMethod'] as String?,
     settlementStatusName: json['settlementStatusName'] as String?,
+    comparisonStart: json['comparisonStart'] as String?,
+    comparisonEndExclusive: json['comparisonEndExclusive'] as String?,
+    serviceSortName: json['serviceSortName'] as String?,
   );
 }
 

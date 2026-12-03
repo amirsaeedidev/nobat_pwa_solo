@@ -169,7 +169,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   SoftButton(
                     label: _uploadingLogo ? 'در حال بارگذاری...' : 'بارگذاری لوگو',
                     icon: Icons.upload_rounded,
-                    loading: _uploadingLogo,
                     onTap: _uploadingLogo || provider.settings == null ? null : _pickLogo,
                   ),
                   Text('PNG، JPG یا WEBP · حداکثر ۵ مگابایت',

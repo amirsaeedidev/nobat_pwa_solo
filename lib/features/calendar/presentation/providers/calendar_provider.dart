@@ -108,13 +108,8 @@ class CalendarProvider extends DbBoundProvider {
       _rangeAppointments = appointments;
     } catch (_) {
       if (generation != _loadGeneration) return;
-      if (_appointments is MockAppointmentRepository) {
-        _serviceList = db.services;
-        _rangeAppointments = db.appointments;
-      } else {
-        _serviceList = const [];
-        _rangeAppointments = const [];
-      }
+      _serviceList = const [];
+      _rangeAppointments = const [];
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
@@ -125,11 +120,7 @@ class CalendarProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
-    if (_appointments is! MockAppointmentRepository) return;
-    _loadGeneration++;
-    _rangeAppointments = db.appointments;
-    _serviceList = db.services;
-    notifyListeners();
+    // Appointment lists are server-authoritative; local demo database is never a fallback.
   }
 
   /// همه نوبت‌های یک روز (با اعمال فیلتر خدمت).
@@ -161,10 +152,7 @@ class CalendarProvider extends DbBoundProvider {
 
   /// خانه‌های زمانی یک روز بر اساس ساعات کاری آرایشگاه و نوبت‌های ثبت‌شده.
   List<TimeSlot> slotsFor(JalaliDate date, {int? intervalMinutes}) {
-    final stepMinutes = intervalMinutes ??
-        (_appointments is MockAppointmentRepository
-            ? db.settings.bookingRules.slotIntervalMinutes
-            : 30);
+    final stepMinutes = intervalMinutes ?? 30;
     final dayAppointments = appointmentsOn(date);
     final shifts = shiftsFor(date);
     final slots = <TimeSlot>[];

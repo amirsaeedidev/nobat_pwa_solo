@@ -92,7 +92,7 @@ class NotificationsProvider extends DbBoundProvider {
   /// تغییر محلی تنها پس از تأیید موفق Supabase اعمال می‌شود.
   Future<void> markAllSeen() async {
     final logs = db.activityLogs;
-    if (logs.isEmpty) return;
+    if (logs.isEmpty || _client.auth.currentUser == null) return;
     final businessId = await _scope.businessId;
     final userId = _userId;
     final now = DateTime.now().toUtc().toIso8601String();

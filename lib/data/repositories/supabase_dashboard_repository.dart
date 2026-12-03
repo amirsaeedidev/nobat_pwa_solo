@@ -42,20 +42,6 @@ class SupabaseDashboardRepository implements DashboardRepository {
     return response.count;
   }
 
-  Future<int> _netReceipts(DateTime from, DateTime to) async {
-    final payments = await _finance.fetchPayments();
-    return payments
-        .where((p) => _inRange(p.createdAt, from, to))
-        .fold<int>(0, (sum, p) => sum + p.signedAmount);
-  }
-
-  Future<int> _postedExpenses(DateTime from, DateTime to) async {
-    final expenses = await _finance.fetchExpenses();
-    return expenses
-        .where((e) => e.status == BusinessExpenseStatus.posted &&
-            _inRange(e.createdAt, from, to))
-        .fold<int>(0, (sum, e) => sum + e.amount);
-  }
 
   @override
   Future<DashboardStats> fetchStats({StatsPeriod period = StatsPeriod.weekly}) async {

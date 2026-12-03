@@ -698,7 +698,11 @@ class ActivityLogsPageWithProvider extends StatelessWidget {
         providers: [
           ChangeNotifierProvider<ActivityProvider>.value(value: provider),
           ChangeNotifierProvider(create: (_) {
-            final client = SupabaseClient('http://localhost', 'test-anon-key');
+            final client = SupabaseClient(
+              'http://localhost',
+              'test-anon-key',
+              authOptions: const AuthClientOptions(autoRefreshToken: false),
+            );
             return NotificationsProvider(db, client, SupabaseEmployeeTenantScope(client));
           }),
         ],

@@ -24,6 +24,7 @@ ReportAnalytics sample({
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('Phase five local report analysis', () {
     test('comparison returns a percentage only when the baseline is non-zero', () {
       expect(ReportInsightEngine.compare(75, 100).percent, -25);

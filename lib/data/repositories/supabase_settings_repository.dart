@@ -198,6 +198,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           : _string(profile['currency']),
       logoText: _string(profile['logo_text']),
       logoUrl: _string(profile['logo_url']),
+      locationImageUrl: _string(location['image_url']),
       workingHours: _parseShifts(data['working_hours']),
       workSchedules: _parseShifts(data['work_schedules']),
       holidays: (data['holidays'] as List? ?? const [])
@@ -225,6 +226,28 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       _ => 'image/webp',
     };
     final objectPath = '$businessId/logo.$ext';
+    await _client.storage.from('business-logos').uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: true),
+    );
+    return _client.storage.from('business-logos').getPublicUrl(objectPath);
+  }
+
+  @override
+  Future<String> uploadLocationImage(Uint8List bytes, String extension) async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (!['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw ArgumentError('فرمت تصویر باید PNG، JPG یا WEBP باشد.');
+    }
+    final contentType = switch (ext) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'image/webp',
+    };
+    final objectPath = '$businessId/location.$ext';
     await _client.storage.from('business-logos').uploadBinary(
       objectPath,
       bytes,
@@ -262,6 +285,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'postal_code': settings.postalCode,
           'latitude': settings.latitude,
           'longitude': settings.longitude,
+          'image_url': settings.locationImageUrl,
         },
       },
     });

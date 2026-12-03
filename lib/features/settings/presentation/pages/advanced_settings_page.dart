@@ -259,7 +259,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'برای \${picked.long} چه برنامه‌ای ثبت شود؟',
+            'برای ${picked.long} چه برنامه‌ای ثبت شود؟',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: context.pal.textSecondary),
           ),

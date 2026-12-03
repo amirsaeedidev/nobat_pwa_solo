@@ -264,14 +264,20 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final periodDays = range.endExclusive.difference(range.start).inDays.clamp(1, 3660).toInt();
     final previousStart = range.start.subtract(Duration(days: periodDays));
     final previousEnd = range.start;
-    final previousRevenue = allPayments.where((item) =>
-        _inRange(item.createdAt, previousStart, previousEnd))
-        .fold<int>(0, (sum, item) => sum + item.signedAmount);
+    final previousAppointmentsList = allAppointments.where((item) =>
+        _inRange(item.startAt, previousStart, previousEnd) &&
+        filter.matches(item, serviceCategories: categoriesFor(item))).toList();
+    final previousIds = previousAppointmentsList.map((item) => item.id).toSet();
+    final previousRevenue = allPayments.where((item) {
+      if (!_inRange(item.createdAt, previousStart, previousEnd)) return false;
+      if (filter.paymentMethod != null && item.method.name != filter.paymentMethod) return false;
+      if (filter.isEmpty) return true;
+      return previousIds.contains(item.appointmentId);
+    }).fold<int>(0, (sum, item) => sum + item.signedAmount);
     final previousCost = allExpenses.where((item) =>
         _inRange(item.createdAt, previousStart, previousEnd))
         .fold<int>(0, (sum, item) => sum + item.amount);
-    final previousAppointments = allAppointments.where((item) =>
-        _inRange(item.startAt, previousStart, previousEnd)).length;
+    final previousAppointments = previousAppointmentsList.length;
 
     // Daily buckets for short ranges, Jalali-month buckets for longer ranges.
     final daily = periodDays <= 31;

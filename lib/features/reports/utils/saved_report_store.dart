@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../data/repositories/supabase_employee_repository.dart';
-import '../../../../core/services/supabase_service.dart';
+import '../../../data/repositories/supabase_employee_repository.dart';
+import '../../../core/services/supabase_service.dart';
 
 class SavedReportView {
   const SavedReportView({
@@ -77,7 +77,7 @@ class ReportHistorySnapshot {
 }
 
 /// ذخیره نماهای دلخواه و نسخه‌های تاریخچه گزارش در Supabase؛
-— هیچ داده‌ای به حافظه محلی دستگاه وابسته نیست.
+/// هیچ داده‌ای به حافظه محلی دستگاه وابسته نیست.
 class SavedReportStore {
   SavedReportStore()
       : _client = SupabaseService.client ??

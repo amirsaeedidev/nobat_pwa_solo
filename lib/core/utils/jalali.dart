@@ -203,3 +203,18 @@ class JalaliDate implements Comparable<JalaliDate> {
     return _g2d(year + 621, 3, r[1]) + (month - 1) * 31 - _div(month, 7) * (month - 7) + day - 1;
   }
 }
+
+
+/// چینش مشترک ۴۲ خانه‌ای ماه شمسی؛ در تقویم اصلی و انتخابگر تاریخ یکسان استفاده می‌شود.
+List<JalaliDate> jalaliMonthGrid(JalaliDate month) {
+  final first = JalaliDate(month.year, month.month, 1);
+  final cells = <JalaliDate>[
+    for (var offset = first.weekday; offset > 0; offset--) first.addDays(-offset),
+    for (var day = 1; day <= first.monthLength; day++) JalaliDate(first.year, first.month, day),
+  ];
+  final nextMonth = first.addMonths(1);
+  while (cells.length < 42) {
+    cells.add(nextMonth.addDays(cells.length - first.weekday - first.monthLength));
+  }
+  return cells;
+}

@@ -56,15 +56,8 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final first = JalaliDate(_visible.year, _visible.month, 1);
-    final leading = first.weekday;
-    // همان چینش ۶ ردیفی تقویم اصلی: روزهای ماه قبل و بعد نیز نمایش داده می‌شوند.
-    final cells = <JalaliDate>[
-      for (var i = leading; i > 0; i--) first.addDays(-i),
-      for (var d = 1; d <= first.monthLength; d++) JalaliDate(first.year, first.month, d),
-    ];
-    while (cells.length < 42) {
-      cells.add(first.addMonths(1).addDays(cells.length - leading - first.monthLength));
-    }
+    // از همان محاسبه ۴۲ خانه‌ای تقویم اصلی استفاده می‌شود.
+    final cells = jalaliMonthGrid(_visible);
     final previousMonth = _visible.addMonths(-1);
     final nextMonth = _visible.addMonths(1);
     final canGoPrevious = widget.minDate == null ||

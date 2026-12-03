@@ -17,13 +17,14 @@ enum AppChartType {
 class AppChartPoint {
   const AppChartPoint({
     required this.label, required this.value, this.secondary = 0,
-    this.segments = const {}, this.color,
+    this.segments = const {}, this.color, this.displayLabel,
   });
   final String label;
   final num value;
   final num secondary;
   final Map<String, num> segments;
   final Color? color;
+  final String? displayLabel;
 }
 
 class AppChartSeries {
@@ -161,7 +162,7 @@ class AppChart extends StatelessWidget {
             final i = v.round();
             if (i < 0 || i >= count) return const SizedBox.shrink();
             return Padding(padding: const EdgeInsets.only(top: 5),
-              child: Text(points[i].label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              child: Text(points[i].displayLabel ?? points[i].label, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: p.textMuted, fontSize: 9)));
           },
         )),
@@ -237,7 +238,7 @@ class AppChart extends StatelessWidget {
           getTitlesWidget: (v, _) {
             final i = v.round();
             if (!horizontal || i < 0 || i >= count) return const SizedBox.shrink();
-            return Text(points[i].label, maxLines: 1, overflow: TextOverflow.ellipsis,
+            return Text(points[i].displayLabel ?? points[i].label, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: TextStyle(color: p.textMuted, fontSize: 9));
           })),
         rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -247,7 +248,7 @@ class AppChart extends StatelessWidget {
             final i = v.round();
             if (i < 0 || i >= count) return const SizedBox.shrink();
             return Padding(padding: const EdgeInsets.only(top: 5),
-              child: Text(points[i].label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              child: Text(points[i].displayLabel ?? points[i].label, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: p.textMuted, fontSize: 9)));
           },
         )),

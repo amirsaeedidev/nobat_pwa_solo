@@ -205,12 +205,20 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
           TextButton(onPressed: _saveHistory, child: const Text('ثبت در تاریخچه')),
         ]),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          _DeltaCard(label: 'درآمد', value: a.revenue, previous: previous?.revenue, money: true, color: pal.success),
-          _DeltaCard(label: 'هزینه', value: a.cost, previous: previous?.cost, money: true, inverse: true, color: pal.warning),
-          _DeltaCard(label: 'سود خالص', value: a.netProfit, previous: previous?.netProfit, money: true, color: a.netProfit >= 0 ? pal.success : pal.danger),
-          _DeltaCard(label: 'تعداد نوبت', value: a.totalAppointments, previous: previous?.totalAppointments, color: pal.primaryBright),
-        ]),
+        LayoutBuilder(builder: (context, constraints) => GridView.count(
+          crossAxisCount: constraints.maxWidth < 220 ? 1 : 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 9,
+          mainAxisSpacing: 9,
+          childAspectRatio: 1.2,
+          children: [
+            _DeltaCard(label: 'درآمد', value: a.revenue, previous: previous?.revenue, money: true, color: pal.success),
+            _DeltaCard(label: 'هزینه', value: a.cost, previous: previous?.cost, money: true, inverse: true, color: pal.warning),
+            _DeltaCard(label: 'سود خالص', value: a.netProfit, previous: previous?.netProfit, money: true, color: a.netProfit >= 0 ? pal.success : pal.danger),
+            _DeltaCard(label: 'تعداد نوبت', value: a.totalAppointments, previous: previous?.totalAppointments, color: pal.primaryBright),
+          ],
+        )),
         const SizedBox(height: 8),
         LayoutBuilder(builder: (context, constraints) {
           final comparisonLabel = (p.hasCustomComparison ? 'مقایسه با: ' : 'مقایسه خودکار با دوره قبل: ') + p.comparisonRange.label;
@@ -386,7 +394,7 @@ class _DeltaCard extends StatelessWidget {
     final delta = previous == null ? null : ReportInsightEngine.compare(value, previous!);
     final change = delta?.percent;
     return Container(
-      constraints: const BoxConstraints(minWidth: 130, maxWidth: 220),
+      width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .07), borderRadius: BorderRadius.circular(12),

@@ -97,7 +97,20 @@ class _BookingManagePageState extends State<BookingManagePage> {
       title: 'تاریخ جدید را انتخاب کنید',
     );
     if (date == null || !mounted) return;
-    final time = await showTimePickerSheet(context, initial: TimeOfDayLite.fromDate(appointment.startAt));
+    List<DateTime> unavailable;
+    try {
+      unavailable = await booking.unavailableStartsForReschedule(appointment, date);
+    } catch (_) {
+      if (!mounted) return;
+      AppToast.show(context, 'دریافت زمان‌های رزروشده ممکن نشد؛ دوباره تلاش کنید.', success: false);
+      return;
+    }
+    if (!mounted) return;
+    final time = await showTimePickerSheet(
+      context,
+      initial: TimeOfDayLite.fromDate(appointment.startAt),
+      unavailableSlots: unavailable.map(TimeOfDayLite.fromDate).toList(),
+    );
     if (time == null || !mounted) return;
     final newStart = date.toDateTime().add(Duration(hours: time.hour, minutes: time.minute));
     final ok = await booking.customerReschedule(appointment, newStart);

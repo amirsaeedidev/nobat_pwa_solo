@@ -227,11 +227,14 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final expenses = allExpenses.where((item) => range.contains(item.createdAt)).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    final revenue = payments.fold<int>(0, (sum, item) => sum + item.signedAmount);
+    final collectedRevenue = payments.fold<int>(0, (sum, item) => sum + item.signedAmount);
     final expenseTotal = expenses.fold<int>(0, (sum, item) => sum + item.amount);
     final completed = filteredAppointments
         .where((item) => item.status == AppointmentStatus.completed)
         .toList(growable: false);
+    // Recognized revenue is the final booked price of completed services;
+    // cash receipts remain a separate metric and are never double-counted.
+    final revenue = completed.fold<num>(0, (sum, item) => sum + item.price);
     final statusCounts = <String, int>{
       for (final status in AppointmentStatus.values)
         status.label: filteredAppointments.where((item) => item.status == status).length,
@@ -253,13 +256,9 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final previousAppointmentsList = allAppointments.where((item) =>
         _inRange(item.startAt, previousStart, previousEnd) &&
         filter.matches(item, serviceCategories: categoriesFor(item))).toList();
-    final previousIds = previousAppointmentsList.map((item) => item.id).toSet();
-    final previousRevenue = allPayments.where((item) {
-      if (!_inRange(item.createdAt, previousStart, previousEnd)) return false;
-      if (filter.paymentMethod != null && item.method.name != filter.paymentMethod) return false;
-      if (filter.isEmpty) return true;
-      return previousIds.contains(item.appointmentId);
-    }).fold<int>(0, (sum, item) => sum + item.signedAmount);
+    final previousRevenue = previousAppointmentsList
+        .where((item) => item.status == AppointmentStatus.completed)
+        .fold<num>(0, (sum, item) => sum + item.price);
     final previousCost = allExpenses.where((item) =>
         _inRange(item.createdAt, previousStart, previousEnd))
         .fold<int>(0, (sum, item) => sum + item.amount);
@@ -288,9 +287,10 @@ class SupabaseDashboardRepository implements DashboardRepository {
       final next = daily
           ? bucket.add(const Duration(days: 1))
           : JalaliDate.fromDateTime(bucket).addMonths(1).toDateTime();
-      final bucketRevenue = payments.where((item) =>
-          _inRange(item.createdAt, bucket, next))
-          .fold<int>(0, (sum, item) => sum + item.signedAmount);
+      final bucketRevenue = filteredAppointments.where((item) =>
+          item.status == AppointmentStatus.completed &&
+          _inRange(item.startAt, bucket, next))
+          .fold<num>(0, (sum, item) => sum + item.price);
       final bucketCost = expenses.where((item) =>
           _inRange(item.createdAt, bucket, next))
           .fold<int>(0, (sum, item) => sum + item.amount);
@@ -335,7 +335,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
       if (snapshots.isEmpty) continue;
       final totalWeight = snapshots.fold<num>(0, (sum, item) =>
           sum + ((item['price'] as num?) ?? 0));
-      final appointmentRevenue = paidByAppointment[appointment.id] ?? 0;
+      final appointmentRevenue = appointment.price;
       var allocated = 0.0;
       for (var index = 0; index < snapshots.length; index++) {
         final snapshot = snapshots[index];
@@ -457,6 +457,11 @@ class SupabaseDashboardRepository implements DashboardRepository {
               (snapshot['price'] as num?) ?? 0));
     });
     final uniqueCustomers = filteredAppointments.map((item) => item.customerId).toSet().length;
+    final receivables = completed.fold<num>(0, (sum, item) {
+      final paid = allPayments.where((payment) => payment.appointmentId == item.id)
+          .fold<int>(0, (subtotal, payment) => subtotal + payment.signedAmount);
+      return sum + (item.price - paid).clamp(0, item.price);
+    });
     final totalCost = expenseTotal;
     final margin = revenue == 0 ? 0 : (revenue - totalCost) * 100 / revenue;
 
@@ -464,7 +469,8 @@ class SupabaseDashboardRepository implements DashboardRepository {
       range: range,
       revenue: revenue,
       grossRevenue: completedGross,
-      collectedRevenue: revenue,
+      collectedRevenue: collectedRevenue,
+      receivables: receivables,
       cost: totalCost,
       operatingExpense: totalCost,
       commissionCost: 0,

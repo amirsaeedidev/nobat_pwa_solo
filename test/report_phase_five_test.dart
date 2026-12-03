@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:datetime/data/models/report_analytics.dart';
 import 'package:datetime/features/reports/utils/report_phase_five.dart';
@@ -63,12 +62,8 @@ void main() {
     });
   });
 
-  group('Saved report persistence', () {
-    TestWidgetsFlutterBinding.ensureInitialized();
-
-    test('stores filters, selected columns and history locally', () async {
-      SharedPreferences.setMockInitialValues({});
-      final store = SavedReportStore();
+  group('Saved report cloud payloads', () {
+    test('serializes saved filters and selected columns for Supabase', () {
       final now = DateTime(2026, 11, 19);
       final view = SavedReportView(
         id: 'view-1', name: 'گزارش ماهانه',
@@ -78,26 +73,27 @@ void main() {
         createdAt: now, serviceId: 'service-1', statusName: 'completed',
         category: 'زیبایی', paymentMethod: 'pos', settlementStatusName: 'partial',
       );
-      await store.saveView(view);
-      final views = await store.loadViews();
-      expect(views.single.name, 'گزارش ماهانه');
-      expect(views.single.columns, ['درآمد', 'سود خالص']);
-      expect(views.single.serviceId, 'service-1');
-      expect(views.single.category, 'زیبایی');
-      expect(views.single.paymentMethod, 'pos');
-      expect(views.single.settlementStatusName, 'partial');
+      final restored = SavedReportView.fromJson(view.toJson());
+      expect(restored.name, 'گزارش ماهانه');
+      expect(restored.columns, ['درآمد', 'سود خالص']);
+      expect(restored.serviceId, 'service-1');
+      expect(restored.category, 'زیبایی');
+      expect(restored.paymentMethod, 'pos');
+      expect(restored.settlementStatusName, 'partial');
+    });
 
-      await store.addHistory(ReportHistorySnapshot(
+    test('serializes a report history snapshot without local storage', () {
+      final now = DateTime(2026, 11, 19);
+      final snapshot = ReportHistorySnapshot(
         id: 'history-1', title: 'نسخه اول', range: 'آبان',
         createdAt: now, revenue: 500, cost: 200, appointments: 7,
-        accountId: 'demo-admin', includesSalary: true, includesCommission: true,
-      ));
-      expect((await store.loadHistory()).single.profit, 300);
-      expect(await store.loadHistory(
-        accountId: 'demo-staff', canViewSalary: false, canViewCommission: false,
-      ), isEmpty);
-      await store.deleteView('view-1');
-      expect(await store.loadViews(), isEmpty);
+        accountId: 'admin-1', includesSalary: true, includesCommission: true,
+      );
+      final restored = ReportHistorySnapshot.fromJson(snapshot.toJson());
+      expect(restored.profit, 300);
+      expect(restored.accountId, 'admin-1');
+      expect(restored.includesSalary, isTrue);
+      expect(restored.includesCommission, isTrue);
     });
   });
 

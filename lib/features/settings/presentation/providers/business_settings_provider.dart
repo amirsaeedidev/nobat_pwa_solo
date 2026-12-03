@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -49,6 +50,9 @@ class BusinessSettingsProvider extends ChangeNotifier {
       }
     }
   }
+
+  Future<String> uploadLogo(Uint8List bytes, String extension) =>
+      _repository.uploadLogo(bytes, extension);
 
   Future<void> saveBusiness(BusinessSettings settings) async {
     _saving = true;

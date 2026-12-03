@@ -2,14 +2,13 @@ import '../../../../core/models/page_result.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/providers/db_bound_provider.dart';
 import '../../../../core/models/app_failure.dart';
-import '../../../../data/mock/app_database.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../data/repositories/appointment_repository.dart';
 
 /// جست‌وجو، فیلتر، صفحه‌بندی و عملیات نوبت‌ها.
 class AppointmentsProvider extends DbBoundProvider {
-  AppointmentsProvider(this._repository, AppDatabase db) : super(db) {
+  AppointmentsProvider(this._repository, super.db) {
     load();
   }
 
@@ -65,36 +64,6 @@ class AppointmentsProvider extends DbBoundProvider {
     // Appointments are read from the Supabase repository, never from local demo state.
   }
 
-  Future<void> _loadSilently() async {
-    final generation = ++_loadGeneration;
-    try {
-      var page = await _repository.fetchAppointments(
-        filter: _filter,
-        page: _pageNumber,
-        pageSize: _pageSize,
-        ascending: _ascending,
-      );
-      if (generation != _loadGeneration) return;
-      // اگر صفحه فعلی خالی شد به صفحه قبل برگرد.
-      if (page.items.isEmpty && _pageNumber > 1) {
-        _pageNumber = (page.total / _pageSize).ceil().clamp(1, 999);
-        page = await _repository.fetchAppointments(
-          filter: _filter,
-          page: _pageNumber,
-          pageSize: _pageSize,
-          ascending: _ascending,
-        );
-        if (generation != _loadGeneration) return;
-      }
-      _page = page;
-      notifyListeners();
-    } catch (error) {
-      if (generation != _loadGeneration) return;
-      _loadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
-      _page = PageResult.empty(pageSize: _pageSize);
-      notifyListeners();
-    }
-  }
 
   void setQuery(String query) {
     _filter = _filter.copyWith(query: query);

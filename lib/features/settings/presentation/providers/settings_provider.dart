@@ -20,8 +20,8 @@ class SettingsProvider extends DbBoundProvider {
 
   BusinessSettings? _settings;
   bool _loading = true;
-  String _paletteId = 'pastel_pink';
-  String _formThemeId = 'pastel_pink';
+  String _paletteId = 'purple';
+  String _formThemeId = 'purple';
   bool _saving = false;
 
   BusinessSettings? get settings => _settings;
@@ -51,8 +51,8 @@ class SettingsProvider extends DbBoundProvider {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      _paletteId = AppPalette.byId(prefs.getString('datetime_palette') ?? 'pastel_pink').id;
-      _formThemeId = AppFormTheme.byId(prefs.getString('datetime_form_theme') ?? 'pastel_pink').id;
+      _paletteId = AppPalette.byId(prefs.getString('datetime_palette') ?? 'purple').id;
+      _formThemeId = AppFormTheme.byId(prefs.getString('datetime_form_theme') ?? 'purple').id;
       _settings = await _repository.fetchSettings();
     } catch (error, stackTrace) {
       debugPrint('Settings mock load failed; using seeded data: $error');

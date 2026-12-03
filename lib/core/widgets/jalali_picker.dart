@@ -114,9 +114,9 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
           itemCount: 42,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
-            mainAxisSpacing: 6,
-            crossAxisSpacing: 6,
-            childAspectRatio: 1,
+            mainAxisSpacing: 7,
+            crossAxisSpacing: 7,
+            childAspectRatio: 0.92,
           ),
           itemBuilder: (context, index) {
             final date = cells[index];
@@ -135,7 +135,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isSelected ? pal.primary : (isToday ? pal.surfaceAlt : (isCurrentMonth ? pal.surfaceAlt : Colors.transparent)),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(11),
                   border: Border.all(
                     color: isSelected ? pal.primary : (isToday ? pal.primary.withValues(alpha: 0.5) : (isCurrentMonth ? pal.border : Colors.transparent)),
                   ),

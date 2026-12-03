@@ -128,6 +128,8 @@ Future<void> main() async {
     finance: financeRepository,
     businessId: await tenantScope.businessId,
   );
+  // گزارش‌های تفصیلی تا زمان مهاجرت مستقل خودشان، مسیر فعلی را حفظ می‌کنند.
+  final reportsRepository = LocalDashboardRepository(database);
 
   runApp(
     MultiProvider(
@@ -158,7 +160,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => SmsProvider(smsRepository, database)),
         ChangeNotifierProvider(create: (_) => NotificationsProvider(database)),
         ChangeNotifierProvider(create: (_) => BackupProvider(backupRepository)..load()),
-        ChangeNotifierProvider(create: (_) => ReportsProvider(dashboardRepository, database)),
+        ChangeNotifierProvider(create: (_) => ReportsProvider(reportsRepository, database)),
         ChangeNotifierProvider(create: (_) => ActivityProvider(activityRepository, database)),
         ChangeNotifierProvider(
           create: (_) => BookingProvider(

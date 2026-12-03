@@ -109,7 +109,7 @@ class SettingsProvider extends DbBoundProvider {
       logTitle: 'تغییر قواعد رزرو',
       logDescription: 'قواعد لغو و جابه‌جایی نوبت به‌روزرسانی شد.',
     );
-    _settings = db.settings;
+    _settings = await _repository.fetchSettings();
     notifyListeners();
   }
 

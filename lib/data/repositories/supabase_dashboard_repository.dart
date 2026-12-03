@@ -261,7 +261,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
             .fold<int>(0, (sum, item) => sum + item.amount),
     };
 
-    final periodDays = range.endExclusive.difference(range.start).inDays.clamp(1, 3660);
+    final periodDays = range.endExclusive.difference(range.start).inDays.clamp(1, 3660).toInt();
     final previousStart = range.start.subtract(Duration(days: periodDays));
     final previousEnd = range.start;
     final previousRevenue = allPayments.where((item) =>
@@ -328,7 +328,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
     // Allocate each completed appointment's net receipts to its immutable
     // service snapshots by their booked price weights.
     final paidByAppointment = <String, int>{};
-    for (final payment in allPayments) {
+    for (final payment in payments) {
       paidByAppointment[payment.appointmentId] =
           (paidByAppointment[payment.appointmentId] ?? 0) + payment.signedAmount;
     }

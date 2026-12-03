@@ -55,48 +55,37 @@ class ServicesPage extends StatelessWidget {
           : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SearchField(
-            controller: TextEditingController(text: provider.query),
-            hint: 'جست‌وجوی خدمت...',
-            onChanged: provider.search,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final categoryWidth = constraints.maxWidth < 420 ? 132.0 : 190.0;
+              return Row(
+                children: [
+                  Expanded(
+                    child: SearchField(
+                      controller: TextEditingController(text: provider.query),
+                      hint: 'جست‌وجوی خدمت...',
+                      onChanged: provider.search,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: categoryWidth,
+                    child: DropdownButtonFormField<String?>(
+                      value: provider.categoryFilter,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'دسته‌بندی', isDense: true),
+                      items: [
+                        const DropdownMenuItem<String?>(value: null, child: Text('همه دسته‌ها')),
+                        ...provider.categories.map((name) => DropdownMenuItem<String?>(value: name, child: Text(name))),
+                      ],
+                      onChanged: provider.setCategoryFilter,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 180,
-                child: DropdownButtonFormField<String?>(
-                  value: provider.categoryFilter,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'دسته‌بندی', isDense: true),
-                  items: [
-                    const DropdownMenuItem<String?>(value: null, child: Text('همه دسته‌ها')),
-                    ...provider.categories.map((name) => DropdownMenuItem<String?>(value: name, child: Text(name))),
-                  ],
-                  onChanged: provider.setCategoryFilter,
-                ),
-              ),
-              SizedBox(width: 120, child: TextField(
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'حداقل قیمت', isDense: true),
-                onChanged: (value) => provider.setPriceRange(
-                  minimum: value.trim().isEmpty ? null : num.tryParse(FaNum.toLatin(value)),
-                  maximum: provider.maximumPrice,
-                ),
-              )),
-              SizedBox(width: 120, child: TextField(
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'حداکثر قیمت', isDense: true),
-                onChanged: (value) => provider.setPriceRange(
-                  minimum: provider.minimumPrice,
-                  maximum: value.trim().isEmpty ? null : num.tryParse(FaNum.toLatin(value)),
-                ),
-              )),
-            ],
-          ),
+          const SizedBox(height: 12),
           const SizedBox(height: 10),
           Wrap(
             alignment: WrapAlignment.spaceBetween,

@@ -321,7 +321,7 @@ class ReportsPage extends StatelessWidget {
                           physics: const NeverScrollableScrollPhysics(),
                           crossAxisSpacing: 9,
                           mainAxisSpacing: 9,
-                          childAspectRatio: columns == 1 ? 3.0 : 2.35,
+                          childAspectRatio: columns == 1 ? 3.0 : 1.8,
                           children: [
                         GestureDetector(onTap: () => _showFinanceSheet(context, 'جزئیات درآمد ناخالص', [
                           'مبلغ ناخالص خدمات تکمیل‌شده: ${Fmt.compactMoney(provider.analytics.grossRevenue)}',
@@ -376,10 +376,18 @@ class ReportsPage extends StatelessWidget {
                               ])),
                             ),
                         ]));
-                        if (constraints.maxWidth < 760) return Column(children: [methodChart, const SizedBox(height: 10), expenseCard]);
-                        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Expanded(child: methodChart), const SizedBox(width: 10), Expanded(child: expenseCard),
-                        ]);
+                        final cardWidth = constraints.maxWidth < 360
+                            ? constraints.maxWidth
+                            : (constraints.maxWidth - 10) / 2;
+                        return Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          crossAxisAlignment: WrapCrossAlignment.start,
+                          children: [
+                            SizedBox(width: cardWidth, child: methodChart),
+                            SizedBox(width: cardWidth, child: expenseCard),
+                          ],
+                        );
                       }),
                       const SizedBox(height: 10),
                       Text('دوره قبل · درآمد: ${Fmt.compactMoney(provider.analytics.previousPeriodRevenue)} · هزینه: ${Fmt.compactMoney(provider.analytics.previousPeriodCost)} · سود: ${Fmt.compactMoney(provider.analytics.previousPeriodRevenue - provider.analytics.previousPeriodCost)}', style: TextStyle(fontSize: 10.5, color: pal.textMuted)),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,6 +53,12 @@ class _FakeBusinessSettingsRepository implements BusinessSettingsRepository {
     writes++;
     if (fail) throw StateError('remote unavailable');
     value = settings;
+  }
+
+  @override
+  Future<String> uploadLogo(Uint8List bytes, String extension) async {
+    if (fail) throw StateError('remote unavailable');
+    return 'https://example.test/logo.$extension';
   }
 
   Future<void> dispose() => events.close();

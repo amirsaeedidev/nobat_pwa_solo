@@ -28,6 +28,7 @@ import 'data/repositories/supabase_settings_repository.dart';
 import 'data/repositories/sms_repository.dart';
 import 'data/repositories/supabase_activity_repository.dart';
 import 'data/repositories/supabase_finance_repository.dart';
+import 'data/repositories/supabase_dashboard_repository.dart';
 import 'data/repositories/supabase_backup_repository.dart';
 import 'data/repositories/supabase_sms_repository.dart';
 import 'features/activity_logs/presentation/providers/activity_provider.dart';
@@ -120,8 +121,13 @@ Future<void> main() async {
     supabaseClient,
     RuntimeTenantConfig.current,
   );
-  // پیشخوان و گزارش‌ها روی حافظه خواندنی همگام‌شده با Supabase محاسبه می‌شوند.
-  final dashboardRepository = LocalDashboardRepository(database);
+  // پیشخوان فقط از جداول Supabase مجموعه فعال می‌خواند؛ دیتابیس محلی منبع آمار نیست.
+  final dashboardRepository = SupabaseDashboardRepository(
+    client: supabaseClient,
+    appointments: appointmentRepository,
+    finance: financeRepository,
+    businessId: await tenantScope.businessId,
+  );
 
   runApp(
     MultiProvider(

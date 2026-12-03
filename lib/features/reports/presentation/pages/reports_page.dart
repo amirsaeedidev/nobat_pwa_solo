@@ -392,7 +392,7 @@ class ReportsPage extends StatelessWidget {
                               ])),
                             ),
                         ]));
-                        final cardWidth = constraints.maxWidth < 220
+                        final cardWidth = constraints.maxWidth < 520
                             ? constraints.maxWidth
                             : (constraints.maxWidth - 10) / 2;
                         return Wrap(

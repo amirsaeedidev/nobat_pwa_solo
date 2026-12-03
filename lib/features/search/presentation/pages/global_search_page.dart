@@ -312,7 +312,10 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
               Icon(Icons.history_rounded, size: 18, color: pal.textMuted),
               const SizedBox(width: 7),
               Expanded(
-                child: Text('جست‌وجوهای اخیر', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+                child: Text(
+                  'پیشنهادها بر اساس جست‌وجوهای اخیر',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.textPrimary),
+                ),
               ),
               TextButton.icon(
                 onPressed: _clearHistory,
@@ -333,35 +336,28 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                 ),
             ],
           ),
-          const SizedBox(height: 24),
-        ],
-        Text('پیشنهادهای جست‌وجو', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: pal.textPrimary)),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in const ['سارا', 'ژلیش', 'OT-', '0912', 'اجاره'])
-              ActionChip(
-                avatar: const Icon(Icons.trending_up_rounded, size: 15),
-                label: Text(item),
-                onPressed: () => _useQuery(item),
+        ] else
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 42, left: 18, right: 18),
+              child: Column(
+                children: [
+                  Icon(Icons.manage_search_rounded, size: 54, color: pal.textMuted.withValues(alpha: 0.65)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'هنوز جست‌وجویی ثبت نشده است',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: pal.textPrimary),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'جست‌وجوهای بعدی شما در این قسمت پیشنهاد می‌شوند.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 11, color: pal.textMuted),
+                  ),
+                ],
               ),
-          ],
-        ),
-        const SizedBox(height: 22),
-        Center(
-          child: Column(
-            children: [
-              Icon(Icons.manage_search_rounded, size: 54, color: pal.textMuted.withValues(alpha: 0.65)),
-              const SizedBox(height: 8),
-              Text(
-                'برای شروع، نام یا شماره‌ای وارد کنید',
-                style: TextStyle(fontSize: 12, color: pal.textMuted),
-              ),
-            ],
+            ),
           ),
-        ),
       ],
     );
   }

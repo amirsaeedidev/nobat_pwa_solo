@@ -148,30 +148,15 @@ class CalendarProvider extends DbBoundProvider {
     return [for (var i = 0; i < 7; i++) start.addDays(i)];
   }
 
-  /// جدول ماه شمسی: ۴۲ خانه (۶ هفته) با خانه‌های ماه قبل/بعد.
+  /// جدول ماه شمسی؛ چینش تاریخ‌ها با انتخابگر تاریخ مشترک است.
   List<CalendarCell> monthGrid(JalaliDate month) {
-    final first = JalaliDate(month.year, month.month, 1);
-    final leading = first.weekday;
-    final daysInMonth = first.monthLength;
-    final prevMonth = JalaliDate(month.year, month.month, 1).addMonths(-1);
-    final prevDays = prevMonth.monthLength;
-    final cells = <CalendarCell>[];
-    for (var i = leading - 1; i >= 0; i--) {
-      cells.add(CalendarCell(
-        date: JalaliDate(prevMonth.year, prevMonth.month, prevDays - i),
-        isCurrentMonth: false,
-      ));
-    }
-    for (var d = 1; d <= daysInMonth; d++) {
-      cells.add(CalendarCell(date: JalaliDate(first.year, first.month, d), isCurrentMonth: true));
-    }
-    var next = JalaliDate(month.year, month.month, 1).addMonths(1);
-    var i = 1;
-    while (cells.length < 42) {
-      cells.add(CalendarCell(date: JalaliDate(next.year, next.month, i), isCurrentMonth: false));
-      i++;
-    }
-    return cells;
+    return [
+      for (final date in jalaliMonthGrid(month))
+        CalendarCell(
+          date: date,
+          isCurrentMonth: date.year == month.year && date.month == month.month,
+        ),
+    ];
   }
 
   /// خانه‌های زمانی یک روز بر اساس ساعات کاری آرایشگاه و نوبت‌های ثبت‌شده.

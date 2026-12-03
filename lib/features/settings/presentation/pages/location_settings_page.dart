@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -23,6 +24,8 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   final _longitude = TextEditingController();
   bool _prefilled = false;
   bool _saving = false;
+  bool _uploadingImage = false;
+  String _locationImageUrl = '';
 
   @override
   void didChangeDependencies() {
@@ -33,6 +36,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     if (settings == null) return;
     _latitude.text = settings.latitude == 0 ? '' : settings.latitude.toString();
     _longitude.text = settings.longitude == 0 ? '' : settings.longitude.toString();
+    _locationImageUrl = settings.locationImageUrl;
   }
 
   @override
@@ -40,6 +44,38 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     _latitude.dispose();
     _longitude.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickLocationImage() async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 88,
+        maxWidth: 1800,
+      );
+      if (image == null || !mounted) return;
+      setState(() => _uploadingImage = true);
+      final bytes = await image.readAsBytes();
+      final extension = image.name.contains('.')
+          ? image.name.split('.').last.toLowerCase()
+          : 'jpg';
+      final provider = context.read<SettingsProvider>();
+      final url = await provider.uploadLocationImage(bytes, extension);
+      final current = provider.settings;
+      if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
+      await provider.saveBusiness(
+        current.copyWith(locationImageUrl: url),
+        logTitle: 'تغییر تصویر لوکیشن',
+        logDescription: 'تصویر موقعیت مجموعه بارگذاری شد.',
+      );
+      if (!mounted) return;
+      setState(() => _locationImageUrl = url);
+      AppToast.show(context, 'تصویر لوکیشن با موفقیت بارگذاری شد');
+    } catch (error) {
+      if (mounted) AppToast.showError(context, error, fallback: 'بارگذاری تصویر ناموفق بود');
+    } finally {
+      if (mounted) setState(() => _uploadingImage = false);
+    }
   }
 
   double? _number(String value) => double.tryParse(FaNum.toLatin(value.trim()).replaceAll(',', '.'));
@@ -84,9 +120,45 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
       subtitle: 'ثبت مختصات دقیق مجموعه',
       icon: Icons.location_on_rounded,
       showBackButton: true,
+      bottomContentPadding: 150,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          AppCard(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('تصویر لوکیشن مجموعه', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+              const SizedBox(height: 8),
+              Text('می‌توانید تصویر محل یا نمای بیرونی مجموعه را بارگذاری کنید.',
+                style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.6)),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  height: 170,
+                  width: double.infinity,
+                  color: pal.surfaceAlt,
+                  child: _locationImageUrl.isEmpty
+                      ? Icon(Icons.add_photo_alternate_outlined, size: 42, color: pal.textMuted)
+                      : Image.network(
+                          _locationImageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, size: 42, color: pal.textMuted),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SoftButton(
+                label: _uploadingImage ? 'در حال بارگذاری تصویر...' : 'آپلود تصویر لوکیشن',
+                icon: Icons.upload_rounded,
+                onTap: _uploadingImage || _saving ? null : _pickLocationImage,
+              ),
+              const SizedBox(height: 4),
+              Text('PNG، JPG یا WEBP · حداکثر ۵ مگابایت',
+                style: TextStyle(fontSize: 10, color: pal.textMuted)),
+            ],
+          )),
+          const SizedBox(height: 12),
           AppCard(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -115,7 +187,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
             label: 'ذخیره مختصات',
             icon: Icons.save_rounded,
             loading: _saving,
-            onPressed: _saving ? null : _save,
+            onPressed: _saving || _uploadingImage ? null : _save,
           ),
         ],
       ),

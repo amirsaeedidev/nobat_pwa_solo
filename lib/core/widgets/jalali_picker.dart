@@ -71,7 +71,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
           children: [
             IconButton(
               onPressed: () => setState(() => _visible = _visible.addMonths(-1)),
-              icon: Icon(Icons.chevron_left_rounded, color: pal.textSecondary),
+              icon: Icon(Icons.chevron_right_rounded, color: pal.textSecondary),
             ),
             Expanded(
               child: Text(
@@ -82,7 +82,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
             ),
             IconButton(
               onPressed: () => setState(() => _visible = _visible.addMonths(1)),
-              icon: Icon(Icons.chevron_right_rounded, color: pal.textSecondary),
+              icon: Icon(Icons.chevron_left_rounded, color: pal.textSecondary),
             ),
           ],
         ),

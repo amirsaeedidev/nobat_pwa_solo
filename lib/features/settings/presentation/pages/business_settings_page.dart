@@ -130,6 +130,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       subtitle: 'مشخصات اصلی و راه‌های ارتباطی',
       icon: Icons.storefront_rounded,
       showBackButton: true,
+      bottomContentPadding: 160,
       child: Form(
         key: _formKey,
         child: Column(

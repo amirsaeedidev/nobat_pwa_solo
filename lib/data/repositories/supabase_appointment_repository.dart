@@ -69,6 +69,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
           'price': service['price_toman'],
           'list_price': service['list_price_toman_snapshot'],
           'discount': service['discount_toman_snapshot'],
+          'direct_cost': service['direct_cost_toman_snapshot'],
           'commission_rate_bps': service['commission_rate_bps_snapshot'],
           'fixed_commission_amount': service['fixed_commission_amount_toman_snapshot'],
         }).toList(growable: false);

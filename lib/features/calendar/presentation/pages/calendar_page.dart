@@ -198,75 +198,57 @@ class _MonthOrDayView extends StatelessWidget {
 }
 
 /// فهرست کارت‌های روز (نمای هفتگی/روزانه) — مطابق تصویر مرجع.
-class _AgendaView extends StatelessWidget {
+class _AgendaView extends StatefulWidget {
   const _AgendaView({required this.provider});
-
   final CalendarProvider provider;
+  @override
+  State<_AgendaView> createState() => _AgendaViewState();
+}
 
+class _AgendaViewState extends State<_AgendaView> {
+  AppointmentStatus _status = AppointmentStatus.confirmed;
   @override
   Widget build(BuildContext context) {
+    final provider = widget.provider;
     final pal = context.pal;
-    final days = provider.view == CalendarView.weekly
-        ? provider.weekDays
-        : provider.view == CalendarView.daily
-            ? [provider.selected]
-            : [for (var i = 0; i < provider.selected.monthLength; i++) JalaliDate(provider.anchor.year, provider.anchor.month, i + 1)];
-
-    final withAppointments = days.where((d) => provider.appointmentsOn(d).isNotEmpty).toList();
-
+    final appointments = provider.appointmentsOn(provider.selected);
+    final visible = appointments.where((a) => a.status == _status).toList();
+    final statusTabs = [AppointmentStatus.completed, AppointmentStatus.confirmed, AppointmentStatus.pending, AppointmentStatus.cancelled];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(
-          title: provider.view == CalendarView.monthly ? 'نوبت‌های ${provider.anchor.monthName}' : 'نوبت‌های هفته',
-          subtitle: '${FaNum.ofInt(provider.appointments.length)} نوبت در بازه نمایش',
-          actionLabel: 'نوبت جدید',
-          onAction: () => context.push('/appointments/new'),
-        ),
+        SectionHeader(title: 'نوبت‌های \${provider.selected.weekdayName}', subtitle: provider.selected.long, actionLabel: 'نوبت جدید', onAction: () => context.push('/appointments/new')),
         const SizedBox(height: 10),
-        if (withAppointments.isEmpty)
-          const EmptyState(
-            title: 'نوبتی در این بازه ثبت نشده',
-            description: 'برای ثبت نوبت جدید از دکمه بالا استفاده کنید.',
-            compact: true,
-          )
-        else
-          for (final date in withAppointments) ...[
-            CalendarDayCard(
-              date: date,
-              appointments: provider.appointmentsOn(date),
-              onAdd: () => context.push('/appointments/new'),
-              onBroadcast: () => AppToast.show(context, 'ارسال پیام همگانی در فاز بعدی فعال می‌شود'),
-              onTapAppointment: (appointment) => context.push('/appointments/${appointment.id}'),
+        AppCard(
+          padding: const EdgeInsets.all(10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (final status in statusTabs) ...[
+                  ChoiceChip(
+                    label: Text('\${status.label} (\${FaNum.ofInt(appointments.where((a) => a.status == status).length)})'),
+                    selected: _status == status,
+                    selectedColor: status.color.withValues(alpha: 0.18),
+                    onSelected: (_) => setState(() => _status = status),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ]),
             ),
             const SizedBox(height: 10),
-          ],
-        if (provider.view == CalendarView.monthly)
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SectionHeader(title: 'نوبت‌های ${provider.selected.long}'),
-                const SizedBox(height: 10),
-                if (provider.appointmentsOn(provider.selected).isEmpty)
-                  Text(
-                    'نوبتی نیست',
-                    style: TextStyle(fontSize: 11.5, color: pal.textMuted),
-                  )
-                else
-                  for (final appointment in provider.appointmentsOn(provider.selected))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: AppointmentTile(
-                        appointment: appointment,
-                        dense: true,
-                        onTap: () => context.push('/appointments/${appointment.id}'),
-                      ),
-                    ),
-              ],
-            ),
-          ),
+            if (provider.loading)
+              const LoadingState(kind: SkeletonKind.appointments)
+            else if (visible.isEmpty)
+              EmptyState(title: 'نوبت \${_status.label} برای این روز وجود ندارد', description: 'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.', compact: true)
+            else
+              for (final appointment in visible)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: AppointmentTile(appointment: appointment, dense: true, onTap: () => context.push('/appointments/\${appointment.id}')),
+                ),
+          ]),
+        ),
       ],
     );
-  }
 }

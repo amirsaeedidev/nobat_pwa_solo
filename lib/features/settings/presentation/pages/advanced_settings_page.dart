@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/fa_num.dart';
+import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_page.dart';
+import '../../../../core/widgets/jalali_picker.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/employee.dart';
 import '../../../../data/models/business_settings.dart';
@@ -64,9 +66,10 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
 
     return PageScaffold(
       title: 'تنظیمات پیشرفته',
-      subtitle: 'پیکربندی ۱۴۰۵',
+      subtitle: 'پیکربندی ${FaNum.ofInt(JalaliDate.today().year)}',
       icon: Icons.tune_rounded,
       showBackButton: true,
+      bottomContentPadding: 160,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -85,7 +88,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   children: [
                     OutlinedButton.icon(
                       onPressed: () => setState(() {
-                        final day = 0;
+                        final day = _activeDay;
                         _schedules[day] = [...(_schedules[day] ?? const []), const Shift(start: '08:30', end: '13:00')];
                       }),
                       icon: const Icon(Icons.add_rounded, size: 15),
@@ -193,7 +196,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               else for (final item in _exceptions) ListTile(dense: true, contentPadding: EdgeInsets.zero,
                 leading: Icon(item.isClosed ? Icons.event_busy_rounded : Icons.schedule_rounded, color: item.isClosed ? pal.danger : pal.warning),
                 title: Text(item.title.isEmpty ? item.dateKey : item.title, style: TextStyle(fontSize: 11, color: pal.textPrimary)),
-                subtitle: Text(item.isClosed ? 'تعطیل کامل' : item.shifts.map((s) => s.label).join(' • '), style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
+                subtitle: Text('${JalaliDate.fromDateTime(DateTime.parse(item.dateKey)).long} • ${item.isClosed ? 'تعطیل کامل' : item.shifts.map((s) => s.label).join(' • ')}', style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
                 trailing: IconButton(tooltip: 'حذف محدودیت', icon: Icon(Icons.delete_outline_rounded, color: pal.danger, size: 19), onPressed: () => setState(() => _exceptions.remove(item))),
               ),
             ]),
@@ -217,9 +220,16 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   }
 
   Future<void> _addScheduleException() async {
-    final picked = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2024), lastDate: DateTime(2035), helpText: 'انتخاب تاریخ محدودیت');
+    final picked = await showJalaliDatePicker(
+      context,
+      initial: JalaliDate.today(),
+      minDate: const JalaliDate(1400, 1, 1),
+      maxDate: const JalaliDate(1500, 12, 29),
+      title: 'انتخاب تاریخ محدودیت',
+    );
     if (picked == null || !mounted) return;
-    final dateKey = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+    final gregorian = picked.toDateTime();
+    final dateKey = '${gregorian.year.toString().padLeft(4, '0')}-${gregorian.month.toString().padLeft(2, '0')}-${gregorian.day.toString().padLeft(2, '0')}';
     final closed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
       title: const Text('نوع محدودیت'), content: const Text('برای این تاریخ چه برنامه‌ای ثبت شود؟'),
       actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('ساعات ویژه')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تعطیلی کامل'))],
@@ -227,9 +237,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     if (closed == null || !mounted) return;
     var specialShifts = const <Shift>[];
     if (!closed) {
-      final start = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 10, minute: 0), helpText: 'شروع ساعت ویژه');
+      final start = await showTimePickerSheet(context, initial: const TimeOfDayLite(10, 0), title: 'شروع ساعت ویژه');
       if (start == null || !mounted) return;
-      final end = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 14, minute: 0), helpText: 'پایان ساعت ویژه');
+      final end = await showTimePickerSheet(context, initial: const TimeOfDayLite(14, 0), title: 'پایان ساعت ویژه');
       if (end == null || !mounted) return;
       final startMinutes = start.hour * 60 + start.minute;
       final endMinutes = end.hour * 60 + end.minute;
@@ -237,7 +247,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         AppToast.show(context, 'ساعت پایان باید بعد از ساعت شروع باشد');
         return;
       }
-      String key(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+      String key(TimeOfDayLite t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       specialShifts = [Shift(start: key(start), end: key(end))];
     }
     setState(() {

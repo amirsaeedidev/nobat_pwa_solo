@@ -47,7 +47,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
   Future<DashboardStats> fetchStats({StatsPeriod period = StatsPeriod.weekly}) async {
     final now = DateTime.now();
     final today = JalaliDate.today();
-    final weekStart = today.addDays(-today.weekday);
+    // Jalali weekday is zero-based (Saturday=0); always anchor the chart to this real current week.\n    final weekStart = today.addDays(-today.weekday);
     final monthStart = JalaliDate(today.year, today.month, 1);
     final start = switch (period) {
       StatsPeriod.daily => today,

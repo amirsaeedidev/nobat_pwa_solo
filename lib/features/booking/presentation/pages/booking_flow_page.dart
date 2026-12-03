@@ -327,7 +327,7 @@ class _DateTimeStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final dates = booking.selectableDates.take(21).toList();
+    final dates = booking.selectableDates;
     return Column(
       children: [
         AppCard(

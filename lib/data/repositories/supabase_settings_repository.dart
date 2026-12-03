@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/business_settings.dart';
@@ -195,6 +197,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           ? 'تومان'
           : _string(profile['currency']),
       logoText: _string(profile['logo_text']),
+      logoUrl: _string(profile['logo_url']),
       workingHours: _parseShifts(data['working_hours']),
       workSchedules: _parseShifts(data['work_schedules']),
       holidays: (data['holidays'] as List? ?? const [])
@@ -206,6 +209,28 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       notifications: _parseNotifications(data['notifications']),
       bookingRules: _parseRules(data['booking_rules']),
     );
+  }
+
+  @override
+  Future<String> uploadLogo(Uint8List bytes, String extension) async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (!['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw ArgumentError('فرمت لوگو باید PNG، JPG یا WEBP باشد.');
+    }
+    final contentType = switch (ext) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'image/webp',
+    };
+    final objectPath = '$businessId/logo.$ext';
+    await _client.storage.from('business-logos').uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: true),
+    );
+    return _client.storage.from('business-logos').getPublicUrl(objectPath);
   }
 
   @override
@@ -228,6 +253,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'public_slug': settings.publicSlug,
           'currency': settings.currency,
           'logo_text': settings.logoText,
+          'logo_url': settings.logoUrl,
         },
         'location': {
           'province': settings.province,

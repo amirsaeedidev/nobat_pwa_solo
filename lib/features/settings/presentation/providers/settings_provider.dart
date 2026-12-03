@@ -94,7 +94,7 @@ class SettingsProvider extends DbBoundProvider {
     notifyListeners();
     try {
       await _repository.saveSettings(settings, logTitle: logTitle, logDescription: logDescription);
-      _settings = db.settings;
+      _settings = await _repository.fetchSettings();
     } finally {
       _saving = false;
       notifyListeners();

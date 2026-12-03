@@ -57,7 +57,6 @@ class ReportsPage extends StatelessWidget {
     final selectedDay = dayIso == null ? null : JalaliDate.parseIso(dayIso);
     final canViewAll = db.hasPermission('appointments.view_all');
     final canViewOperations = canViewAll || (db.hasPermission('appointments.view_self') && db.currentAccessAccount.employeeId != null);
-    final canViewAllFinancial = db.hasPermission('finance.income.view');
     final visibleAppointments = canViewOperations
       ? db.appointments.where((item) =>
           canViewAll || item.employeeId == db.currentAccessAccount.employeeId).toList()
@@ -73,39 +72,6 @@ class ReportsPage extends StatelessWidget {
       : canViewAll
         ? db.customers
         : db.customers.where((item) => visibleCustomerIds.contains(item.id)).toList();
-    final dayAppointments = selectedDay == null ? const <Appointment>[] :
-      visibleAppointments.where((item) => item.jalali.sameDay(selectedDay) && provider.filter.matches(item)).toList();
-    final dayCompleted = dayAppointments.where((item) => item.status == AppointmentStatus.completed);
-    final dayFinanceEntries = db.employeeFinanceEntries.where((entry) =>
-      selectedDay != null && JalaliDate.fromDateTime(entry.createdAt).sameDay(selectedDay) &&
-      (canViewAllFinancial || entry.employeeId == db.currentAccessAccount.employeeId) &&
-      db.hasPermission('finance.income.view', employeeId: entry.employeeId) &&
-      (entry.type == FinanceEntryType.commission || entry.type == FinanceEntryType.refund)).toList();
-    final dayRevenue = dayFinanceEntries.fold<num>(0, (sum, item) => sum + item.receivedAmount);
-    final dayCommission = dayFinanceEntries.where((item) =>
-      db.hasPermission('finance.commission.view', employeeId: item.employeeId)).fold<num>(0, (sum, item) =>
-      sum + (item.type == FinanceEntryType.refund ? -item.commissionAmount.abs() : item.commissionAmount));
-    final dayOperatingExpense = db.businessExpenses.where((item) =>
-      selectedDay != null && JalaliDate.fromDateTime(item.createdAt).sameDay(selectedDay) &&
-      item.status == BusinessExpenseStatus.posted).fold<num>(0, (sum, item) => sum + item.amount);
-    final dayWalletEntries = db.hasPermission('finance.salary.view') ? db.employeeWalletTransactions.where((item) =>
-      selectedDay != null && JalaliDate.fromDateTime(item.createdAt).sameDay(selectedDay) &&
-      item.status == EmployeeWalletTransactionStatus.posted &&
-      (canViewAllFinancial || item.employeeId == db.currentAccessAccount.employeeId) &&
-      db.hasPermission('finance.salary.view', employeeId: item.employeeId)).toList() : <EmployeeWalletTransaction>[];
-    final dayPayrollExpense = dayWalletEntries.where((item) => {
-      EmployeeWalletTransactionType.fixedSalary, EmployeeWalletTransactionType.bonus,
-      EmployeeWalletTransactionType.penalty, EmployeeWalletTransactionType.deduction,
-      EmployeeWalletTransactionType.adjustment,
-    }.contains(item.type)).fold<num>(0, (sum, item) => sum + item.amount);
-    final dayTotalExpense = dayOperatingExpense + dayCommission + dayPayrollExpense;
-    final dayEmployeeTotals = <String, ({int count, num revenue})>{};
-    for (final item in dayCompleted.where((item) => db.canViewEmployee(item.employeeId))) {
-      final current = dayEmployeeTotals[item.employeeName];
-      final revenue = dayFinanceEntries.where((entry) => entry.appointmentId == item.id)
-        .fold<int>(0, (sum, entry) => sum + entry.receivedAmount);
-      dayEmployeeTotals[item.employeeName] = (count: (current?.count ?? 0) + 1, revenue: (current?.revenue ?? 0) + revenue);
-    }
 
     return PageScaffold(
       title: 'گزارش‌ها و تحلیل',
@@ -125,42 +91,61 @@ class ReportsPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (selectedDay != null) ...[
-                      AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(title: 'گزارش روز ${selectedDay.long}', subtitle: 'جزئیات همان روز انتخاب‌شده از نمودار'),
-                        const SizedBox(height: 10),
-                        LayoutBuilder(builder: (context, constraints) => GridView.count(
-                          crossAxisCount: constraints.maxWidth < 220 ? 1 : 2,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          crossAxisSpacing: 9,
-                          mainAxisSpacing: 9,
-                          childAspectRatio: 1.2,
-                          children: [
-                            if (canViewOperations) _MetricCard(label: 'کل نوبت‌ها', value: dayAppointments.length, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright, width: null),
-                            if (canViewOperations) _MetricCard(label: 'تکمیل‌شده', value: dayCompleted.length, icon: HugeIcons.strokeRoundedCheckmarkCircle01, color: pal.success, width: null),
-                            _MetricCard(label: 'درآمد ثبت‌شده روز', value: dayRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success, width: null),
-                            _MetricCard(label: 'هزینه روز', value: dayTotalExpense, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning, width: null),
-                            _MetricCard(label: 'هزینه عملیاتی', value: dayOperatingExpense, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning, width: null),
-                          ],
-                        )),
-                        const SizedBox(height: 8),
-                        if (!canViewOperations)
-                          const Text('جزئیات نوبت‌های این روز برای نقش فعلی قابل مشاهده نیست.', style: TextStyle(fontSize: 10))
-                        else if (dayAppointments.isEmpty)
-                          const EmptyState(title: 'برای این روز نوبتی ثبت نشده', compact: true)
-                        else
-                          for (final item in dayAppointments)
-                            Material(color: Colors.transparent, child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(item.status.icon, color: item.status.color),
-                              title: Text(item.customerName),
-                              subtitle: Text('${item.serviceName} · ${item.startAt.hour.toString().padLeft(2, '0')}:${item.startAt.minute.toString().padLeft(2, '0')}'),
-                              trailing: StatusBadge.appointment(item.status, dense: true),
+                      FutureBuilder<ReportAnalytics>(
+                        future: provider.fetchDayAnalytics(selectedDay),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState != ConnectionState.done) {
+                            return const AppCard(child: Padding(
+                              padding: EdgeInsets.all(18),
+                              child: Center(child: CircularProgressIndicator()),
+                            ));
+                          }
+                          if (snapshot.hasError || !snapshot.hasData) {
+                            return AppCard(child: Column(children: [
+                              SectionHeader(title: 'گزارش روز ${selectedDay.long}'),
+                              const SizedBox(height: 8),
+                              const Text('دریافت اطلاعات این روز از Supabase ناموفق بود.'),
+                              TextButton(onPressed: () => setState(() {}), child: const Text('تلاش دوباره')),
+                            ]));
+                          }
+                          final dayReport = snapshot.data!;
+                          final dayItems = dayReport.operationalAppointments;
+                          final dayCompleted = dayReport.completedAppointments;
+                          return AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            SectionHeader(title: 'گزارش روز ${selectedDay.long}', subtitle: 'محاسبه مستقیم از اطلاعات Supabase'),
+                            const SizedBox(height: 10),
+                            LayoutBuilder(builder: (context, constraints) => GridView.count(
+                              crossAxisCount: constraints.maxWidth < 220 ? 1 : 2,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              crossAxisSpacing: 9,
+                              mainAxisSpacing: 9,
+                              childAspectRatio: 1.2,
+                              children: [
+                                _MetricCard(label: 'کل نوبت‌ها', value: dayReport.totalAppointments, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright, width: null),
+                                _MetricCard(label: 'تکمیل‌شده', value: dayCompleted, icon: HugeIcons.strokeRoundedCheckmarkCircle01, color: pal.success, width: null),
+                                _MetricCard(label: 'درآمد خالص', value: dayReport.revenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success, width: null),
+                                _MetricCard(label: 'هزینه روز', value: dayReport.cost, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning, width: null),
+                                _MetricCard(label: 'سود / زیان', value: dayReport.netProfit, money: true, icon: HugeIcons.strokeRoundedWallet01, color: dayReport.netProfit >= 0 ? pal.success : pal.danger, width: null),
+                              ],
                             )),
-                        const Divider(height: 18),
-                        Text('ترکیب هزینه روز: هزینه عملیاتی ${Fmt.compactMoney(dayOperatingExpense)}',
-                          style: TextStyle(fontSize: 10, color: pal.textMuted)),
-                      ])),
+                            const SizedBox(height: 8),
+                            if (dayItems.isEmpty)
+                              const EmptyState(title: 'برای این روز نوبتی ثبت نشده', compact: true)
+                            else
+                              for (final item in dayItems)
+                                Material(color: Colors.transparent, child: ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Icon(item.status.icon, color: item.status.color),
+                                  title: Text(item.customerName),
+                                  subtitle: Text('${item.serviceName} · ${item.startAt.hour.toString().padLeft(2, '0')}:${item.startAt.minute.toString().padLeft(2, '0')}'),
+                                  trailing: StatusBadge.appointment(item.status, dense: true),
+                                )),
+                            const Divider(height: 18),
+                            Text(dayReport.costNote, style: TextStyle(fontSize: 10, color: pal.textMuted)),
+                          ]));
+                        },
+                      ),
                       const SizedBox(height: 12),
                     ],
                     AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

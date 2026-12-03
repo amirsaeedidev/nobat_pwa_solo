@@ -128,13 +128,21 @@ class ReportsPage extends StatelessWidget {
                       AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         SectionHeader(title: 'گزارش روز ${selectedDay.long}', subtitle: 'جزئیات همان روز انتخاب‌شده از نمودار'),
                         const SizedBox(height: 10),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
-                          if (canViewOperations) _MetricCard(label: 'کل نوبت‌ها', value: dayAppointments.length, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright),
-                          if (canViewOperations) _MetricCard(label: 'تکمیل‌شده', value: dayCompleted.length, icon: HugeIcons.strokeRoundedCheckmarkCircle01, color: pal.success),
-                          _MetricCard(label: 'درآمد ثبت‌شده روز', value: dayRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success),
-                          _MetricCard(label: 'هزینه روز', value: dayTotalExpense, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning),
-                          _MetricCard(label: 'هزینه عملیاتی', value: dayOperatingExpense, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning),
-                        ]),
+                        LayoutBuilder(builder: (context, constraints) => GridView.count(
+                          crossAxisCount: constraints.maxWidth < 220 ? 1 : 2,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisSpacing: 9,
+                          mainAxisSpacing: 9,
+                          childAspectRatio: 1.2,
+                          children: [
+                            if (canViewOperations) _MetricCard(label: 'کل نوبت‌ها', value: dayAppointments.length, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright, width: null),
+                            if (canViewOperations) _MetricCard(label: 'تکمیل‌شده', value: dayCompleted.length, icon: HugeIcons.strokeRoundedCheckmarkCircle01, color: pal.success, width: null),
+                            _MetricCard(label: 'درآمد ثبت‌شده روز', value: dayRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success, width: null),
+                            _MetricCard(label: 'هزینه روز', value: dayTotalExpense, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning, width: null),
+                            _MetricCard(label: 'هزینه عملیاتی', value: dayOperatingExpense, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning, width: null),
+                          ],
+                        )),
                         const SizedBox(height: 8),
                         if (!canViewOperations)
                           const Text('جزئیات نوبت‌های این روز برای نقش فعلی قابل مشاهده نیست.', style: TextStyle(fontSize: 10))
@@ -268,14 +276,22 @@ class ReportsPage extends StatelessWidget {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                               ReportsPhaseFivePanel(database: db, provider: provider),
                     const SizedBox(height: 12),
-                    Wrap(spacing: 10, runSpacing: 10, children: [
-                      _MetricCard(label: 'درآمد خالص', value: provider.totalRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success, width: null),
-                      _MetricCard(label: 'هزینه ثبت‌شده', value: provider.totalCost, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning),
-                      _MetricCard(label: 'سود خالص تخمینی', value: provider.netProfit, money: true, icon: HugeIcons.strokeRoundedChartLineData01, color: provider.netProfit >= 0 ? pal.success : pal.danger),
-                      if (canViewOperations) _MetricCard(label: 'تعداد نوبت', value: provider.totalAppointments, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright),
-                      if (canViewOperations) _MetricCard(label: 'مشتری یکتا', value: provider.totalCustomers, icon: HugeIcons.strokeRoundedUser, color: pal.purple),
-                      if (canViewOperations) _MetricCard(label: 'نوبت تکمیل‌شده', value: provider.completedAppointments, icon: HugeIcons.strokeRoundedCheckmarkCircle01, color: pal.success),
-                    ]),
+                    LayoutBuilder(builder: (context, constraints) => GridView.count(
+                      crossAxisCount: constraints.maxWidth < 220 ? 1 : 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisSpacing: 9,
+                      mainAxisSpacing: 9,
+                      childAspectRatio: 1.2,
+                      children: [
+                        _MetricCard(label: 'درآمد خالص', value: provider.totalRevenue, money: true, icon: HugeIcons.strokeRoundedCash02, color: pal.success, width: null),
+                        _MetricCard(label: 'هزینه ثبت‌شده', value: provider.totalCost, money: true, icon: HugeIcons.strokeRoundedWallet01, color: pal.warning, width: null),
+                        _MetricCard(label: 'سود خالص تخمینی', value: provider.netProfit, money: true, icon: HugeIcons.strokeRoundedChartLineData01, color: provider.netProfit >= 0 ? pal.success : pal.danger, width: null),
+                        if (canViewOperations) _MetricCard(label: 'تعداد نوبت', value: provider.totalAppointments, icon: HugeIcons.strokeRoundedAppointment01, color: pal.primaryBright, width: null),
+                        if (canViewOperations) _MetricCard(label: 'مشتری یکتا', value: provider.totalCustomers, icon: HugeIcons.strokeRoundedUser, color: pal.purple, width: null),
+                        if (canViewOperations) _MetricCard(label: 'نوبت تکمیل‌شده', value: provider.completedAppointments, icon: HugeIcons.strokeRoundedCheckmarkCircle01, color: pal.success, width: null),
+                      ],
+                    )),
                     const SizedBox(height: 8),
                     Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(provider.analytics.costNote, style: TextStyle(fontSize: 10, color: pal.textMuted))),
                     const SizedBox(height: 12),
@@ -314,14 +330,14 @@ class ReportsPage extends StatelessWidget {
                       const SectionHeader(title: 'تحلیل مالی و سود و زیان', subtitle: 'درآمد شناسایی‌شده، مبالغ وصولی و هزینه‌های ثبت‌شده از هم تفکیک شده‌اند'),
                       const SizedBox(height: 10),
                       LayoutBuilder(builder: (context, constraints) {
-                        final columns = constraints.maxWidth < 330 ? 1 : 2;
+                        final columns = constraints.maxWidth < 220 ? 1 : 2;
                         return GridView.count(
                           crossAxisCount: columns,
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           crossAxisSpacing: 9,
                           mainAxisSpacing: 9,
-                          childAspectRatio: columns == 1 ? 3.0 : 1.8,
+                          childAspectRatio: columns == 1 ? 2.0 : 1.2,
                           children: [
                         GestureDetector(onTap: () => _showFinanceSheet(context, 'جزئیات درآمد ناخالص', [
                           'مبلغ ناخالص خدمات تکمیل‌شده: ${Fmt.compactMoney(provider.analytics.grossRevenue)}',
@@ -376,7 +392,7 @@ class ReportsPage extends StatelessWidget {
                               ])),
                             ),
                         ]));
-                        final cardWidth = constraints.maxWidth < 330
+                        final cardWidth = constraints.maxWidth < 220
                             ? constraints.maxWidth
                             : (constraints.maxWidth - 10) / 2;
                         return Wrap(

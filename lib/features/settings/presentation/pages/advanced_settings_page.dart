@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -191,7 +192,28 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
             icon: Icons.event_available_rounded, accent: pal.warning,
             gradient: [pal.warning.withValues(alpha: 0.16), pal.backgroundAlt], expanded: true, onToggle: () {},
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              OutlinedButton.icon(onPressed: _addScheduleException, icon: const Icon(Icons.add_rounded), label: const Text('افزودن محدودیت تاریخ‌دار')),
+              LiquidGlass(
+                shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: pal.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: pal.primary.withValues(alpha: 0.28)),
+                  ),
+                  child: OutlinedButton.icon(
+                    onPressed: _addScheduleException,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('افزودن محدودیت تاریخ‌دار'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      foregroundColor: pal.primaryBright,
+                      side: BorderSide(color: pal.primary.withValues(alpha: 0.30)),
+                      backgroundColor: Colors.white.withValues(alpha: 0.035),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    ),
+                  ),
+                ),
+              ),
               if (_exceptions.isEmpty) Text('محدودیت تاریخ‌داری ثبت نشده است.', style: TextStyle(fontSize: 10, color: pal.textMuted))
               else for (final item in _exceptions) ListTile(dense: true, contentPadding: EdgeInsets.zero,
                 leading: Icon(item.isClosed ? Icons.event_busy_rounded : Icons.schedule_rounded, color: item.isClosed ? pal.danger : pal.warning),
@@ -230,10 +252,64 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     if (picked == null || !mounted) return;
     final gregorian = picked.toDateTime();
     final dateKey = '${gregorian.year.toString().padLeft(4, '0')}-${gregorian.month.toString().padLeft(2, '0')}-${gregorian.day.toString().padLeft(2, '0')}';
-    final closed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-      title: const Text('نوع محدودیت'), content: const Text('برای این تاریخ چه برنامه‌ای ثبت شود؟'),
-      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('ساعات ویژه')), FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تعطیلی کامل'))],
-    ));
+    final closed = await showAppSheet<bool>(
+      context,
+      title: 'نوع محدودیت',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'برای \${picked.long} چه برنامه‌ای ثبت شود؟',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: context.pal.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          for (final option in [
+            (closed: false, title: 'ساعات ویژه', subtitle: 'تعریف ساعت کاری متفاوت', icon: Icons.schedule_rounded),
+            (closed: true, title: 'تعطیلی کامل', subtitle: 'عدم پذیرش رزرو در این روز', icon: Icons.event_busy_rounded),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: LiquidGlass(
+                shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                child: Material(
+                  color: Colors.white.withValues(alpha: 0.035),
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => Navigator.of(context).pop(option.closed),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: option.closed
+                            ? context.pal.danger.withValues(alpha: 0.30)
+                            : context.pal.primary.withValues(alpha: 0.28)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(option.icon, color: option.closed ? context.pal.danger : context.pal.primaryBright),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(option.title, style: TextStyle(fontWeight: FontWeight.w700, color: context.pal.textPrimary)),
+                                Text(option.subtitle, style: TextStyle(fontSize: 10, color: context.pal.textMuted)),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_left_rounded, color: context.pal.textMuted),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
     if (closed == null || !mounted) return;
     var specialShifts = const <Shift>[];
     if (!closed) {

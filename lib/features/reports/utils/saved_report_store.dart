@@ -1,6 +1,7 @@
-import 'dart:convert';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../data/repositories/supabase_employee_repository.dart';
+import '../../../../core/services/supabase_service.dart';
 
 class SavedReportView {
   const SavedReportView({
@@ -68,44 +69,66 @@ class ReportHistorySnapshot {
     range: json['range'] as String,
     createdAt: DateTime.parse(json['createdAt'] as String),
     revenue: json['revenue'] as num, cost: json['cost'] as num,
-    appointments: json['appointments'] as int,
+    appointments: (json['appointments'] as num).toInt(),
     accountId: json['accountId'] as String? ?? '',
     includesSalary: json['includesSalary'] as bool? ?? false,
     includesCommission: json['includesCommission'] as bool? ?? false,
   );
 }
 
-/// ذخیره محلی تنظیمات و نسخه‌های گزارش؛ بدون حساب کاربری یا API.
+/// ذخیره نماهای دلخواه و نسخه‌های تاریخچه گزارش در Supabase؛
+— هیچ داده‌ای به حافظه محلی دستگاه وابسته نیست.
 class SavedReportStore {
-  static const _viewsKey = 'datetime.saved_report_views.v1';
-  static const _historyKey = 'datetime.report_history.v1';
+  SavedReportStore()
+      : _client = SupabaseService.client ??
+            (throw StateError('اتصال Supabase برای ذخیره گزارش در دسترس نیست.'));
 
-  Future<List<SavedReportView>> loadViews() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_viewsKey);
-    if (raw == null) return [];
-    try {
-      return (jsonDecode(raw) as List)
-          .map((item) => SavedReportView.fromJson(Map<String, dynamic>.from(item as Map)))
-          .toList();
-    } catch (_) {
-      return [];
-    }
+  final SupabaseClient _client;
+  late final SupabaseEmployeeTenantScope _scope =
+      SupabaseEmployeeTenantScope(_client);
+
+  Future<String> get _businessId => _scope.businessId;
+  String get _userId {
+    final id = _client.auth.currentUser?.id;
+    if (id == null) throw StateError('برای ذخیره گزارش باید وارد حساب کاربری شوید.');
+    return id;
   }
 
+  Future<List<Map<String, dynamic>>> _load(String kind) async {
+    final rows = await _client
+        .from('saved_report_items')
+        .select('id,payload,created_at')
+        .eq('business_id', await _businessId)
+        .eq('user_id', _userId)
+        .eq('kind', kind)
+        .order('created_at', ascending: false)
+        .limit(kind == 'history' ? 20 : 100);
+    return rows.map((row) => Map<String, dynamic>.from(row)).toList(growable: false);
+  }
+
+  Future<List<SavedReportView>> loadViews() async =>
+      (await _load('view')).map((row) =>
+          SavedReportView.fromJson(Map<String, dynamic>.from(row['payload'] as Map)))
+          .toList(growable: false);
+
   Future<void> saveView(SavedReportView view) async {
-    final items = await loadViews();
-    items.removeWhere((item) => item.id == view.id);
-    items.insert(0, view);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_viewsKey, jsonEncode(items.map((item) => item.toJson()).toList()));
+    await _client.from('saved_report_items').upsert({
+      'id': view.id,
+      'business_id': await _businessId,
+      'user_id': _userId,
+      'kind': 'view',
+      'payload': view.toJson(),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'id');
   }
 
   Future<void> deleteView(String id) async {
-    final items = await loadViews();
-    items.removeWhere((item) => item.id == id);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_viewsKey, jsonEncode(items.map((item) => item.toJson()).toList()));
+    await _client.from('saved_report_items')
+        .delete()
+        .eq('business_id', await _businessId)
+        .eq('user_id', _userId)
+        .eq('kind', 'view')
+        .eq('id', id);
   }
 
   Future<List<ReportHistorySnapshot>> loadHistory({
@@ -113,26 +136,23 @@ class SavedReportStore {
     bool canViewSalary = true,
     bool canViewCommission = true,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_historyKey);
-    if (raw == null) return [];
-    try {
-      return (jsonDecode(raw) as List)
-          .map((item) => ReportHistorySnapshot.fromJson(Map<String, dynamic>.from(item as Map)))
-          .where((item) =>
-            (item.accountId == accountId || (canViewSalary && canViewCommission)) &&
-            (!item.includesSalary || canViewSalary) &&
-            (!item.includesCommission || canViewCommission))
-          .toList();
-    } catch (_) {
-      return [];
-    }
+    final rows = await _load('history');
+    return rows.map((row) =>
+        ReportHistorySnapshot.fromJson(Map<String, dynamic>.from(row['payload'] as Map)))
+        .where((item) =>
+          (item.accountId == accountId || (canViewSalary && canViewCommission)) &&
+          (!item.includesSalary || canViewSalary) &&
+          (!item.includesCommission || canViewCommission))
+        .toList(growable: false);
   }
 
   Future<void> addHistory(ReportHistorySnapshot snapshot) async {
-    final items = await loadHistory();
-    items.insert(0, snapshot);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_historyKey, jsonEncode(items.take(20).map((item) => item.toJson()).toList()));
+    await _client.from('saved_report_items').insert({
+      'id': snapshot.id,
+      'business_id': await _businessId,
+      'user_id': _userId,
+      'kind': 'history',
+      'payload': snapshot.toJson(),
+    });
   }
 }

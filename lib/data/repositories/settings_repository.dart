@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../mock/app_database.dart';
 import '../models/business_settings.dart';
 
@@ -5,6 +7,8 @@ abstract class SettingsRepository {
   Future<BusinessSettings> fetchSettings();
 
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription});
+
+  Future<String> uploadLocationImage(Uint8List bytes, String extension);
 }
 
 class MockSettingsRepository implements SettingsRepository {
@@ -17,6 +21,9 @@ class MockSettingsRepository implements SettingsRepository {
     await _db.delay(120);
     return _db.settings;
   }
+
+  @override
+  Future<String> uploadLocationImage(Uint8List bytes, String extension) async => '';
 
   @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {

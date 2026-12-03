@@ -139,8 +139,10 @@ class SavedReportStore {
     final rows = await _load('history');
     return rows.map((row) =>
         ReportHistorySnapshot.fromJson(Map<String, dynamic>.from(row['payload'] as Map)))
+        // Supabase RLS already scopes rows to the authenticated user and
+        // active business. Do not filter by a device-local account id: it may
+        // differ after reinstalling the app on another phone.
         .where((item) =>
-          (item.accountId == accountId || (canViewSalary && canViewCommission)) &&
           (!item.includesSalary || canViewSalary) &&
           (!item.includesCommission || canViewCommission))
         .toList(growable: false);

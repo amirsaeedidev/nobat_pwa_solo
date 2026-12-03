@@ -42,8 +42,14 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
   @override
   void initState() {
     super.initState();
-    _selected = widget.initial ?? JalaliDate.today();
+    _selected = _clamp(widget.initial ?? JalaliDate.today());
     _visible = _selected;
+  }
+
+  JalaliDate _clamp(JalaliDate date) {
+    if (widget.minDate != null && date.isBefore(widget.minDate!)) return widget.minDate!;
+    if (widget.maxDate != null && date.isAfter(widget.maxDate!)) return widget.maxDate!;
+    return date;
   }
 
   bool _enabled(JalaliDate date) {
@@ -74,7 +80,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
           children: [
             IconButton(
               onPressed: canGoPrevious ? () => setState(() => _visible = previousMonth) : null,
-              icon: Icon(Icons.chevron_right_rounded, color: canGoPrevious ? pal.textSecondary : pal.textMuted),
+              icon: Directionality(textDirection: TextDirection.ltr, child: Icon(Icons.chevron_right_rounded, color: canGoPrevious ? pal.textSecondary : pal.textMuted)),
             ),
             Expanded(
               child: Text(
@@ -85,7 +91,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
             ),
             IconButton(
               onPressed: canGoNext ? () => setState(() => _visible = nextMonth) : null,
-              icon: Icon(Icons.chevron_left_rounded, color: canGoNext ? pal.textSecondary : pal.textMuted),
+              icon: Directionality(textDirection: TextDirection.ltr, child: Icon(Icons.chevron_left_rounded, color: canGoNext ? pal.textSecondary : pal.textMuted)),
             ),
           ],
         ),
@@ -152,7 +158,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
           width: double.infinity,
           height: 46,
           child: FilledButton(
-            onPressed: () => Navigator.of(context).pop(_selected),
+            onPressed: _enabled(_selected) ? () => Navigator.of(context).pop(_selected) : null,
             child: Text('تأیید ${_selected.long}'),
           ),
         ),

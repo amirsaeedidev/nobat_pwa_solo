@@ -92,6 +92,9 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
       statusName: f.status?.name, category: f.category,
       paymentMethod: f.paymentMethod,
       settlementStatusName: f.settlementStatus?.name,
+      comparisonStart: p.hasCustomComparison ? p.comparisonRange.start.toIso8601String() : null,
+      comparisonEndExclusive: p.hasCustomComparison ? p.comparisonRange.endExclusive.toIso8601String() : null,
+      serviceSortName: p.serviceSort.name,
     ));
     await _loadStore();
     if (mounted) AppToast.show(context, 'گزارش ذخیره شد.');
@@ -116,6 +119,17 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
       clearSettlementStatus: settlementMatches.isEmpty,
       clearStatus: matches.isEmpty,
     );
+    if (view.comparisonStart != null && view.comparisonEndExclusive != null) {
+      final comparisonFrom = JalaliDate.fromDateTime(DateTime.parse(view.comparisonStart!));
+      final comparisonTo = JalaliDate.fromDateTime(
+        DateTime.parse(view.comparisonEndExclusive!).subtract(const Duration(microseconds: 1)),
+      );
+      await p.setComparisonRange(comparisonFrom, comparisonTo);
+    } else {
+      await p.clearComparisonRange();
+    }
+    final sortMatches = ReportServiceSort.values.where((item) => item.name == view.serviceSortName);
+    await p.setServiceSort(sortMatches.isEmpty ? ReportServiceSort.revenue : sortMatches.first);
     if (!mounted) return;
     setState(() { _columns..clear()..addAll(view.columns); });
   }

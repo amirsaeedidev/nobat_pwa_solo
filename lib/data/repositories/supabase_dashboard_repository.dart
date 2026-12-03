@@ -463,7 +463,13 @@ class SupabaseDashboardRepository implements DashboardRepository {
       return created != null && range.contains(created);
     }).length;
     final oldCustomers = customers.length - newCustomers;
-    final completedGross = completed.fold<num>(0, (sum, item) => sum + item.price);
+    final completedGross = completed.fold<num>(0, (sum, appointment) {
+      final snapshots = appointment.serviceSnapshots;
+      if (snapshots.isEmpty) return sum + appointment.price;
+      return sum + snapshots.fold<num>(0, (subtotal, snapshot) =>
+          subtotal + ((snapshot['list_price'] as num?) ??
+              (snapshot['price'] as num?) ?? 0));
+    });
     final uniqueCustomers = filteredAppointments.map((item) => item.customerId).toSet().length;
     final totalCost = expenseTotal;
     final margin = revenue == 0 ? 0 : (revenue - totalCost) * 100 / revenue;

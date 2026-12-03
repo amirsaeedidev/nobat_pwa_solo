@@ -314,7 +314,7 @@ class ReportsPage extends StatelessWidget {
                       const SectionHeader(title: 'تحلیل مالی و سود و زیان', subtitle: 'درآمد شناسایی‌شده، مبالغ وصولی و هزینه‌های ثبت‌شده از هم تفکیک شده‌اند'),
                       const SizedBox(height: 10),
                       LayoutBuilder(builder: (context, constraints) {
-                        final columns = constraints.maxWidth < 360 ? 1 : 2;
+                        final columns = constraints.maxWidth < 330 ? 1 : 2;
                         return GridView.count(
                           crossAxisCount: columns,
                           shrinkWrap: true,
@@ -376,7 +376,7 @@ class ReportsPage extends StatelessWidget {
                               ])),
                             ),
                         ]));
-                        final cardWidth = constraints.maxWidth < 360
+                        final cardWidth = constraints.maxWidth < 330
                             ? constraints.maxWidth
                             : (constraints.maxWidth - 10) / 2;
                         return Wrap(

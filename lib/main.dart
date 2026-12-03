@@ -158,7 +158,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CustomersProvider(customerRepository, database)),
         ChangeNotifierProvider(create: (_) => ServicesProvider(serviceRepository, database)),
         ChangeNotifierProvider(create: (_) => SmsProvider(smsRepository, database)),
-        ChangeNotifierProvider(create: (_) => NotificationsProvider(database)),
+        ChangeNotifierProvider(create: (_) => NotificationsProvider(database, supabaseClient, tenantScope)),
         ChangeNotifierProvider(create: (_) => BackupProvider(backupRepository)..load()),
         ChangeNotifierProvider(create: (_) => ReportsProvider(reportsRepository, database)),
         ChangeNotifierProvider(create: (_) => ActivityProvider(activityRepository, database)),

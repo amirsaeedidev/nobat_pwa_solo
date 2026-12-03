@@ -89,7 +89,6 @@ class SupabaseDashboardRepository implements DashboardRepository {
 
     final performance = <WeekdayPerformance>[];
     final slots = period == StatsPeriod.daily ? 4 : (period == StatsPeriod.weekly ? 28 : 120);
-    final bucketCount = period == StatsPeriod.daily ? 24 : (period == StatsPeriod.weekly ? 7 : end.day == 1 ? 12 : 1);
     if (period == StatsPeriod.daily) {
       for (var hour = 0; hour < 24; hour++) {
         final bucketStart = from.add(Duration(hours: hour));
@@ -160,14 +159,15 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final today = JalaliDate.today();
     final payments = await _finance.fetchPayments();
     final result = <RevenuePoint>[];
+    final appointments = await _allAppointments();
     for (var i = months - 1; i >= 0; i--) {
       final month = JalaliDate(today.year, today.month, 1).addMonths(-i);
       final next = month.addMonths(1);
       final from = month.toDateTime();
       final to = next.toDateTime();
       final revenue = payments.where((p) => _inRange(p.createdAt, from, to)).fold<int>(0, (s, p) => s + p.signedAmount);
-      final appointments = (await _allAppointments()).where((a) => _inRange(a.startAt, from, to)).length;
-      result.add(RevenuePoint(label: month.monthName, value: revenue, secondary: appointments));
+      final appointmentCount = appointments.where((a) => _inRange(a.startAt, from, to)).length;
+      result.add(RevenuePoint(label: month.monthName, value: revenue, secondary: appointmentCount));
     }
     return result;
   }
@@ -175,13 +175,61 @@ class SupabaseDashboardRepository implements DashboardRepository {
   @override
   Future<List<RevenuePoint>> fetchServiceRevenue({int limit = 5}) async => const [];
 
-  /// The detailed report insights use the reports module's dedicated analytics
-  /// pipeline; never silently fall back to local AppDatabase on the dashboard.
+  /// Financial summary and appointment breakdown are also calculated from
+  /// Supabase rows, not from the synchronized local cache.
   @override
   Future<ReportAnalytics> fetchReportAnalytics({
     required ReportDateRange range,
     ReportAnalyticsFilter filter = const ReportAnalyticsFilter(),
   }) async {
-    throw UnsupportedError('جزئیات تحلیلی در مسیر گزارش‌های مستقل بارگذاری می‌شوند.');
+    final appointments = (await _allAppointments())
+        .where((a) => range.contains(a.startAt) && filter.matches(a))
+        .toList(growable: false);
+    final payments = (await _finance.fetchPayments())
+        .where((p) => range.contains(p.createdAt))
+        .toList(growable: false);
+    final expenses = (await _finance.fetchExpenses())
+        .where((e) => e.status == BusinessExpenseStatus.posted && range.contains(e.createdAt))
+        .toList(growable: false);
+    final revenue = payments.fold<int>(0, (s, p) => s + p.signedAmount);
+    final expenseTotal = expenses.fold<int>(0, (s, e) => s + e.amount);
+    final statuses = <String, int>{
+      for (final status in AppointmentStatus.values)
+        status.label: appointments.where((a) => a.status == status).length,
+    };
+    final byMethod = <String, num>{
+      for (final method in BusinessPaymentMethod.values)
+        method.label: payments.where((p) => p.method == method)
+            .fold<int>(0, (s, p) => s + p.signedAmount),
+    };
+    final base = ReportAnalytics.empty(range);
+    return ReportAnalytics(
+      range: range,
+      revenue: revenue,
+      grossRevenue: revenue,
+      collectedRevenue: revenue,
+      cost: expenseTotal,
+      operatingExpense: expenseTotal,
+      commissionCost: 0,
+      payrollCost: 0,
+      totalAppointments: appointments.length,
+      completedAppointments: appointments.where((a) => a.status == AppointmentStatus.completed).length,
+      cancelledAppointments: appointments.where((a) => a.status == AppointmentStatus.cancelled).length,
+      noShowAppointments: appointments.where((a) => a.status == AppointmentStatus.noShow).length,
+      uniqueCustomers: appointments.map((a) => a.customerId).where((id) => id.isNotEmpty).toSet().length,
+      statusCounts: statuses,
+      operationalStatusCounts: statuses,
+      trend: const [],
+      employees: const [],
+      services: const [],
+      recentAppointments: appointments.toList()..sort((a, b) => b.startAt.compareTo(a.startAt)),
+      recentTransactions: const [],
+      costNote: 'هزینه‌ها از اسناد ثبت‌شده Supabase محاسبه شده‌اند؛ هزینه پرسنلی در این نمای تک‌مدیره لحاظ نشده است.',
+      paymentsByMethod: byMethod,
+      businessExpenses: expenses,
+      paymentTransactions: payments,
+      operationalAppointments: appointments,
+      filter: filter,
+    );
   }
 }

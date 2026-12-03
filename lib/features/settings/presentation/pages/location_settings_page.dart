@@ -31,9 +31,9 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_prefilled) return;
-    _prefilled = true;
     final settings = context.read<SettingsProvider>().settings;
     if (settings == null) return;
+    _prefilled = true;
     _latitude.text = settings.latitude == 0 ? '' : settings.latitude.toString();
     _longitude.text = settings.longitude == 0 ? '' : settings.longitude.toString();
     _locationImageUrl = settings.locationImageUrl;
@@ -115,6 +115,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
+    final settingsProvider = context.watch<SettingsProvider>();
     return PageScaffold(
       title: 'لوکیشن جغرافیایی',
       subtitle: 'ثبت مختصات دقیق مجموعه',
@@ -151,7 +152,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
               SoftButton(
                 label: _uploadingImage ? 'در حال بارگذاری تصویر...' : 'آپلود تصویر لوکیشن',
                 icon: Icons.upload_rounded,
-                onTap: _uploadingImage || _saving ? null : _pickLocationImage,
+                onTap: _uploadingImage || _saving || settingsProvider.settings == null ? null : _pickLocationImage,
               ),
               const SizedBox(height: 4),
               Text('PNG، JPG یا WEBP · حداکثر ۵ مگابایت',
@@ -187,7 +188,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
             label: 'ذخیره مختصات',
             icon: Icons.save_rounded,
             loading: _saving,
-            onPressed: _saving || _uploadingImage ? null : _save,
+            onPressed: _saving || _uploadingImage || settingsProvider.settings == null ? null : _save,
           ),
         ],
       ),

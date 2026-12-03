@@ -51,12 +51,7 @@ class AppointmentsProvider extends DbBoundProvider {
     } catch (error) {
       if (generation != _loadGeneration) return;
       _loadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
-      if (_repository is MockAppointmentRepository) {
-        final all = db.appointments;
-        _page = PageResult(items: all, total: all.length, page: 1, pageSize: _pageSize);
-      } else {
-        _page = PageResult.empty(pageSize: _pageSize);
-      }
+      _page = PageResult.empty(pageSize: _pageSize);
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
@@ -67,7 +62,7 @@ class AppointmentsProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
-    if (_repository is MockAppointmentRepository) _loadSilently();
+    // Appointments are read from the Supabase repository, never from local demo state.
   }
 
   Future<void> _loadSilently() async {
@@ -96,12 +91,7 @@ class AppointmentsProvider extends DbBoundProvider {
     } catch (error) {
       if (generation != _loadGeneration) return;
       _loadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
-      if (_repository is MockAppointmentRepository) {
-        final all = db.appointments;
-        _page = PageResult(items: all, total: all.length, page: 1, pageSize: _pageSize);
-      } else {
-        _page = PageResult.empty(pageSize: _pageSize);
-      }
+      _page = PageResult.empty(pageSize: _pageSize);
       notifyListeners();
     }
   }
@@ -230,9 +220,7 @@ class AppointmentsProvider extends DbBoundProvider {
   Future<Appointment?> byId(String id) => _repository.findById(id);
 
   /// یافتن همگام (برای فرم‌ها).
-  Appointment? appointmentById(String id) =>
-      _repository is MockAppointmentRepository ? db.appointmentById(id) : null;
+  Appointment? appointmentById(String id) => null;
 
-  List<Appointment> get allAppointments =>
-      _repository is MockAppointmentRepository ? db.appointments : const [];
+  List<Appointment> get allAppointments => const [];
 }

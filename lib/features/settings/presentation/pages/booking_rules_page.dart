@@ -23,7 +23,6 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
   late BookingRules _rules;
   final _maxReschedules = TextEditingController();
   final _minHours = TextEditingController();
-  final _advanceDays = TextEditingController();
   final _interval = TextEditingController();
   bool _prefilled = false;
   bool _saving = false;
@@ -36,7 +35,6 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
     _rules = context.read<SettingsProvider>().rules;
     _maxReschedules.text = _rules.maxReschedules.toString();
     _minHours.text = _rules.minHoursBeforeChange.toString();
-    _advanceDays.text = _rules.maxAdvanceDays.toString();
     _interval.text = _rules.slotIntervalMinutes.toString();
   }
 
@@ -44,7 +42,6 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
   void dispose() {
     _maxReschedules.dispose();
     _minHours.dispose();
-    _advanceDays.dispose();
     _interval.dispose();
     super.dispose();
   }
@@ -54,7 +51,7 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
     final updated = _rules.copyWith(
       maxReschedules: int.tryParse(FaNum.toLatin(_maxReschedules.text)) ?? 1,
       minHoursBeforeChange: int.tryParse(FaNum.toLatin(_minHours.text)) ?? 2,
-      maxAdvanceDays: int.tryParse(FaNum.toLatin(_advanceDays.text)) ?? 30,
+      maxAdvanceDays: _rules.maxAdvanceDays.clamp(3, 120),
       slotIntervalMinutes: int.tryParse(FaNum.toLatin(_interval.text)) ?? 15,
     );
     await context.read<SettingsProvider>().updateRules(updated);
@@ -145,26 +142,56 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        controller: _advanceDays,
-                        label: 'حداکثر روز رزرو جلوتر',
-                        icon: Icons.date_range_rounded,
-                        numericFa: true,
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: pal.surfaceAlt,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: pal.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.date_range_rounded, color: pal.primaryBright, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('تعداد روزهای قابل نمایش در فرم آنلاین',
+                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: pal.textPrimary)),
+                            const SizedBox(height: 3),
+                            Text('مشتری تا این تعداد روز آینده را برای رزرو می‌بیند',
+                              style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: AppTextField(
-                        controller: _interval,
-                        label: 'فاصله خانه‌های زمانی (دقیقه)',
-                        icon: Icons.grid_view_rounded,
-                        numericFa: true,
+                      IconButton(
+                        tooltip: 'افزایش روزها',
+                        onPressed: _rules.maxAdvanceDays >= 120
+                            ? null
+                            : () => setState(() => _rules = _rules.copyWith(maxAdvanceDays: (_rules.maxAdvanceDays + 1).clamp(3, 120))),
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                        color: pal.primaryBright,
                       ),
-                    ),
-                  ],
+                      Text(FaNum.ofInt(_rules.maxAdvanceDays),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+                      IconButton(
+                        tooltip: 'کاهش روزها',
+                        onPressed: _rules.maxAdvanceDays <= 3
+                            ? null
+                            : () => setState(() => _rules = _rules.copyWith(maxAdvanceDays: (_rules.maxAdvanceDays - 1).clamp(3, 120))),
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
+                        color: pal.primaryBright,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                AppTextField(
+                  controller: _interval,
+                  label: 'فاصله خانه‌های زمانی (دقیقه)',
+                  icon: Icons.grid_view_rounded,
+                  numericFa: true,
                 ),
               ],
             ),

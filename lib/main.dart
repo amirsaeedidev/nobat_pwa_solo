@@ -113,6 +113,7 @@ Future<void> main() async {
   final serviceRepository = SupabaseServiceCatalogRepository(supabaseClient, tenantScope);
   final smsRepository = SupabaseSmsRepository(supabaseClient, tenantScope);
   final settingsRepository = SupabaseSettingsRepository(supabaseClient);
+  final settingsProvider = SettingsProvider(settingsRepository, database);
   final activityRepository = SupabaseActivityRepository(supabaseClient, tenantScope);
   final financeRepository = SupabaseFinanceRepository(supabaseClient, tenantScope);
   final backupRepository = SupabaseBackupRepository(supabaseClient, tenantScope);
@@ -148,12 +149,12 @@ Future<void> main() async {
         Provider<CloudSyncService>.value(value: cloudSync),
         Provider<SupabaseFinanceRepository>.value(value: financeRepository),
         Provider<SupabaseBackupRepository>.value(value: backupRepository),
-        ChangeNotifierProvider(create: (_) => SettingsProvider(settingsRepository, database)),
+        ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
         ChangeNotifierProvider(create: (_) => BusinessSettingsProvider(settingsRepository)),
         ChangeNotifierProvider(create: (_) => DashboardProvider(dashboardRepository, database, appointmentRepository: appointmentRepository)),
         ChangeNotifierProvider(create: (_) => AppointmentsProvider(appointmentRepository, database)),
         ChangeNotifierProvider(
-          create: (_) => CalendarProvider(appointmentRepository, serviceRepository, database),
+          create: (_) => CalendarProvider(appointmentRepository, serviceRepository, settingsProvider, database),
         ),
         ChangeNotifierProvider(create: (_) => CustomersProvider(customerRepository, database)),
         ChangeNotifierProvider(create: (_) => ServicesProvider(serviceRepository, database)),

@@ -39,9 +39,8 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_prefilled) return;
-    _prefilled = true;
     final settings = context.watch<SettingsProvider>();
-    if (settings.loading) return;
+    if (settings.loading || settings.settings == null) return;
     _prefilled = true;
     for (var day = 0; day < 7; day++) {
       _schedules[day] = settings.workingHours[day] ?? const [];

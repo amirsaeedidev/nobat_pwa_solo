@@ -1,0 +1,19 @@
+{
+  "name": "DateTime — مدیریت نوبت‌دهی",
+  "short_name": "DateTime",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFF8F3",
+  "theme_color": "#FFF8F3",
+  "description": "سامانه حرفه‌ای مدیریت نوبت، رزرو آنلاین و CRM مجموعه‌های خدماتی",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

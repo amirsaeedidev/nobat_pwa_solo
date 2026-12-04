@@ -1,0 +1,69 @@
+name: Deploy web booking form
+
+# هر بار که این برنچ آپدیت شود، این Workflow به‌صورت خودکار:
+#   ۱) کد Flutter را با مقادیر Supabase از GitHub Secrets می‌سازد (flutter build web)
+#   ۲) خروجی build/web را روی GitHub Pages منتشر می‌کند
+#
+# قبل از اولین اجرا باید انجام شود:
+#   1) Settings → Secrets and variables → Actions → New repository secret
+#      سه مقدار زیر را اضافه کنید:
+#        SUPABASE_URL
+#        SUPABASE_PUBLISHABLE_KEY
+#        PUBLIC_SLUG
+#   2) Settings → Pages → Build and deployment → Source: "GitHub Actions"
+#   3) اگر دامنه اختصاصی دارید BASE_HREF را "/" بگذارید (پیش‌فرض).
+#      اگر فقط از آدرس پیش‌فرض usernname.github.io/REPO استفاده می‌کنید،
+#      BASE_HREF را به "/Nobat_pwa_single/" تغییر دهید.
+
+on:
+  push:
+    branches: [solo-salon]
+  workflow_dispatch: {}
+
+env:
+  BASE_HREF: "/"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+
+      - run: flutter pub get
+
+      - name: Build web
+        run: |
+          flutter build web --release \
+            --base-href "${BASE_HREF}" \
+            --dart-define=SUPABASE_ENABLED=true \
+            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }} \
+            --dart-define=PUBLIC_SLUG=${{ secrets.PUBLIC_SLUG }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

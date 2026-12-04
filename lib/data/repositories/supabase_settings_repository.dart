@@ -1,0 +1,294 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../models/business_settings.dart';
+import '../models/employee.dart';
+import 'business_settings_repository.dart';
+import 'settings_repository.dart';
+
+/// Supabase persistence for business identity, contact/location profile and
+/// solo-salon operations (working hours, holidays, booking rules).
+/// Visual themes stay on the device and are not written here.
+class SupabaseSettingsRepository implements BusinessSettingsRepository, SettingsRepository {
+  SupabaseSettingsRepository(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Stream<void> get authChanges =>
+      _client.auth.onAuthStateChange.map<void>((_) {});
+
+  Future<Map<String, dynamic>> _activeBusiness() async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      throw StateError('برای دریافت تنظیمات مجموعه ابتدا وارد حساب شوید.');
+    }
+
+    final memberships = await _client
+        .from('business_memberships')
+        .select('business_id')
+        .eq('user_id', user.id)
+        .eq('is_active', true)
+        .limit(2);
+
+    if (memberships.length != 1) {
+      throw StateError(
+        memberships.isEmpty
+            ? 'عضویت فعال برای این حساب پیدا نشد.'
+            : 'این حساب به چند مجموعه فعال دسترسی دارد؛ انتخاب مجموعه لازم است.',
+      );
+    }
+
+    final businessId = memberships.single['business_id'] as String?;
+    if (businessId == null || businessId.isEmpty) {
+      throw StateError('شناسه مجموعه در عضویت فعال معتبر نیست.');
+    }
+
+    final business = await _client
+        .from('businesses')
+        .select('id,name')
+        .eq('id', businessId)
+        .single();
+    return Map<String, dynamic>.from(business);
+  }
+
+  static Map<String, dynamic> _asMap(dynamic value) =>
+      value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+
+  static String _string(dynamic value) => value is String ? value : '';
+
+  static Map<int, List<Shift>> _parseShifts(dynamic raw) {
+    final result = <int, List<Shift>>{};
+    if (raw is! Map) return result;
+    for (final entry in raw.entries) {
+      final day = int.tryParse(entry.key.toString());
+      final value = entry.value;
+      if (day == null || value is! List) continue;
+      result[day] = value
+          .whereType<Map>()
+          .map((item) => Shift.fromJson(Map<String, dynamic>.from(item)))
+          .toList(growable: false);
+    }
+    return result;
+  }
+
+  static List<ScheduleException> _parseExceptions(dynamic raw) {
+    if (raw is! List) return const [];
+    return raw.whereType<Map>().map((item) {
+      final row = Map<String, dynamic>.from(item);
+      final shifts = row['shifts'];
+      return ScheduleException(
+        dateKey: _string(row['date_key']),
+        title: _string(row['title']),
+        isClosed: row['is_closed'] as bool? ?? true,
+        shifts: shifts is List
+            ? shifts
+                .whereType<Map>()
+                .map((shift) => Shift.fromJson(Map<String, dynamic>.from(shift)))
+                .toList(growable: false)
+            : const [],
+      );
+    }).toList(growable: false);
+  }
+
+  static SmsProviderSettings _parseSmsProvider(dynamic raw) {
+    final data = _asMap(raw);
+    String text(String key) => data[key]?.toString() ?? '';
+    final status = switch (data['status']?.toString()) {
+      'connected' => SmsConnectionStatus.connected,
+      'failed' => SmsConnectionStatus.failed,
+      'testing' => SmsConnectionStatus.testing,
+      _ => SmsConnectionStatus.notConfigured,
+    };
+    return SmsProviderSettings(
+      providerName: text('provider_name'),
+      apiKey: text('api_key'),
+      username: text('username'),
+      password: text('password'),
+      senderNumber: text('sender_number'),
+      endpoint: text('endpoint'),
+      isEnabled: data['is_enabled'] == true,
+      status: status,
+      credit: (data['credit'] as num?)?.toInt() ?? 0,
+      lastCheckedAt: DateTime.tryParse(text('last_checked_at')),
+    );
+  }
+
+  static NotificationSettings _parseNotifications(dynamic raw) {
+    final data = _asMap(raw);
+    if (data.isEmpty) return const NotificationSettings();
+    final hours = (data['reminder_hours'] as List? ?? const [24, 2])
+        .map((value) => value is num ? value.toInt() : int.tryParse(value.toString()) ?? 0)
+        .where((value) => value > 0)
+        .toList(growable: false);
+    return NotificationSettings(
+      confirmationEnabled: data['confirmation_enabled'] != false,
+      reminderEnabled: data['reminder_enabled'] != false,
+      cancellationEnabled: data['cancellation_enabled'] != false,
+      rescheduleEnabled: data['reschedule_enabled'] != false,
+      reminderHours: hours.isEmpty ? const [24, 2] : hours,
+      sendToStaff: false,
+    );
+  }
+
+  static BookingRules _parseRules(dynamic raw) {
+    final data = _asMap(raw);
+    if (data.isEmpty) return const BookingRules();
+    int integer(String key, int fallback) {
+      final value = data[key];
+      return value is num ? value.toInt() : fallback;
+    }
+
+    bool boolean(String key, bool fallback) {
+      final value = data[key];
+      return value is bool ? value : fallback;
+    }
+
+    return BookingRules(
+      allowOnlineBooking: boolean('allow_online_booking', true),
+      allowCustomerCancel: boolean('allow_customer_cancel', true),
+      allowReschedule: boolean('allow_reschedule', true),
+      maxReschedules: integer('max_reschedules', 1),
+      minHoursBeforeChange: integer('min_hours_before_change', 2),
+      maxAdvanceDays: integer('max_advance_days', 30),
+      requireConfirmation: boolean('require_confirmation', false),
+      preventOverlap: boolean('prevent_overlap', true),
+      slotIntervalMinutes: integer('slot_interval_minutes', 15),
+      cancelPenaltyCount: integer('cancel_penalty_count', 3),
+    );
+  }
+
+  @override
+  Future<BusinessSettings> fetchSettings() async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final row = await _client
+        .from('business_settings')
+        .select('settings')
+        .eq('business_id', businessId)
+        .maybeSingle();
+
+    final data = _asMap(row?['settings']);
+    final profile = _asMap(data['profile']);
+    final location = _asMap(data['location']);
+
+    // All business identity fields come from the server. Other settings
+    // categories are intentionally not loaded or defaulted from demo data.
+    return BusinessSettings(
+      name: _string(business['name']),
+      slogan: _string(profile['slogan']),
+      description: _string(profile['description']),
+      phone: _string(profile['phone']),
+      mobile: _string(profile['mobile']),
+      email: _string(profile['email']),
+      province: _string(location['province']),
+      city: _string(location['city']),
+      address: _string(location['address']),
+      postalCode: _string(location['postal_code']),
+      latitude: (location['latitude'] as num?)?.toDouble() ?? 0,
+      longitude: (location['longitude'] as num?)?.toDouble() ?? 0,
+      instagram: _string(profile['instagram']),
+      telegram: _string(profile['telegram']),
+      whatsapp: _string(profile['whatsapp']),
+      website: _string(profile['website']),
+      publicSlug: _string(profile['public_slug']),
+      currency: _string(profile['currency']).isEmpty
+          ? 'تومان'
+          : _string(profile['currency']),
+      logoText: _string(profile['logo_text']),
+      workingHours: _parseShifts(data['working_hours']),
+      workSchedules: _parseShifts(data['work_schedules']),
+      holidays: (data['holidays'] as List? ?? const [])
+          .map((value) => value is num ? value.toInt() : int.tryParse(value.toString()) ?? -1)
+          .where((value) => value >= 0 && value <= 6)
+          .toList(growable: false),
+      scheduleExceptions: _parseExceptions(data['schedule_exceptions']),
+      smsProvider: _parseSmsProvider(data['sms']),
+      notifications: _parseNotifications(data['notifications']),
+      bookingRules: _parseRules(data['booking_rules']),
+    );
+  }
+
+  @override
+  Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
+    final business = await _activeBusiness();
+    await _client.rpc('save_business_profile', params: {
+      'p_business_id': business['id'],
+      'p_name': settings.name.trim(),
+      'p_settings': {
+        'profile': {
+          'slogan': settings.slogan,
+          'description': settings.description,
+          'phone': settings.phone,
+          'mobile': settings.mobile,
+          'email': settings.email,
+          'instagram': settings.instagram,
+          'telegram': settings.telegram,
+          'whatsapp': settings.whatsapp,
+          'website': settings.website,
+          'public_slug': settings.publicSlug,
+          'currency': settings.currency,
+          'logo_text': settings.logoText,
+        },
+        'location': {
+          'province': settings.province,
+          'city': settings.city,
+          'address': settings.address,
+          'postal_code': settings.postalCode,
+          'latitude': settings.latitude,
+          'longitude': settings.longitude,
+        },
+      },
+    });
+    await _client.rpc('save_business_operations', params: {
+      'p_business_id': business['id'],
+      'p_settings': {
+        'working_hours': settings.workingHours.map(
+          (key, value) => MapEntry(key.toString(), value.map((shift) => shift.toJson()).toList()),
+        ),
+        'work_schedules': settings.workSchedules.map(
+          (key, value) => MapEntry(key.toString(), value.map((shift) => shift.toJson()).toList()),
+        ),
+        'holidays': settings.holidays,
+        'schedule_exceptions': settings.scheduleExceptions
+            .map((exception) => {
+                  'date_key': exception.dateKey,
+                  'title': exception.title,
+                  'is_closed': exception.isClosed,
+                  'shifts': exception.shifts.map((shift) => shift.toJson()).toList(),
+                })
+            .toList(),
+        'sms': {
+          'provider_name': settings.smsProvider.providerName,
+          'api_key': settings.smsProvider.apiKey,
+          'username': settings.smsProvider.username,
+          'password': settings.smsProvider.password,
+          'sender_number': settings.smsProvider.senderNumber,
+          'endpoint': settings.smsProvider.endpoint,
+          'is_enabled': settings.smsProvider.isEnabled,
+          'status': settings.smsProvider.status.name,
+          'credit': settings.smsProvider.credit,
+          'last_checked_at': settings.smsProvider.lastCheckedAt?.toIso8601String(),
+        },
+        'notifications': {
+          'confirmation_enabled': settings.notifications.confirmationEnabled,
+          'reminder_enabled': settings.notifications.reminderEnabled,
+          'cancellation_enabled': settings.notifications.cancellationEnabled,
+          'reschedule_enabled': settings.notifications.rescheduleEnabled,
+          'reminder_hours': settings.notifications.reminderHours,
+        },
+        'booking_rules': {
+          'allow_online_booking': settings.bookingRules.allowOnlineBooking,
+          'allow_customer_cancel': settings.bookingRules.allowCustomerCancel,
+          'allow_reschedule': settings.bookingRules.allowReschedule,
+          'max_reschedules': settings.bookingRules.maxReschedules,
+          'min_hours_before_change': settings.bookingRules.minHoursBeforeChange,
+          'max_advance_days': settings.bookingRules.maxAdvanceDays,
+          'require_confirmation': settings.bookingRules.requireConfirmation,
+          'prevent_overlap': settings.bookingRules.preventOverlap,
+          'slot_interval_minutes': settings.bookingRules.slotIntervalMinutes,
+          'cancel_penalty_count': settings.bookingRules.cancelPenaltyCount,
+        },
+      },
+    });
+  }
+}

@@ -1,0 +1,309 @@
+// DateTime — SMS gateway edge function.
+//
+// Sends a real SMS through the provider configured in the salon settings and
+// stores the delivery attempt in `sms_messages`. No fake success is reported:
+// when the provider is disabled or the gateway rejects the request, the stored
+// message is marked as failed with the real reason.
+//
+// Deploy: supabase functions deploy send-sms
+//
+// Request (POST JSON):
+//   { "business_id": "...", "phone": "0912...", "content": "...",
+//     "recipient_name": "...", "template_key": "confirmation",
+//     "template_label": "تأیید نوبت", "appointment_id": null,
+//     "idempotency_key": "..." }
+
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: Record<string, unknown>, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+interface ProviderSettings {
+  provider_name: string;
+  api_key: string;
+  username: string;
+  password: string;
+  sender_number: string;
+  endpoint: string;
+  is_enabled: boolean;
+  pattern_mode: boolean;
+}
+
+/** Melipayamak BaseServiceNumber recId/error codes → Persian messages. */
+function melipayamakMessage(code: string): string {
+  switch (code.trim()) {
+    case "0":
+      return "نام کاربری یا API Key صحیح نیست.";
+    case "2":
+      return "اعتبار پنل پیامک کافی نیست.";
+    case "-1":
+      return "دسترسی وب‌سرویس غیرفعال است؛ با پشتیبانی ملی‌پیامک تماس بگیرید.";
+    case "-2":
+      return "برای هر ارسال فقط یک شماره گیرنده مجاز است.";
+    case "-3":
+      return "خط ارسالی در سیستم تعریف نشده است.";
+    case "-4":
+      return "کد الگو (BodyID) صحیح نیست یا تأیید نشده است.";
+    case "-5":
+      return "متغیرهای ارسالی با متن الگو هم‌خوانی ندارند.";
+    case "-6":
+      return "خطای داخلی سامانه ملی‌پیامک.";
+    case "-7":
+      return "خطایی در شماره فرستنده رخ داده است.";
+    case "-10":
+      return "لینک در متغیرهای الگو مجاز نیست.";
+    case "6":
+      return "سامانه در حال بروزرسانی است.";
+    case "7":
+      return "متن حاوی کلمه فیلترشده است.";
+    case "10":
+      return "کاربر فعال نیست.";
+    case "11":
+      return "پیامک ارسال نشد.";
+    case "12":
+      return "مدارک کاربر کامل نیست.";
+    case "16":
+      return "شماره گیرنده یافت نشد.";
+    case "17":
+      return "متن پیامک خالی است.";
+    case "18":
+      return "شماره گیرنده نامعتبر است.";
+    case "19":
+      return "از محدودیت ساعتی فراتر رفته‌اید.";
+    case "35":
+      return "شماره گیرنده در لیست سیاه مخابرات است.";
+    default:
+      return `ارسال پترن ناموفق بود (کد ${code}).`;
+  }
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+
+  const authHeader = req.headers.get("Authorization") ?? "";
+  if (!authHeader.toLowerCase().startsWith("bearer ")) {
+    return json({ error: "auth_required" }, 401);
+  }
+
+  const client = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+    { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } },
+  );
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch (_) {
+    return json({ error: "invalid_json" }, 400);
+  }
+
+  const businessId = String(body.business_id ?? "").trim();
+  const isTestConnection = body.test_connection === true;
+  const phone = String(body.phone ?? "").trim();
+  const content = String(body.content ?? "").trim();
+  const recipientName = String(body.recipient_name ?? "").trim();
+  const templateKey = String(body.template_key ?? "custom");
+  const templateLabel = String(body.template_label ?? "پیام دلخواه");
+  const appointmentId = body.appointment_id ? String(body.appointment_id) : null;
+  const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
+  const patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
+  const variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
+
+  if (!businessId) return json({ error: "invalid_request" }, 400);
+  if (!isTestConnection && (phone.length < 5 || content.length < 1)) {
+    return json({ error: "invalid_request" }, 400);
+  }
+
+  if (isTestConnection) {
+    const settingsRow = await client
+      .from("business_settings")
+      .select("settings")
+      .eq("business_id", businessId)
+      .maybeSingle();
+    const settings = (settingsRow.data?.settings ?? {}) as Record<string, unknown>;
+    const provider = (settings.sms ?? {}) as Record<string, unknown>;
+    const endpoint = String(provider.endpoint ?? "").replace(/\/$/, "");
+    const apiKey = String(provider.api_key ?? "");
+    const providerName = String(provider.provider_name ?? "").toLowerCase();
+    if (endpoint.length === 0 || apiKey.length === 0) {
+      return json({ connected: false, error: "sms_provider_not_configured" }, 200);
+    }
+    const isKavenegar = providerName.includes("کاوه") || providerName.includes("kavenegar") || endpoint.includes("kavenegar");
+    try {
+      const url = isKavenegar ? `${endpoint}/${apiKey}/account/info.json` : endpoint;
+      const response = await fetch(url, { method: "GET" });
+      return json({ connected: response.status < 300, status: response.status }, 200);
+    } catch (error) {
+      return json({ connected: false, error: String(error) }, 200);
+    }
+  }
+
+  // Idempotency: return the existing message instead of sending twice.
+  if (idempotencyKey) {
+    const existing = await client
+      .from("sms_messages")
+      .select("*")
+      .eq("business_id", businessId)
+      .eq("idempotency_key", idempotencyKey)
+      .maybeSingle();
+    if (existing.data) return json({ message: existing.data, duplicate: true });
+  }
+
+  const settingsRow = await client
+    .from("business_settings")
+    .select("settings")
+    .eq("business_id", businessId)
+    .maybeSingle();
+  if (settingsRow.error || !settingsRow.data) {
+    return json({ error: "settings_not_found" }, 404);
+  }
+  const settings = (settingsRow.data.settings ?? {}) as Record<string, unknown>;
+  const rawProvider = (settings.sms ?? {}) as Record<string, unknown>;
+  const provider: ProviderSettings = {
+    provider_name: String(rawProvider.provider_name ?? ""),
+    api_key: String(rawProvider.api_key ?? ""),
+    username: String(rawProvider.username ?? ""),
+    password: String(rawProvider.password ?? ""),
+    sender_number: String(rawProvider.sender_number ?? ""),
+    endpoint: String(rawProvider.endpoint ?? ""),
+    is_enabled: rawProvider.is_enabled === true,
+    pattern_mode: rawProvider.pattern_mode !== false,
+  };
+
+  async function store(status: string, extra: Record<string, unknown> = {}) {
+    const insert = await client
+      .from("sms_messages")
+      .insert({
+        business_id: businessId,
+        appointment_id: appointmentId,
+        recipient_name: recipientName,
+        phone,
+        template_key: templateKey,
+        template_label: templateLabel,
+        content,
+        status,
+        idempotency_key: idempotencyKey,
+        ...extra,
+      })
+      .select("*")
+      .single();
+    return insert.data;
+  }
+
+  if (!provider.is_enabled || provider.api_key.trim().length === 0 || provider.endpoint.trim().length === 0) {
+    const message = await store("failed", {
+      error: "پنل پیامک فعال یا پیکربندی نشده است؛ کلید و نشانی سرویس‌دهنده را در تنظیمات وارد کنید.",
+    });
+    return json({ error: "sms_provider_not_configured", message }, 409);
+  }
+
+  const providerName = provider.provider_name.toLowerCase();
+  const isMelipayamak = providerName.includes("ملی") || providerName.includes("melipayamak") || provider.endpoint.includes("payamak-panel");
+  const isKavenegar = providerName.includes("کاوه") || providerName.includes("kavenegar") || provider.endpoint.includes("kavenegar");
+  let httpStatus = 0;
+  let providerResponse = "";
+  let providerMessageId: string | null = null;
+  let providerError: string | null = null;
+
+  try {
+    if (isMelipayamak) {
+      if (!provider.pattern_mode) {
+        providerError = "حالت پترن برای ملی‌پیامک غیرفعال است؛ برای ارسال خدماتی، حالت پترن را فعال کنید.";
+      } else if (patternCode.length === 0) {
+        providerError = "کد الگو (BodyID) تنظیم نشده است؛ در قالب‌های پیامک، الگوی ملی‌پیامک را انتخاب کنید.";
+      } else {
+        const form = new URLSearchParams({
+          username: provider.username,
+          password: provider.api_key,
+          text: variables.join(";"),
+          to: phone,
+          bodyId: patternCode,
+        });
+        const response = await fetch(`${provider.endpoint.replace(/\/$/, "")}/api/SendSMS/BaseServiceNumber`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form.toString(),
+        });
+        httpStatus = response.status;
+        const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+        providerResponse = raw;
+        const numeric = /^[0-9]+$/.test(raw);
+        if (httpStatus < 300 && numeric && raw.length > 15) {
+          providerMessageId = raw;
+        } else {
+          providerError = melipayamakMessage(raw.length > 0 ? raw : String(httpStatus));
+        }
+      }
+    } else if (isKavenegar) {
+      const url = new URL(`${provider.endpoint.replace(/\/$/, "")}/${provider.api_key}/sms/send.json`);
+      url.searchParams.set("receptor", phone);
+      url.searchParams.set("message", content);
+      if (provider.sender_number) url.searchParams.set("sender", provider.sender_number);
+      const response = await fetch(url.toString(), { method: "GET" });
+      httpStatus = response.status;
+      providerResponse = await response.text();
+      try {
+        const parsed = JSON.parse(providerResponse);
+        const entry = parsed?.return ?? parsed?.entries?.[0] ?? parsed;
+        if (entry?.status === 200 || entry?.status === 1 || httpStatus < 300) {
+          providerMessageId = entry?.messageid ? String(entry.messageid) : null;
+        } else {
+          providerError = String(entry?.message ?? "پاسخ نامعتبر از پنل پیامک");
+        }
+      } catch (_) {
+        if (httpStatus >= 300) providerError = "پاسخ نامعتبر از پنل پیامک";
+      }
+    } else {
+      const response = await fetch(provider.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: provider.api_key,
+          username: provider.username,
+          password: provider.password,
+          sender: provider.sender_number,
+          receptor: phone,
+          to: phone,
+          message: content,
+          text: content,
+        }),
+      });
+      httpStatus = response.status;
+      providerResponse = await response.text();
+      if (httpStatus >= 300) providerError = "سرویس‌دهنده پیامک درخواست را رد کرد.";
+      try {
+        const parsed = JSON.parse(providerResponse);
+        providerMessageId = parsed?.message_id ? String(parsed.message_id) : (parsed?.id ? String(parsed.id) : null);
+      } catch (_) {
+        // Plain-text responses are acceptable.
+      }
+    }
+  } catch (error) {
+    providerError = `اتصال به سرویس‌دهنده پیامک برقرار نشد: ${String(error)}`;
+  }
+
+  if (providerError != null || (httpStatus >= 300 && httpStatus !== 0)) {
+    const message = await store("failed", {
+      error: providerError ?? "ارسال پیامک ناموفق بود.",
+    });
+    return json({ error: "sms_send_failed", message, provider_status: httpStatus }, 502);
+  }
+
+  const message = await store("sent", {
+    provider_message_id: providerMessageId,
+    sent_at: new Date().toISOString(),
+  });
+  return json({ message });
+});

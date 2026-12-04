@@ -1,0 +1,88 @@
+import '../mock/app_database.dart';
+import '../models/employee.dart';
+import '../models/employee_service_config.dart';
+import '../models/service.dart';
+import 'operations_repository.dart';
+
+abstract class EmployeeRepository {
+  Future<List<Employee>> fetchEmployees({bool onlyActive = false, String? serviceId});
+
+  Future<Employee?> findById(String id);
+
+  Future<void> create(Employee employee);
+
+  Future<void> update(Employee employee);
+
+  Future<void> delete(String id);
+
+  Future<List<Service>> fetchAvailableServices();
+  Future<List<EmployeeServiceConfig>> fetchEmployeeServiceConfigs(String employeeId);
+  Future<void> saveEmployeeServiceConfig(EmployeeServiceConfig config);
+  Future<void> setBusinessMembership(String employeeId, String? userId);
+}
+
+class MockEmployeeRepository implements EmployeeRepository {
+  MockEmployeeRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Future<List<Employee>> fetchEmployees({bool onlyActive = false, String? serviceId}) async {
+    await _db.delay(140);
+    final canList = _db.hasPermission('employees.view_list');
+    if (!canList && !_db.hasPermission('employees.view_profile')) _db.requirePermission('employees.view_list');
+    return _db.employees.where((e) {
+      if (canList && !_db.canViewEmployee(e.id)) return false;
+      if (!canList && e.id != _db.currentAccessAccount.employeeId) return false;
+      if (onlyActive && !e.isAvailableForBooking) return false;
+      if (serviceId != null && !e.serviceIds.contains(serviceId)) return false;
+      return true;
+    }).toList();
+  }
+
+  @override
+  Future<Employee?> findById(String id) async {
+    if (!_db.canViewEmployee(id) || (!_db.hasPermission('employees.view_list') && !_db.hasPermission('employees.view_profile'))) return null;
+    return _db.employeeById(id);
+  }
+
+  @override
+  Future<void> create(Employee employee) async {
+    await _db.delay(200);
+    _db.addEmployee(employee);
+  }
+
+  @override
+  Future<void> update(Employee employee) async {
+    await _db.delay(180);
+    _db.updateEmployee(employee);
+  }
+
+  @override
+  Future<List<Service>> fetchAvailableServices() async =>
+      _db.services.where((service) => service.isActive).toList();
+
+  @override
+  Future<List<EmployeeServiceConfig>> fetchEmployeeServiceConfigs(String employeeId) async =>
+      _db.employeeServiceConfigsFor(employeeId);
+
+  @override
+  Future<void> saveEmployeeServiceConfig(EmployeeServiceConfig config) async =>
+      _db.saveEmployeeServiceConfig(config);
+
+  @override
+  Future<void> setBusinessMembership(String employeeId, String? userId) async {
+    final employee = _db.employeeById(employeeId);
+    if (employee == null) throw StateError('پرسنل یافت نشد.');
+    _db.updateEmployee(employee.copyWith(
+      authUserId: userId,
+      clearAuthUserId: userId == null,
+    ));
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    await _db.delay(160);
+    await OperationsRepository(_db).deleteEmployee(id);
+  }
+}

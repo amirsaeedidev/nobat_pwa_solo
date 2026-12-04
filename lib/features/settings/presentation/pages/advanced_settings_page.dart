@@ -40,7 +40,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     super.didChangeDependencies();
     if (_prefilled) return;
     _prefilled = true;
-    final settings = context.read<SettingsProvider>();
+    final settings = context.watch<SettingsProvider>();
+    if (settings.loading) return;
+    _prefilled = true;
     for (var day = 0; day < 7; day++) {
       _schedules[day] = settings.workingHours[day] ?? const [];
     }
@@ -51,14 +53,20 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   Future<void> _save() async {
     final settingsProvider = context.read<SettingsProvider>();
     setState(() => _saving = true);
-    await settingsProvider.updateWorkingHours(
-          Map<int, List<Shift>>.from(_schedules.map((k, v) => MapEntry(k, [...v]))),
-          holidays: _holidays,
-        );
-    await settingsProvider.updateScheduleExceptions(_exceptions);
-    if (!mounted) return;
-    setState(() => _saving = false);
-    AppToast.show(context, 'تغییرات با موفقیت ذخیره شد');
+    try {
+      await settingsProvider.updateWorkingHours(
+        Map<int, List<Shift>>.from(_schedules.map((k, v) => MapEntry(k, [...v]))),
+        holidays: _holidays,
+      );
+      await settingsProvider.updateScheduleExceptions(_exceptions);
+      if (!mounted) return;
+      AppToast.show(context, 'تغییرات با موفقیت در فضای ابری ذخیره شد');
+    } catch (error) {
+      if (!mounted) return;
+      AppToast.show(context, 'ذخیره انجام نشد: $error');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override

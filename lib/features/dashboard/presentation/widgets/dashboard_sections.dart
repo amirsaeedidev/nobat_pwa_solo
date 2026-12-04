@@ -230,64 +230,14 @@ class StatusBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pal = context.pal;
-    final statuses = AppointmentStatus.values;
     return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionHeader(title: 'وضعیت نوبت‌ها', subtitle: 'بر اساس بازه انتخاب‌شده'),
-          const SizedBox(height: 14),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final legend = Column(
-                children: [
-                  for (final status in statuses)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(color: status.color, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              status.label,
-                              style: TextStyle(fontSize: 10.5, color: pal.textSecondary),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Text(
-                            FaNum.ofInt(counts[status.label] ?? 0),
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: pal.textPrimary),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              );
-              if (constraints.maxWidth < 340) {
-                return Column(
-                  children: [
-                    Center(child: StatusDonut(counts: counts, size: 104)),
-                    const SizedBox(height: 12),
-                    legend,
-                  ],
-                );
-              }
-              return Row(
-                children: [
-                  StatusDonut(counts: counts, size: 128),
-                  const SizedBox(width: 12),
-                  Expanded(child: legend),
-                ],
-              );
-            },
-          ),
+          const SectionHeader(title: 'وضعیت نوبت‌ها'),
+          const SizedBox(height: 8),
+          Center(child: StatusDonut(counts: counts, size: 136)),
         ],
       ),
     );

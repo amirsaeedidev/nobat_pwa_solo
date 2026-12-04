@@ -228,12 +228,59 @@ class _AgendaViewState extends State<_AgendaView> {
               scrollDirection: Axis.horizontal,
               child: Row(children: [
                 for (final status in statusTabs) ...[
-                  ChoiceChip(
-                    label: Text('${status.label} (${FaNum.ofInt(appointments.where((a) => a.status == status).length)})'),
-                    selected: _status == status,
-                    selectedColor: status.color.withValues(alpha: 0.18),
-                    onSelected: (_) => setState(() => _status = status),
-                  ),
+                  Builder(builder: (context) {
+                    final selected = _status == status;
+                    final count = appointments.where((a) => a.status == status).length;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => setState(() => _status = status),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: selected ? status.color : pal.surfaceAlt,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: selected ? status.color : pal.border,
+                            width: selected ? 1.4 : 1,
+                          ),
+                          boxShadow: selected
+                              ? [BoxShadow(color: status.color.withValues(alpha: 0.18), blurRadius: 9, offset: const Offset(0, 3))]
+                              : const [],
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (status == AppointmentStatus.pending && count > 0) ...[
+                            Container(
+                              width: 7, height: 7,
+                              decoration: BoxDecoration(
+                                color: selected ? Colors.white : const Color(0xFFEF4444),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            status.label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                              color: selected ? Colors.white : pal.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            FaNum.ofInt(count),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: selected ? Colors.white : pal.textPrimary,
+                            ),
+                          ),
+                        ]),
+                      ),
+                    );
+                  }),
                   const SizedBox(width: 6),
                 ],
               ]),

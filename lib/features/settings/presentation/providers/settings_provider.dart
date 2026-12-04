@@ -57,9 +57,9 @@ class SettingsProvider extends DbBoundProvider {
       _formThemeId = AppFormTheme.byId(prefs.getString('datetime_form_theme') ?? 'purple').id;
       _settings = await _repository.fetchSettings();
     } catch (error, stackTrace) {
-      debugPrint('Settings mock load failed; using seeded data: $error');
+      debugPrint('Supabase settings load failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      _settings = db.settings;
+      _settings = null;
     } finally {
       _loading = false;
       notifyListeners();
@@ -68,8 +68,7 @@ class SettingsProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
-    _settings = db.settings;
-    notifyListeners();
+    // Business settings are server-authoritative; never replace them with local state.
   }
 
   Future<void> setPalette(String id) async {
@@ -121,7 +120,7 @@ class SettingsProvider extends DbBoundProvider {
       logTitle: 'تغییر تنظیمات اطلاع‌رسانی',
       logDescription: 'تنظیمات پیامک‌های خودکار به‌روزرسانی شد.',
     );
-    _settings = db.settings;
+    _settings = await _repository.fetchSettings();
     notifyListeners();
   }
 
@@ -133,7 +132,7 @@ class SettingsProvider extends DbBoundProvider {
       logTitle: 'تغییر ساعت کاری',
       logDescription: 'شیفت‌های کاری و روزهای تعطیل به‌روزرسانی شد.',
     );
-    _settings = db.settings;
+    _settings = await _repository.fetchSettings();
     notifyListeners();
   }
 
@@ -141,7 +140,7 @@ class SettingsProvider extends DbBoundProvider {
     final current = _settings;
     if (current == null) return;
     await _repository.saveSettings(current.copyWith(scheduleExceptions: List.unmodifiable(exceptions)), logTitle: 'تغییر محدودیت‌های تقویم', logDescription: 'تعطیلات و ساعات ویژه تاریخ‌دار به‌روزرسانی شد.');
-    _settings = db.settings;
+    _settings = await _repository.fetchSettings();
     notifyListeners();
   }
 

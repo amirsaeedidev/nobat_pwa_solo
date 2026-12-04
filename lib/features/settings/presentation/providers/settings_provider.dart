@@ -126,7 +126,7 @@ class SettingsProvider extends DbBoundProvider {
 
   Future<void> updateWorkingHours(Map<int, List<Shift>> hours, {List<int>? holidays}) async {
     final current = _settings;
-    if (current == null) return;
+    if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
     await _repository.saveSettings(
       current.copyWith(workingHours: hours, workSchedules: hours, holidays: holidays ?? current.holidays),
       logTitle: 'تغییر ساعت کاری',
@@ -138,7 +138,7 @@ class SettingsProvider extends DbBoundProvider {
 
   Future<void> updateScheduleExceptions(List<ScheduleException> exceptions) async {
     final current = _settings;
-    if (current == null) return;
+    if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
     await _repository.saveSettings(current.copyWith(scheduleExceptions: List.unmodifiable(exceptions)), logTitle: 'تغییر محدودیت‌های تقویم', logDescription: 'تعطیلات و ساعات ویژه تاریخ‌دار به‌روزرسانی شد.');
     _settings = await _repository.fetchSettings();
     notifyListeners();

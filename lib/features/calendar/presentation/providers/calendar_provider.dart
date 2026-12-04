@@ -3,6 +3,7 @@ import '../../../../core/utils/jalali.dart';
 import '../../../../data/mock/app_database.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/business_settings.dart';
+import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../../../data/models/employee.dart';
 import '../../../../data/models/service.dart';
 import '../../../../data/repositories/appointment_repository.dart';
@@ -17,6 +18,7 @@ class CalendarProvider extends DbBoundProvider {
   CalendarProvider(
     this._appointments,
     this._services,
+    this._settings,
     AppDatabase db,
   ) : super(db) {
     _today = JalaliDate.today();
@@ -27,6 +29,7 @@ class CalendarProvider extends DbBoundProvider {
 
   final AppointmentRepository _appointments;
   final ServiceRepository _services;
+  final SettingsProvider _settings;
 
   late JalaliDate _today;
   late JalaliDate _anchor;
@@ -176,21 +179,22 @@ class CalendarProvider extends DbBoundProvider {
     if (exception != null) {
       return exception.isClosed ? const <Shift>[] : exception.shifts;
     }
-    return db.settings.workingHours[date.weekday] ?? db.settings.workSchedules[date.weekday] ?? const <Shift>[];
+    return _settings.workingHours[date.weekday] ?? _settings.settings?.workSchedules[date.weekday] ?? const <Shift>[];
   }
 
   /// آیا روز تعطیل است؟
   ScheduleException? exceptionFor(JalaliDate date) {
-    if (_appointments is! MockAppointmentRepository) return null;
     final key = date.toDateTime().toIso8601String().substring(0, 10);
-    for (final exception in db.settings.scheduleExceptions) { if (exception.dateKey == key) return exception; }
+    for (final exception in _settings.scheduleExceptions) {
+      if (exception.dateKey == key) return exception;
+    }
     return null;
   }
 
   bool isHoliday(JalaliDate date) {
     final exception = exceptionFor(date);
     if (exception != null) return exception.isClosed;
-    return date.weekday == 6 || db.settings.holidays.contains(date.weekday);
+    return _settings.holidays.contains(date.weekday);
   }
 
   int get monthlyAppointmentsCount => _rangeAppointments

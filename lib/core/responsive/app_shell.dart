@@ -145,7 +145,7 @@ class MobileBottomNav extends StatelessWidget {
     final pal = context.pal;
     if (slot == 2) return const SizedBox.shrink();
     if (slot == 4 && destinations.length > 4) {
-      final selected = currentIndex >= 3;
+      final selected = currentIndex >= 2;
       return InkWell(
         onTap: () => showModalBottomSheet<void>(
           context: context,
@@ -217,13 +217,13 @@ class MobileBottomNav extends StatelessWidget {
                         Flexible(
                           child: ListView.separated(
                             shrinkWrap: true,
-                            itemCount: destinations.length - 3,
+                            itemCount: destinations.length - 2,
                             separatorBuilder: (_, __) => Divider(
                               height: 1,
                               color: pal.border.withValues(alpha: 0.55),
                             ),
                             itemBuilder: (context, index) {
-                              final destinationIndex = index + 3;
+                              final destinationIndex = index + 2;
                               final destination = destinations[destinationIndex];
                               final isSelected = currentIndex == destinationIndex;
                               return Material(

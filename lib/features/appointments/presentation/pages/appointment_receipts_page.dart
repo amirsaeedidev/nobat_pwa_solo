@@ -25,7 +25,8 @@ class AppointmentReceiptsPage extends StatelessWidget {
         subtitle: 'سوابق رسیدهای تأییدشده و ردشده',
         icon: Icons.receipt_long_rounded,
         showBackButton: true,
-        child: Column(
+        scrollable: false,
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppCard(

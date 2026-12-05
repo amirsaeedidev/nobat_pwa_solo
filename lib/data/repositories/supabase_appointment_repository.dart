@@ -358,15 +358,14 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
         .order('submitted_at', ascending: false)
         .limit(50);
 
-    final receipts = <AppointmentReceipt>[];
-    for (final raw in rows) {
+    return Future.wait(rows.map((raw) async {
       final row = Map<String, dynamic>.from(raw);
       final appointmentRow = Map<String, dynamic>.from(row['appointments'] as Map);
       final storagePath = row['storage_path'].toString();
       final signedUrl = await client.storage
           .from('appointment-receipts')
           .createSignedUrl(storagePath, 3600);
-      receipts.add(AppointmentReceipt(
+      return AppointmentReceipt(
         id: row['id'].toString(),
         appointment: _mapAppointment(appointmentRow),
         storagePath: storagePath,
@@ -374,9 +373,8 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
         mimeType: row['mime_type'].toString(),
         fileSizeBytes: (row['file_size_bytes'] as num? ?? 0).toInt(),
         submittedAt: DateTime.parse(row['submitted_at'].toString()).toLocal(),
-      ));
-    }
-    return receipts;
+      );
+    }));
   }
 
   @override

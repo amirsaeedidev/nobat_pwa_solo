@@ -63,8 +63,8 @@ class AppTopBar extends StatelessWidget {
         ],
         child: Container(
           decoration: BoxDecoration(
-            color: pal.backgroundAlt.withValues(alpha: 0.085),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+            color: pal.backgroundAlt.withValues(alpha: 0.055),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
             borderRadius: BorderRadius.circular(22),
           ),
           child: SafeArea(
@@ -165,7 +165,7 @@ class AppTopBar extends StatelessWidget {
                     ...actions,
                     if (actions.isNotEmpty) const SizedBox(width: 8),
                     if (onSearch != null) ...[
-                      HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 30, tooltip: 'جست‌وجوی سراسری', onTap: onSearch),
+                      HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
                     ],
                     if (onBell != null) ...[
                       CircleIconButton(

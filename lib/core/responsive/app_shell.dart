@@ -705,6 +705,8 @@ List<List> _navIcon(NavDestination destination) {
       return HugeIcons.strokeRoundedHome01;
     case '/appointments':
       return HugeIcons.strokeRoundedCalendarCheckIn01;
+    case '/appointments/receipts':
+      return HugeIcons.solidRoundedMoneyReceive02;
     case '/calendar':
       return HugeIcons.strokeRoundedCalendar03;
     case '/customers':

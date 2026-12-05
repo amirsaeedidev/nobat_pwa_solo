@@ -35,8 +35,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final provider = context.read<BusinessSettingsProvider>();
-    context.select<BusinessSettingsProvider, Object?>((p) => (p.settings, p.loading));
+    final provider = context.watch<BusinessSettingsProvider>();
     if (provider.loading || provider.settings == null ||
         identical(_lastPrefilledSettings, provider.settings)) return;
     _lastPrefilledSettings = provider.settings;

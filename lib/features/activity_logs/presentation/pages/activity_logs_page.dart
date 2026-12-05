@@ -44,7 +44,8 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<ActivityProvider>();
+    final provider = context.read<ActivityProvider>();
+    context.select<ActivityProvider, Object?>((p) => (p.logs, p.type, p.query, p.loading));
     final pal = context.pal;
 
     final grouped = <String, List<ActivityLog>>{};

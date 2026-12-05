@@ -341,7 +341,13 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
   }
 
   @override
-  Future<List<AppointmentReceipt>> fetchPendingReceipts() async {
+  Future<List<AppointmentReceipt>> fetchPendingReceipts() => fetchReceiptsByStatus('pending');
+
+  @override
+  Future<List<AppointmentReceipt>> fetchReceiptsByStatus(String status) async {
+    if (!const {'pending', 'approved', 'rejected'}.contains(status)) {
+      throw ArgumentError.value(status, 'status', 'وضعیت رسید معتبر نیست.');
+    }
     final businessId = await _businessId;
     final rows = await client
         .from('appointment_receipts')
@@ -355,7 +361,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
           'commission_rate_bps_snapshot,fixed_commission_amount_toman_snapshot,sort_order))',
         )
         .eq('business_id', businessId)
-        .eq('status', 'pending')
+        .eq('status', status)
         .order('submitted_at', ascending: false)
         .limit(50);
 

@@ -303,29 +303,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           appointment: appointment,
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
-                          receiptImageUrl: _receiptFor(provider, appointment.id)?.imageUrl,
-                          onReceiptApprove: _receiptFor(provider, appointment.id)?.status == 'pending' &&
-                                  (db.hasPermission('appointments.manage') || db.hasPermission('appointments.confirm'))
-                              ? () async {
-                                  try {
-                                    await provider.reviewReceipt(_receiptFor(provider, appointment.id)!.id, approved: true);
-                                    if (context.mounted) AppToast.show(context, 'رسید تأیید شد و نوبت تأیید شد.');
-                                  } catch (error) {
-                                    if (context.mounted) AppToast.showError(context, error, fallback: 'تأیید رسید انجام نشد.');
-                                  }
-                                }
-                              : null,
-                          onReceiptReject: _receiptFor(provider, appointment.id)?.status == 'pending' &&
-                                  (db.hasPermission('appointments.manage') || db.hasPermission('appointments.reject'))
-                              ? () async {
-                                  try {
-                                    await provider.reviewReceipt(_receiptFor(provider, appointment.id)!.id, approved: false);
-                                    if (context.mounted) AppToast.show(context, 'رسید رد شد.');
-                                  } catch (error) {
-                                    if (context.mounted) AppToast.showError(context, error, fallback: 'رد رسید انجام نشد.');
-                                  }
-                                }
-                              : null,
+
                         ),
                       ),
                     ),

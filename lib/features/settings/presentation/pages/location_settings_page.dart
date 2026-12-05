@@ -116,7 +116,8 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final settingsProvider = context.watch<SettingsProvider>();
+    final settingsProvider = context.read<SettingsProvider>();
+    context.select<SettingsProvider, Object?>((p) => (p.workingHours, p.holidays, p.scheduleExceptions, p.loading));
     return PageScaffold(
       title: 'لوکیشن جغرافیایی',
       subtitle: 'ثبت مختصات دقیق مجموعه',

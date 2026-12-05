@@ -96,7 +96,7 @@ class SettingsPage extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    CountPill(value: context.watch<NotificationsProvider>().unreadCount, icon: Icons.notifications_none_rounded),
+                    CountPill(value: context.select<NotificationsProvider, int>((p) => p.unreadCount), icon: Icons.notifications_none_rounded),
                     const SizedBox(height: 6),
                     Text('نسخه ۱٫۰٫۰', style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
                   ],

@@ -163,7 +163,12 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
       child: _ServicePickerList(services: all, initial: _services),
     );
     if (selected != null) {
-      setState(() => _services = selected);
+      setState(() {
+        _services = selected;
+        // Duration may have changed; require a fresh time choice against the
+        // salon's working shifts for the newly selected services.
+        _time = null;
+      });
     }
   }
 
@@ -261,6 +266,19 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
     if (_time == null) {
       AppToast.show(context, 'ساعت نوبت را انتخاب کنید', success: false);
       return;
+    }
+    if (_existing == null) {
+      final startMinute = _time!.hour * 60 + _time!.minute;
+      final buffer = _services.fold<int>(0, (sum, service) => sum + service.bufferMinutes);
+      final requiredMinutes = _totalDuration + buffer;
+      final fitsWorkingShift = _workingShiftsForSelectedDate().any(
+        (shift) => startMinute >= shift.startMinutes &&
+            startMinute + requiredMinutes <= shift.endMinutes,
+      );
+      if (!fitsWorkingShift) {
+        AppToast.show(context, 'زمان انتخاب‌شده با ساعت کاری یا مدت خدمات هماهنگ نیست؛ دوباره ساعت را انتخاب کنید.', success: false);
+        return;
+      }
     }
     final employee = _owner;
     if (employee == null) {

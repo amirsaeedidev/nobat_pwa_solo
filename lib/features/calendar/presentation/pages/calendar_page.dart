@@ -26,7 +26,7 @@ class CalendarPage extends StatelessWidget {
     final provider = context.read<CalendarProvider>();
     // Calendar page listens to the selected date, view, appointments and service filters.
     context.select<CalendarProvider, Object?>((p) => (
-      p.view, p.anchor, p.weekDays, p.selected, p.services, p.serviceId,
+      p.view, p.anchor, p.selected, p.services, p.serviceId,
       p.loading, p.appointments, p.isHoliday(JalaliDate.today()),
     ));
     final sms = context.watch<SmsProvider>();

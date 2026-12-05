@@ -17,9 +17,6 @@ class AppointmentTile extends StatelessWidget {
     required this.appointment,
     this.onTap,
     this.onCustomerTap,
-    this.receiptImageUrl,
-    this.onReceiptApprove,
-    this.onReceiptReject,
     this.dense = false,
     this.showReference = false,
     this.trailingAction,
@@ -28,9 +25,6 @@ class AppointmentTile extends StatelessWidget {
   final Appointment appointment;
   final VoidCallback? onTap;
   final VoidCallback? onCustomerTap;
-  final String? receiptImageUrl;
-  final VoidCallback? onReceiptApprove;
-  final VoidCallback? onReceiptReject;
   final bool dense;
   final bool showReference;
   final Widget? trailingAction;
@@ -97,14 +91,6 @@ class AppointmentTile extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          _ReceiptOrAdmin(
-            isAdmin: appointment.bookingSource == 'admin',
-            imageUrl: receiptImageUrl,
-            onApprove: onReceiptApprove,
-            onReject: onReceiptReject,
-            dense: dense,
           ),
           const SizedBox(width: 8),
           Column(
@@ -181,102 +167,6 @@ String _appointmentCreatedAtLabel(DateTime value) {
   return '$date، $time';
 }
 
-class _ReceiptOrAdmin extends StatelessWidget {
-  const _ReceiptOrAdmin({required this.isAdmin, required this.imageUrl, required this.dense, this.onApprove, this.onReject});
-
-  final bool isAdmin;
-  final String? imageUrl;
-  final bool dense;
-  final VoidCallback? onApprove;
-  final VoidCallback? onReject;
-
-  void _showPreview(BuildContext context) {
-    final url = imageUrl;
-    if (url == null || url.isEmpty) return;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: InteractiveViewer(
-            minScale: 0.8,
-            maxScale: 4,
-            child: Image.network(url, fit: BoxFit.contain),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pal = context.pal;
-    if (isAdmin) {
-      return StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true);
-    }
-    if (imageUrl == null || imageUrl!.isEmpty) {
-      return Container(
-        width: dense ? 42 : 50,
-        height: dense ? 38 : 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: pal.surfaceAlt,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: pal.border),
-        ),
-        child: Icon(Icons.receipt_long_outlined, size: 19, color: pal.textMuted),
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        GestureDetector(
-          onLongPress: () => _showPreview(context),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Container(
-              width: dense ? 48 : 58,
-              height: dense ? 40 : 48,
-              color: pal.surfaceAlt,
-              child: Image.network(
-                imageUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, color: pal.textMuted, size: 18),
-              ),
-            ),
-          ),
-        ),
-        if (onApprove != null || onReject != null) ...[
-          const SizedBox(height: 2),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (onApprove != null)
-                IconButton(
-                  tooltip: 'تأیید رسید',
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints.tightFor(width: 25, height: 25),
-                  padding: EdgeInsets.zero,
-                  onPressed: onApprove,
-                  icon: Icon(Icons.check_circle_rounded, size: 16, color: pal.success),
-                ),
-              if (onReject != null)
-                IconButton(
-                  tooltip: 'رد رسید',
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints.tightFor(width: 25, height: 25),
-                  padding: EdgeInsets.zero,
-                  onPressed: onReject,
-                  icon: Icon(Icons.cancel_rounded, size: 16, color: pal.danger),
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
 /// ردیف فشرده نوبت برای استفاده در تقویم و پروفایل مشتری.
 class CompactAppointmentRow extends StatelessWidget {
   const CompactAppointmentRow({
@@ -285,6 +175,8 @@ class CompactAppointmentRow extends StatelessWidget {
     this.onTap,
     this.showDate = false,
     this.receiptImageUrl,
+    this.onReceiptApprove,
+    this.onReceiptReject,
     this.trailing,
   });
 
@@ -292,6 +184,8 @@ class CompactAppointmentRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showDate;
   final String? receiptImageUrl;
+  final VoidCallback? onReceiptApprove;
+  final VoidCallback? onReceiptReject;
   final Widget? trailing;
 
   @override
@@ -371,6 +265,32 @@ class CompactAppointmentRow extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ],
+            if (onReceiptApprove != null || onReceiptReject != null) ...[
+              const SizedBox(width: 4),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (onReceiptApprove != null)
+                    IconButton(
+                      tooltip: 'تأیید رسید',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints.tightFor(width: 26, height: 26),
+                      padding: EdgeInsets.zero,
+                      onPressed: onReceiptApprove,
+                      icon: Icon(Icons.check_circle_rounded, size: 15, color: context.pal.success),
+                    ),
+                  if (onReceiptReject != null)
+                    IconButton(
+                      tooltip: 'رد رسید',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints.tightFor(width: 26, height: 26),
+                      padding: EdgeInsets.zero,
+                      onPressed: onReceiptReject,
+                      icon: Icon(Icons.cancel_rounded, size: 15, color: context.pal.danger),
+                    ),
+                ],
               ),
             ],
             if (trailing != null) ...[const SizedBox(width: 6), trailing!],

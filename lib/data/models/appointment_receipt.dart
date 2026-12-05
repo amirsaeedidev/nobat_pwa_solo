@@ -10,6 +10,7 @@ class AppointmentReceipt {
     required this.mimeType,
     required this.fileSizeBytes,
     required this.submittedAt,
+    this.status = 'pending',
   });
 
   final String id;
@@ -19,4 +20,5 @@ class AppointmentReceipt {
   final String mimeType;
   final int fileSizeBytes;
   final DateTime submittedAt;
+  final String status;
 }

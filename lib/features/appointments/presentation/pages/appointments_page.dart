@@ -22,7 +22,6 @@ import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
 import '../providers/appointments_provider.dart';
 import '../widgets/appointment_tile.dart';
-import 'appointment_actions.dart';
 import '../../../../data/models/appointment_receipt.dart';
 
 /// مدیریت نوبت‌ها با جست‌وجو، فیلتر، صفحه‌بندی و نمای جدول در دسکتاپ.
@@ -307,14 +306,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
                           receiptImageUrl: _receiptFor(provider, appointment.id)?.imageUrl,
-                          trailingAction: IconButton(
-                            tooltip: 'اقدامات نوبت',
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
-                            padding: EdgeInsets.zero,
-                            onPressed: () => showAppointmentActions(context, appointment),
-                            icon: Icon(Icons.more_vert_rounded, size: 19, color: pal.textMuted),
-                          ),
+,
                         ),
                       ),
                     ),

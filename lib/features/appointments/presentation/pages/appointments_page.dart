@@ -41,6 +41,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
     super.dispose();
   }
 
+  String? _receiptImageUrl(AppointmentsProvider provider, String appointmentId) {
+    for (final receipt in provider.pendingReceipts) {
+      if (receipt.appointment.id == appointmentId) return receipt.imageUrl;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.read<AppointmentsProvider>();
@@ -303,6 +310,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           appointment: appointment,
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
+                          receiptImageUrl: _receiptImageUrl(provider, appointment.id),
                           onMore: () => showAppointmentActions(context, appointment),
                         ),
                       ),

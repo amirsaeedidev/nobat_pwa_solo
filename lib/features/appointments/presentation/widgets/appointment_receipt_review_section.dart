@@ -11,9 +11,16 @@ import '../providers/appointments_provider.dart';
 
 /// صندوق بازبینی رسیدهایی که از فرم رزرو عمومی ارسال شده‌اند.
 class AppointmentReceiptReviewSection extends StatelessWidget {
-  const AppointmentReceiptReviewSection({super.key, required this.provider});
+  const AppointmentReceiptReviewSection({
+    super.key,
+    required this.provider,
+    required this.canApprove,
+    required this.canReject,
+  });
 
   final AppointmentsProvider provider;
+  final bool canApprove;
+  final bool canReject;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +75,12 @@ class AppointmentReceiptReviewSection extends StatelessWidget {
             )
           else
             for (final receipt in provider.pendingReceipts) ...[
-              _ReceiptReviewCard(receipt: receipt, provider: provider),
+              _ReceiptReviewCard(
+                receipt: receipt,
+                provider: provider,
+                canApprove: canApprove,
+                canReject: canReject,
+              ),
               if (receipt != provider.pendingReceipts.last) const SizedBox(height: 10),
             ],
         ],
@@ -78,10 +90,17 @@ class AppointmentReceiptReviewSection extends StatelessWidget {
 }
 
 class _ReceiptReviewCard extends StatelessWidget {
-  const _ReceiptReviewCard({required this.receipt, required this.provider});
+  const _ReceiptReviewCard({
+    required this.receipt,
+    required this.provider,
+    required this.canApprove,
+    required this.canReject,
+  });
 
   final AppointmentReceipt receipt;
   final AppointmentsProvider provider;
+  final bool canApprove;
+  final bool canReject;
 
   String _dateTime(DateTime value) {
     final local = value.toLocal();
@@ -214,7 +233,7 @@ class _ReceiptReviewCard extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       Image.network(
-                        receipt.imageUrl as String,
+                        receipt.imageUrl,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => Center(
                           child: Column(
@@ -257,30 +276,32 @@ class _ReceiptReviewCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: provider.busy ? null : () => _review(context, approved: true),
-                  icon: const Icon(Icons.check_circle_outline_rounded, size: 17),
-                  label: const Text('تأیید'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: pal.success,
-                    minimumSize: const Size.fromHeight(42),
+              if (canApprove)
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: provider.busy ? null : () => _review(context, approved: true),
+                    icon: const Icon(Icons.check_circle_outline_rounded, size: 17),
+                    label: const Text('تأیید'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: pal.success,
+                      minimumSize: const Size.fromHeight(42),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: provider.busy ? null : () => _review(context, approved: false),
-                  icon: const Icon(Icons.close_rounded, size: 17),
-                  label: const Text('رد رسید'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: pal.danger,
-                    side: BorderSide(color: pal.danger.withValues(alpha: 0.55)),
-                    minimumSize: const Size.fromHeight(42),
+              if (canApprove && canReject) const SizedBox(width: 8),
+              if (canReject)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: provider.busy ? null : () => _review(context, approved: false),
+                    icon: const Icon(Icons.close_rounded, size: 17),
+                    label: const Text('رد رسید'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: pal.danger,
+                      side: BorderSide(color: pal.danger.withValues(alpha: 0.55)),
+                      minimumSize: const Size.fromHeight(42),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ],

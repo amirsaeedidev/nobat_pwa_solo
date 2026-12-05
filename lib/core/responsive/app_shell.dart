@@ -543,7 +543,7 @@ class AppSidebar extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (constraints.maxWidth >= 205) CountPill(value: context.watch<NotificationsProvider>().unreadCount, icon: Icons.notifications_none_rounded),
+                          if (constraints.maxWidth >= 205) CountPill(value: context.select<NotificationsProvider, int>((p) => p.unreadCount), icon: Icons.notifications_none_rounded),
                         ],
                       );
                     })

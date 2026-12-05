@@ -38,7 +38,6 @@ class AppointmentTile extends StatelessWidget {
     final pal = context.pal;
     final accents = [pal.primaryBright, pal.success, pal.purple];
     final accent = accents[appointment.serviceIds.isEmpty ? appointment.id.hashCode.abs() % accents.length : appointment.serviceIds.first.hashCode.abs() % accents.length];
-    final dateLabel = appointment.jalali.relativeLabel();
 
     return AppCard(
       onTap: onTap,
@@ -115,6 +114,10 @@ class AppointmentTile extends StatelessWidget {
                   'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
                   style: TextStyle(fontSize: 8.5, color: pal.textMuted, fontWeight: FontWeight.w500),
                 ),
+              ],
+              if (trailingAction != null) ...[
+                const SizedBox(height: 4),
+                trailingAction!,
               ],
               if (onMore != null) ...[
                 const SizedBox(height: 3),

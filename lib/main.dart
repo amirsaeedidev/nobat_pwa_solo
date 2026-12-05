@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import 'core/config/runtime_tenant_config.dart';
 import 'core/services/cloud_sync_service.dart';
 import 'core/services/supabase_service.dart';
 import 'data/repositories/supabase_auth_repository.dart';

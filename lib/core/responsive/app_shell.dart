@@ -37,8 +37,8 @@ class AppShell extends StatelessWidget {
         label: 'رسیدها',
         icon: Icons.payments_outlined,
         activeIcon: Icons.payments_rounded,
-        hugeIcon: HugeIcons.solidRoundedMoneyReceive02,
-        activeHugeIcon: HugeIcons.solidRoundedMoneyReceive02,
+        hugeIcon: HugeIcons.strokeRoundedMoneyReceive02,
+        activeHugeIcon: HugeIcons.strokeRoundedMoneyReceive02,
         route: '/appointments/receipts',
       ));
     }
@@ -717,7 +717,7 @@ List<List> _navIcon(NavDestination destination) {
     case '/appointments':
       return HugeIcons.strokeRoundedCalendarCheckIn01;
     case '/appointments/receipts':
-      return HugeIcons.solidRoundedMoneyReceive02;
+      return HugeIcons.strokeRoundedMoneyReceive02;
     case '/customers':
       return HugeIcons.strokeRoundedUser;
     case '/services':

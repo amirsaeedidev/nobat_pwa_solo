@@ -306,7 +306,6 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
                           receiptImageUrl: _receiptFor(provider, appointment.id)?.imageUrl,
-,
                         ),
                       ),
                     ),

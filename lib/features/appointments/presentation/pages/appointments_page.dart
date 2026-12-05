@@ -17,13 +17,11 @@ import '../../../../core/widgets/sensitive_operation_dialog.dart';
 import '../../../../core/widgets/pagination_bar.dart';
 import '../../../../data/mock/app_database.dart';
 import '../../../../data/models/appointment.dart';
-import '../../../../data/models/appointment_receipt.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
 import '../providers/appointments_provider.dart';
 import '../widgets/appointment_tile.dart';
-import 'appointment_actions.dart';
 
 /// مدیریت نوبت‌ها با جست‌وجو، فیلتر، صفحه‌بندی و نمای جدول در دسکتاپ.
 class AppointmentsPage extends StatefulWidget {
@@ -42,19 +40,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
     super.dispose();
   }
 
-  AppointmentReceipt? _receiptFor(AppointmentsProvider provider, String appointmentId) {
-    for (final receipt in provider.receipts) {
-      if (receipt.appointment.id == appointmentId) return receipt;
-    }
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.read<AppointmentsProvider>();
     // Appointment list tracks only the current result page and its query controls.
     context.select<AppointmentsProvider, Object?>((p) => (
-      p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize, p.receipts,
+      p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize,
     ));
     final services = context.watch<ServicesProvider>();
     final db = context.watch<AppDatabase>();

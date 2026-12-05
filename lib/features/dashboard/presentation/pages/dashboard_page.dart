@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/dashboard_stats.dart';
+import '../../../../data/models/business_settings.dart';
 import '../../../../data/repositories/dashboard_repository.dart';
 import '../../../activity_logs/presentation/providers/activity_provider.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
@@ -39,7 +40,7 @@ class DashboardPage extends StatelessWidget {
     final activity = context.read<ActivityProvider>();
     context.select<ActivityProvider, Object?>((p) => p.recent);
     final stats = provider.stats;
-    final business = context.select<SettingsProvider, Object?>((p) => p.settings);
+    final business = context.select<SettingsProvider, BusinessSettings?>((p) => p.settings);
     final website = business?.website.trim() ?? '';
     final slug = business?.publicSlug.trim() ?? '';
     final baseUrl = website.endsWith('/') ? website.substring(0, website.length - 1) : website;

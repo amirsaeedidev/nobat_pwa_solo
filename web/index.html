@@ -6,7 +6,8 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="DateTime — سامانه حرفه‌ای مدیریت نوبت‌دهی، رزرو آنلاین و CRM">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF8F3">
+  <meta name="theme-color" content="#171222">
+  <meta name="color-scheme" content="dark light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,23 +17,76 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <title>DateTime — مدیریت نوبت‌دهی</title>
   <style>
-    html, body { margin: 0; padding: 0; background: #FFF8F3; height: 100%; }
+    :root { color-scheme: dark; }
+    html, body { margin: 0; padding: 0; background: #171222; min-height: 100%; }
+    body { min-height: 100dvh; overscroll-behavior-y: none; }
     #loading {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
+      position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 18px;
-      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #FFF8F3 76%);
-      font-family: Tahoma, sans-serif; color: #765C50; direction: rtl;
-      transition: opacity .35s ease;
+      background: radial-gradient(circle at 50% 35%, #302442 0%, #171222 76%);
+      font-family: Tahoma, sans-serif; color: #D0C2E2; direction: rtl;
+      transition: opacity .3s ease;
     }
-    #loading .logo { font-size: 30px; font-weight: 800; letter-spacing: 1px; color: #765C50; }
-    #loading .logo span { color: #8632E6; }
+    #loading .logo { font-size: 30px; font-weight: 800; letter-spacing: 1px; color: #F7F1FF; }
+    #loading .logo span { color: #A45CF0; }
     #loading .ring {
       width: 34px; height: 34px; border-radius: 50%;
-      border: 3px solid rgba(134,50,230,.2); border-top-color: #B58AE8;
+      border: 3px solid rgba(164,92,240,.2); border-top-color: #A45CF0;
       animation: spin 900ms linear infinite;
     }
     #loading .hint { font-size: 12px; }
+    #network-status {
+      display: none; position: fixed; z-index: 11000; top: max(8px, env(safe-area-inset-top));
+      left: 12px; right: 12px; margin: auto; max-width: 520px;
+      padding: 10px 14px; border: 1px solid rgba(255,255,255,.16);
+      border-radius: 14px; background: rgba(48,36,66,.94); color: #F7F1FF;
+      box-shadow: 0 8px 26px rgba(0,0,0,.24); font: 12px Tahoma,sans-serif;
+      text-align: center; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    #install-prompt {
+      display: none; position: fixed; z-index: 10900; bottom: calc(112px + env(safe-area-inset-bottom));
+      left: 14px; right: 14px; margin: auto; max-width: 420px;
+      padding: 12px 14px; border: 1px solid rgba(196,164,255,.34); border-radius: 18px;
+      background: rgba(38,29,56,.94); color: #F7F1FF;
+      box-shadow: 0 12px 34px rgba(0,0,0,.32); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px); font-family: Tahoma,sans-serif;
+    }
+    #install-prompt .install-row { display:flex; align-items:center; gap:10px; }
+    #install-prompt .install-copy { flex:1; min-width:0; }
+    #install-prompt strong { display:block; font-size:13px; margin-bottom:5px; }
+    #install-prompt small { display:block; color:#D0C2E2; font-size:10px; line-height:1.7; }
+    #install-button {
+      border:0; border-radius:12px; padding:10px 14px; white-space:nowrap;
+      color:#fff; font: bold 12px Tahoma,sans-serif; cursor:pointer;
+      background:linear-gradient(135deg,#8632E6,#A45CF0);
+    }
+    #install-dismiss { border:0; background:transparent; color:#BBAACF; font-size:20px; padding:4px; cursor:pointer; }
+    #install-guide {
+      display:none; position:fixed; z-index:12000; inset:0; padding:20px;
+      background:rgba(10,7,17,.72); align-items:center; justify-content:center;
+      font-family:Tahoma,sans-serif;
+    }
+    #install-guide .guide-card {
+      width:min(100%,390px); padding:22px; border-radius:22px;
+      border:1px solid rgba(196,164,255,.28); background:#261D38; color:#F7F1FF;
+      box-shadow:0 20px 60px rgba(0,0,0,.4);
+    }
+    #install-guide h2 { font-size:17px; margin:0 0 14px; }
+    #install-guide p { color:#D0C2E2; font-size:12px; line-height:2; margin:8px 0; }
+    #install-guide button { margin-top:12px; border:0; border-radius:12px; padding:11px 18px;
+      background:#8632E6; color:#fff; font: bold 12px Tahoma,sans-serif; cursor:pointer; }
+    #offline-startup {
+      display:none; position:fixed; z-index:13000; inset:0; padding:28px;
+      background:#171222; color:#F7F1FF; font-family:Tahoma,sans-serif;
+      align-items:center; justify-content:center; text-align:center;
+    }
+    #offline-startup .offline-card { max-width:360px; }
+    #offline-startup h2 { font-size:18px; }
+    #offline-startup p { color:#D0C2E2; font-size:13px; line-height:2; }
+    #offline-startup button { border:0; border-radius:12px; padding:12px 20px;
+      background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
@@ -41,20 +95,133 @@
     <div class="ring"></div>
     <div class="hint">در حال بارگذاری سامانه مدیریت نوبت…</div>
   </div>
-  <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('loading');
-      if (!el) return;
-      el.style.opacity = '0';
-      window.setTimeout(function () { el.remove(); }, 400);
-    }, { once: true });
 
-    window.addEventListener('error', function (event) {
-      console.error('Flutter web startup error:', event.error || event.message);
-    });
-    window.addEventListener('unhandledrejection', function (event) {
-      console.error('Flutter web unhandled rejection:', event.reason);
-    });
+  <div id="network-status" role="status" aria-live="polite">اتصال اینترنت قطع شده است؛ اطلاعات آنلاین پس از اتصال دوباره به‌روزرسانی می‌شوند.</div>
+
+  <div id="install-prompt" dir="rtl">
+    <div class="install-row">
+      <div class="install-copy">
+        <strong>نصب اپلیکیشن DateTime</strong>
+        <small>برای دسترسی سریع‌تر، برنامه را روی صفحه اصلی نصب کنید.</small>
+      </div>
+      <button id="install-button" type="button">نصب اپ</button>
+      <button id="install-dismiss" type="button" aria-label="بستن">×</button>
+    </div>
+  </div>
+
+  <div id="install-guide" role="dialog" aria-modal="true" aria-labelledby="install-guide-title" dir="rtl">
+    <div class="guide-card">
+      <h2 id="install-guide-title">راهنمای نصب اپلیکیشن</h2>
+      <div id="install-guide-text"></div>
+      <button id="install-guide-close" type="button">متوجه شدم</button>
+    </div>
+  </div>
+
+  <div id="offline-startup" dir="rtl">
+    <div class="offline-card">
+      <div style="font-size:42px">☁</div>
+      <h2>اتصال اینترنت برقرار نیست</h2>
+      <p>برای بارگذاری برنامه و دریافت اطلاعات سالن به اینترنت نیاز است. اتصال خود را بررسی کنید و دوباره تلاش کنید.</p>
+      <button type="button" onclick="window.location.reload()">تلاش دوباره</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var firstFrame = false;
+      var loading = document.getElementById('loading');
+      var network = document.getElementById('network-status');
+      var offlineStartup = document.getElementById('offline-startup');
+      var installPrompt = document.getElementById('install-prompt');
+      var installButton = document.getElementById('install-button');
+      var installDismiss = document.getElementById('install-dismiss');
+      var guide = document.getElementById('install-guide');
+      var guideText = document.getElementById('install-guide-text');
+      var deferredInstall = null;
+
+      function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.navigator.standalone === true;
+      }
+      function updateNetwork() {
+        var offline = !navigator.onLine;
+        network.style.display = offline ? 'block' : 'none';
+        if (!offline) offlineStartup.style.display = 'none';
+      }
+      window.addEventListener('online', updateNetwork);
+      window.addEventListener('offline', updateNetwork);
+      updateNetwork();
+
+      window.addEventListener('flutter-first-frame', function () {
+        firstFrame = true;
+        loading.style.opacity = '0';
+        window.setTimeout(function () { loading.remove(); }, 320);
+      }, { once: true });
+
+      window.setTimeout(function () {
+        if (!firstFrame && !navigator.onLine) {
+          loading.style.display = 'none';
+          offlineStartup.style.display = 'flex';
+        }
+      }, 12000);
+
+      function showInstall() {
+        if (!isStandalone() && !sessionStorage.getItem('datetime-install-dismissed')) {
+          installPrompt.style.display = 'block';
+        }
+      }
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredInstall = event;
+        showInstall();
+      });
+      window.addEventListener('appinstalled', function () {
+        installPrompt.style.display = 'none';
+        deferredInstall = null;
+      });
+
+      installButton.addEventListener('click', async function () {
+        if (deferredInstall) {
+          deferredInstall.prompt();
+          var result = await deferredInstall.userChoice;
+          if (result && result.outcome === 'accepted') installPrompt.style.display = 'none';
+          deferredInstall = null;
+          return;
+        }
+        var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (isIOS) {
+          guideText.innerHTML = '<p>۱. صفحه را در مرورگر Safari باز کنید.</p><p>۲. دکمه اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.</p><p>۳. گزینه «Add to Home Screen / افزودن به صفحه اصلی» را انتخاب کنید.</p>';
+        } else {
+          guideText.innerHTML = '<p>۱. منوی سه‌نقطه مرورگر را باز کنید.</p><p>۲. گزینه «Install app / نصب برنامه» یا «Add to Home screen / افزودن به صفحه اصلی» را انتخاب کنید.</p><p>۳. نصب را تأیید کنید تا آیکون برنامه به صفحه اصلی اضافه شود.</p>';
+        }
+        guide.style.display = 'flex';
+      });
+      installDismiss.addEventListener('click', function () {
+        installPrompt.style.display = 'none';
+        sessionStorage.setItem('datetime-install-dismissed', '1');
+      });
+      document.getElementById('install-guide-close').addEventListener('click', function () {
+        guide.style.display = 'none';
+      });
+      window.setTimeout(showInstall, 1800);
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          var swUrl = new URL('sw.js', document.baseURI);
+          var scopeUrl = new URL('./', document.baseURI);
+          navigator.serviceWorker.register(swUrl.href, { scope: scopeUrl.pathname })
+            .catch(function (error) { console.warn('PWA service worker registration failed:', error); });
+        });
+      }
+
+      window.addEventListener('error', function (event) {
+        console.error('Flutter web startup error:', event.error || event.message);
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        console.error('Flutter web unhandled rejection:', event.reason);
+      });
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

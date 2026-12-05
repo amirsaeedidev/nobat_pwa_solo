@@ -69,7 +69,7 @@ class DashboardInsights extends StatelessWidget {
       )),
       const SizedBox(height: 12),
       _Chart(title: 'رتبه‌بندی خدمات بر اساس درآمد', subtitle: 'رتبه‌بندی بر اساس درآمد · ${analytics.range.label}', child: AppChart(
-        type: AppChartType.horizontalBar, height: 190,
+        type: AppChartType.bar, height: 230,
         points: [for (final item in (analytics.services.toList()
           ..sort((a, b) => b.revenue.compareTo(a.revenue))).take(8))
           AppChartPoint(label: item.name, value: item.revenue)],

@@ -204,73 +204,7 @@ class SettingsProvider extends DbBoundProvider {
       logTitle: logTitle ?? 'به‌روزرسانی پنل پیامک',
       logDescription: logDescription ?? 'تنظیمات پنل پیامک ذخیره شد.',
     );
-    _settings = db.settings;
-    notifyListeners();
-  }
-}
-);
-        if (!validTime.hasMatch(shift.start) ||
-            !validTime.hasMatch(shift.end) ||
-            shift.startMinutes >= shift.endMinutes) {
-          throw ArgumentError('بازه ساعت کاری باید معتبر باشد و ساعت پایان بعد از شروع باشد.');
-        }
-        if (index > 0 && shifts[index - 1].endMinutes > shift.startMinutes) {
-          throw ArgumentError('شیفت‌های ساعت کاری نباید با یکدیگر هم‌پوشانی داشته باشند.');
-        }
-      }
-    }
-    final selectedHolidays = holidays ?? current.holidays;
-    if (selectedHolidays.any((day) => day < 0 || day > 6)) {
-      throw ArgumentError('روز تعطیل انتخاب‌شده معتبر نیست.');
-    }
-
-    await _repository.saveSettings(
-      current.copyWith(
-        workingHours: hours,
-        workSchedules: hours,
-        holidays: selectedHolidays,
-      ),
-      logTitle: 'تغییر ساعت کاری',
-      logDescription: 'شیفت‌های کاری و روزهای تعطیل به‌روزرسانی شد.',
-    );
-
-    // Read-after-write verification prevents the UI from reporting success
-    // when the server did not persist the schedule.
-    final saved = await _repository.fetchSettings();
-    for (var day = 0; day < 7; day++) {
-      final expected = hours[day] ?? const <Shift>[];
-      final actual = saved.workingHours[day] ?? const <Shift>[];
-      if (expected.length != actual.length) {
-        throw StateError('ساعت کاری ذخیره شد اما هنگام بازخوانی با مقدار ثبت‌شده مطابقت ندارد. دوباره تلاش کنید.');
-      }
-      for (var index = 0; index < expected.length; index++) {
-        if (expected[index].start != actual[index].start ||
-            expected[index].end != actual[index].end) {
-          throw StateError('ساعت کاری ذخیره شد اما هنگام بازخوانی با مقدار ثبت‌شده مطابقت ندارد. دوباره تلاش کنید.');
-        }
-      }
-    }
-    _settings = saved;
-    notifyListeners();
-  }
-
-  Future<void> updateScheduleExceptions(List<ScheduleException> exceptions) async {
-    final current = _settings;
-    if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
-    await _repository.saveSettings(current.copyWith(scheduleExceptions: List.unmodifiable(exceptions)), logTitle: 'تغییر محدودیت‌های تقویم', logDescription: 'تعطیلات و ساعات ویژه تاریخ‌دار به‌روزرسانی شد.');
     _settings = await _repository.fetchSettings();
-    notifyListeners();
-  }
-
-  Future<void> updateProvider(SmsProviderSettings provider, {String? logTitle, String? logDescription}) async {
-    final current = _settings;
-    if (current == null) return;
-    await _repository.saveSettings(
-      current.copyWith(smsProvider: provider),
-      logTitle: logTitle ?? 'به‌روزرسانی پنل پیامک',
-      logDescription: logDescription ?? 'تنظیمات پنل پیامک ذخیره شد.',
-    );
-    _settings = db.settings;
     notifyListeners();
   }
 }

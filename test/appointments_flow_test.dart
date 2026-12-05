@@ -23,6 +23,17 @@ void main() {
     expect(provider.page.total, greaterThan(provider.items.length));
   });
 
+  test('جزئیات نوبت خارج از صفحه جاری با شناسه از مخزن بارگذاری می‌شود', () async {
+    final visibleIds = provider.items.map((item) => item.id).toSet();
+    final outsideCurrentPage = db.appointments.firstWhere((item) => !visibleIds.contains(item.id));
+
+    final loaded = await provider.byId(outsideCurrentPage.id);
+
+    expect(loaded, isNotNull);
+    expect(loaded!.id, outsideCurrentPage.id);
+    expect(provider.appointmentById(outsideCurrentPage.id)?.id, outsideCurrentPage.id);
+  });
+
   test('ایجاد، ویرایش و حذف نوبت', () async {
     final before = db.appointments.length;
     final start = DateTime.now().add(const Duration(days: 3)).copyWith(hour: 9, minute: 0);

@@ -23,6 +23,7 @@ import '../../../../data/models/enums.dart';
 import '../../../../data/models/service.dart';
 import '../../../customers/presentation/providers/customers_provider.dart';
 import '../../../services/presentation/providers/services_provider.dart';
+import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../../sms/presentation/providers/sms_provider.dart';
 import '../providers/appointments_provider.dart';
 
@@ -164,6 +165,19 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
     }
   }
 
+  List<Shift> _workingShiftsForSelectedDate() {
+    final settings = context.read<SettingsProvider>();
+    final dateKey = _date.toDateTime().toIso8601String().substring(0, 10);
+    final exception = settings.scheduleExceptions.where((item) => item.dateKey == dateKey).firstOrNull;
+    if (exception != null) {
+      return exception.isClosed ? const <Shift>[] : exception.shifts;
+    }
+    if (settings.holidays.contains(_date.weekday)) return const <Shift>[];
+    return settings.workingHours[_date.weekday] ??
+        settings.settings?.workSchedules[_date.weekday] ??
+        const <Shift>[];
+  }
+
   Future<void> _pickDate() async {
     final picked = await showJalaliDatePicker(
       context,
@@ -171,15 +185,37 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
       minDate: JalaliDate.today().addDays(-365),
       maxDate: JalaliDate.today().addDays(120),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) setState(() { _date = picked; _time = null; });
   }
 
   Future<void> _pickTime() async {
+    final settings = context.read<SettingsProvider>();
+    if (settings.loading) {
+      AppToast.show(context, 'در حال دریافت ساعت کاری مجموعه هستیم؛ چند لحظه دیگر تلاش کنید.', success: false);
+      return;
+    }
+    final shifts = _workingShiftsForSelectedDate();
+    if (shifts.isEmpty) {
+      AppToast.show(context, 'برای تاریخ انتخاب‌شده ساعت کاری ثبت نشده یا مجموعه تعطیل است.', success: false);
+      return;
+    }
+
+    final buffer = _services.fold<int>(0, (sum, service) => sum + service.bufferMinutes);
+    final requiredMinutes = _totalDuration + buffer;
+    final options = <TimeOfDayLite>[];
+    for (final shift in shifts) {
+      for (var minute = shift.startMinutes;
+          minute + requiredMinutes <= shift.endMinutes;
+          minute += 15) {
+        options.add(TimeOfDayLite(minute ~/ 60, minute % 60));
+      }
+    }
+    if (options.isEmpty) {
+      AppToast.show(context, 'مدت خدمت انتخاب‌شده در هیچ‌کدام از شیفت‌های این روز جا نمی‌شود.', success: false);
+      return;
+    }
+
     final employee = _owner;
-    final options = [
-      for (var hour = 8; hour < 21; hour++)
-        for (final minute in const [0, 15, 30, 45]) TimeOfDayLite(hour, minute),
-    ];
     var unavailable = <TimeOfDayLite>[];
     if (employee != null) {
       try {
@@ -187,10 +223,9 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
           _date.toDateTime(),
           employeeId: employee.id,
         );
-        final buffer = _services.fold<int>(0, (sum, service) => sum + service.bufferMinutes);
         unavailable = options.where((slot) {
           final start = _date.toDateTime().add(Duration(hours: slot.hour, minutes: slot.minute));
-          final end = start.add(Duration(minutes: _totalDuration + buffer));
+          final end = start.add(Duration(minutes: requiredMinutes));
           return appointments.any((appointment) {
             if (appointment.id == _existing?.id ||
                 appointment.status == AppointmentStatus.cancelled ||

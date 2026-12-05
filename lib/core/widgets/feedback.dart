@@ -181,15 +181,18 @@ class AppToast {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 3),
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+          dismissDirection: DismissDirection.down,
+          showCloseIcon: true,
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           backgroundColor: Colors.transparent,
           elevation: 0,
           padding: EdgeInsets.zero,
           content: LiquidGlassLayer(
             settings: LiquidGlassSettings.ios27Regular(
               brightness: Theme.of(context).brightness,
-              tintAmount: 0.72,
+              tintAmount: 0.88,
             ),
             defaultAppearance: LiquidGlassAppearance.ios27Regular(
               brightness: Theme.of(context).brightness,
@@ -200,7 +203,7 @@ class AppToast {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   // لایه نیمه‌مات روی شیشه تا متن در همه شرایط خوانا بماند.
-                  color: pal.surface.withValues(alpha: 0.76),
+                  color: pal.surface.withValues(alpha: 0.52),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: accent.withValues(alpha: 0.45)),
                 ),

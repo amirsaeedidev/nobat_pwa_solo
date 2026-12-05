@@ -185,7 +185,7 @@ class AppToast {
           duration: const Duration(seconds: 3),
           dismissDirection: DismissDirection.down,
           showCloseIcon: true,
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 34),
           backgroundColor: Colors.transparent,
           elevation: 0,
           padding: EdgeInsets.zero,
@@ -207,17 +207,25 @@ class AppToast {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: accent.withValues(alpha: 0.45)),
                 ),
-                child: Row(
-                  children: [
-                    Icon(icon ?? (success ? Icons.check_circle_rounded : Icons.error_rounded), color: accent, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        message,
-                        style: TextStyle(fontSize: 12.5, color: pal.textPrimary, fontWeight: FontWeight.w600, height: 1.7),
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon ?? (success ? Icons.check_circle_rounded : Icons.error_rounded), color: accent, size: 20),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
+                          child: Text(
+                            message,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 14, color: pal.textPrimary, fontWeight: FontWeight.w700, height: 1.65),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

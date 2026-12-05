@@ -17,7 +17,6 @@ class DashboardInsights extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final methods = analytics.paymentsByMethod.keys.toList();
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),

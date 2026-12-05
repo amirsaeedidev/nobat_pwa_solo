@@ -136,7 +136,49 @@ class _PageSkeletonState extends State<PageSkeleton> with SingleTickerProviderSt
       case SkeletonKind.services:
         return Column(children: [_card(child: Column(children: [_block(42), const SizedBox(height: 10), _block(36)])), const SizedBox(height: 12), _metricGrid(2), const SizedBox(height: 12), _rows(count: 4, height: 92)]);
       case SkeletonKind.reports:
-        return Column(children: [_card(child: _block(42)), const SizedBox(height: 12), _metricGrid(4), const SizedBox(height: 12), _card(child: _block(210)), const SizedBox(height: 12), _card(child: _block(170))]);
+        // گزارش‌ها ساختار اختصاصی دارند: بازه و فیلترها، شاخص‌ها،
+        // نمودارهای تحلیلی و در پایان جزئیات؛ نه چیدمان پیشخوان.
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          KeyedSubtree(
+            key: const ValueKey('reports-range-skeleton'),
+            child: _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _line(112), const SizedBox(height: 12),
+              Row(children: [
+                for (var i = 0; i < 4; i++) ...[
+                  Expanded(child: _block(28, radius: 18)),
+                  if (i != 3) const SizedBox(width: 6),
+                ],
+              ]),
+            ])),
+          ),
+          const SizedBox(height: 10),
+          KeyedSubtree(
+            key: const ValueKey('reports-filters-skeleton'),
+            child: _card(child: Column(children: [
+              Row(children: [Expanded(child: _block(38)), const SizedBox(width: 8), Expanded(child: _block(38))]),
+              const SizedBox(height: 8),
+              Row(children: [Expanded(child: _block(38)), const SizedBox(width: 8), Expanded(child: _block(38)), const SizedBox(width: 8), Expanded(child: _block(38))]),
+            ])),
+          ),
+          const SizedBox(height: 12),
+          _metricGrid(4),
+          const SizedBox(height: 12),
+          KeyedSubtree(
+            key: const ValueKey('reports-revenue-chart-skeleton'),
+            child: _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _line(126), const SizedBox(height: 14), _block(174, radius: 14),
+              const SizedBox(height: 10), Row(children: [_line(58, height: 7), const SizedBox(width: 12), _line(76, height: 7)]),
+            ])),
+          ),
+          const SizedBox(height: 12),
+          KeyedSubtree(
+            key: const ValueKey('reports-breakdown-skeleton'),
+            child: _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _line(104), const SizedBox(height: 14), _block(126, radius: 14),
+              const SizedBox(height: 10), _rows(count: 2, height: 54),
+            ])),
+          ),
+        ]);
       case SkeletonKind.finance:
         return Column(children: [_metricGrid(3), const SizedBox(height: 12), _card(child: _block(48)), const SizedBox(height: 12), _rows(count: 4)]);
       case SkeletonKind.wallet:

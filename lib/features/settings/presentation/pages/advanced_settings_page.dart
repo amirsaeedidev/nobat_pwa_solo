@@ -283,7 +283,8 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                     borderRadius: BorderRadius.circular(16),
                     onTap: () => Navigator.of(context).pop(option.closed),
                     child: Container(
-                      padding: const EdgeInsets.all(14),
+                      constraints: const BoxConstraints(minHeight: 92),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: option.closed

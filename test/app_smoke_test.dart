@@ -16,7 +16,6 @@ import 'package:datetime/data/repositories/activity_repository.dart';
 import 'package:datetime/data/repositories/supabase_employee_repository.dart';
 import 'package:datetime/features/activity_logs/presentation/providers/activity_provider.dart';
 import 'package:datetime/features/appointments/presentation/providers/appointments_provider.dart';
-import 'package:datetime/features/booking/presentation/providers/booking_provider.dart';
 import 'package:datetime/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:datetime/features/customers/presentation/providers/customers_provider.dart';
 import 'package:datetime/features/dashboard/presentation/providers/dashboard_provider.dart';
@@ -33,6 +32,8 @@ void main() {
     final customers = MockCustomerRepository(db);
     final services = MockServiceRepository(db);
     final settings = MockSettingsRepository(db);
+    final settingsProvider = SettingsProvider(settings, db);
+    addTearDown(settingsProvider.dispose);
 
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -42,16 +43,15 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider<AppDatabase>.value(value: db),
-          ChangeNotifierProvider(create: (_) => SettingsProvider(settings, db)),
+          ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
           ChangeNotifierProvider(create: (_) => DashboardProvider(LocalDashboardRepository(db), db)),
           ChangeNotifierProvider(create: (_) => AppointmentsProvider(appointments, db)),
-          ChangeNotifierProvider(create: (_) => CalendarProvider(appointments, services, db)),
+          ChangeNotifierProvider(create: (_) => CalendarProvider(appointments, services, settingsProvider, db)),
           ChangeNotifierProvider(create: (_) => CustomersProvider(customers, db)),
           ChangeNotifierProvider(create: (_) => ServicesProvider(services, db)),
           ChangeNotifierProvider(create: (_) => SmsProvider(MockSmsRepository(db), db)),
           ChangeNotifierProvider(create: (_) => ReportsProvider(LocalDashboardRepository(db), db)),
           ChangeNotifierProvider(create: (_) => ActivityProvider(MockActivityRepository(db), db)),
-          ChangeNotifierProvider(create: (_) => BookingProvider(appointments, services, customers, db)),
           ChangeNotifierProvider(create: (_) {
             final client = SupabaseClient(
               'http://localhost',

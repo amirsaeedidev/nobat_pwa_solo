@@ -72,6 +72,10 @@ class AppointmentsProvider extends DbBoundProvider {
     }
   }
 
+  Future<List<AppointmentReceipt>> receiptsByStatus(String status) {
+    return _repository.fetchReceiptsByStatus(status);
+  }
+
   Future<void> reviewReceipt(String receiptId, {required bool approved}) async {
     _busy = true;
     notifyListeners();

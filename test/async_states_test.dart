@@ -41,6 +41,19 @@ void main() {
       }
     });
 
+    testWidgets('reports skeleton has report-specific sections, not dashboard layout', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(extensions: const [AppPalette.creamBrown]),
+        home: const Scaffold(body: SingleChildScrollView(child: PageSkeleton(kind: SkeletonKind.reports))),
+      ));
+      expect(find.byKey(const ValueKey('reports-range-skeleton')), findsOneWidget);
+      expect(find.byKey(const ValueKey('reports-filters-skeleton')), findsOneWidget);
+      expect(find.byKey(const ValueKey('reports-revenue-chart-skeleton')), findsOneWidget);
+      expect(find.byKey(const ValueKey('reports-breakdown-skeleton')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-skeleton-chart')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('does not show retry action for access errors', (tester) async {
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(extensions: const [AppPalette.creamBrown]),

@@ -27,6 +27,7 @@ class AppointmentsProvider extends DbBoundProvider {
   int _pageSize = 8;
   bool _ascending = false;
   int _loadGeneration = 0;
+  int _receiptLoadGeneration = 0;
   bool _receiptsLoading = true;
   String? _receiptLoadNotice;
   List<AppointmentReceipt> _pendingReceipts = const [];
@@ -84,16 +85,22 @@ class AppointmentsProvider extends DbBoundProvider {
   }
 
   Future<void> refreshReceipts() async {
+    final generation = ++_receiptLoadGeneration;
     _receiptsLoading = true;
     notifyListeners();
     try {
-      _pendingReceipts = await _repository.fetchPendingReceipts();
+      final receipts = await _repository.fetchPendingReceipts();
+      if (generation != _receiptLoadGeneration) return;
+      _pendingReceipts = receipts;
       _receiptLoadNotice = null;
     } catch (error) {
+      if (generation != _receiptLoadGeneration) return;
       _receiptLoadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
     } finally {
-      _receiptsLoading = false;
-      notifyListeners();
+      if (generation == _receiptLoadGeneration) {
+        _receiptsLoading = false;
+        notifyListeners();
+      }
     }
   }
 

@@ -15,7 +15,8 @@ class NotificationsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sms = context.watch<SmsProvider>();
+    final sms = context.read<SmsProvider>();
+    context.select<SmsProvider, Object?>((p) => (p.provider, p.stats, p.templates, p.loading, p.loadingBodies, p.error));
     final settings = sms.dbSettingsNotifications;
     final pal = context.pal;
 

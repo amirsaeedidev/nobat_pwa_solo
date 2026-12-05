@@ -25,8 +25,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
         subtitle: 'سوابق رسیدهای تأییدشده و ردشده',
         icon: Icons.receipt_long_rounded,
         showBackButton: true,
-        scrollable: false,
-      child: Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppCard(
@@ -43,7 +42,8 @@ class AppointmentReceiptsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Expanded(
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.62,
               child: TabBarView(
                 children: [
                   _ReceiptHistoryList(provider: provider, status: 'approved'),

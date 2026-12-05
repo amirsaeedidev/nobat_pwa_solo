@@ -23,7 +23,12 @@ class CalendarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<CalendarProvider>();
+    final provider = context.read<CalendarProvider>();
+    // Calendar page listens to the selected date, view, appointments and service filters.
+    context.select<CalendarProvider, Object?>((p) => (
+      p.view, p.anchor, p.weekDays, p.selected, p.services, p.serviceId,
+      p.loading, p.appointments,
+    ));
     final sms = context.watch<SmsProvider>();
     final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;

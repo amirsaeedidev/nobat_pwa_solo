@@ -10,8 +10,6 @@ import '../../features/activity_logs/presentation/pages/activity_logs_page.dart'
 import '../../features/appointments/presentation/pages/appointment_details_page.dart';
 import '../../features/appointments/presentation/pages/appointment_form_page.dart';
 import '../../features/appointments/presentation/pages/appointments_page.dart';
-import '../../features/booking/presentation/pages/booking_flow_page.dart';
-import '../../features/booking/presentation/pages/booking_manage_page.dart';
 import '../../features/calendar/presentation/pages/calendar_page.dart';
 import '../../features/customers/presentation/pages/customer_form_page.dart';
 import '../../features/customers/presentation/pages/customer_profile_page.dart';
@@ -155,9 +153,6 @@ GoRouter buildRouter(AppDatabase database) {
           )),
         ),
       ),
-      // تجربه مشتری (بدون پوسته مدیریتی)
-      GoRoute(path: '/book', builder: (context, state) => const BookingFlowPage()),
-      GoRoute(path: '/book/manage', builder: (context, state) => const BookingManagePage()),
     ],
     errorBuilder: (context, state) => Scaffold(
       backgroundColor: context.pal.background,

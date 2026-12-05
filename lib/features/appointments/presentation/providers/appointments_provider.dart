@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../core/models/page_result.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/providers/db_bound_provider.dart';
@@ -10,7 +12,8 @@ import '../../../../data/repositories/appointment_repository.dart';
 /// جست‌وجو، فیلتر، صفحه‌بندی و عملیات نوبت‌ها.
 class AppointmentsProvider extends DbBoundProvider {
   AppointmentsProvider(this._repository, super.db) {
-    load();
+    unawaited(load());
+    unawaited(refreshReceipts());
   }
 
   final AppointmentRepository _repository;
@@ -45,10 +48,7 @@ class AppointmentsProvider extends DbBoundProvider {
   Future<void> load() async {
     final generation = ++_loadGeneration;
     _loading = true;
-    _receiptsLoading = true;
     notifyListeners();
-
-    final receiptsFuture = _repository.fetchPendingReceipts();
     try {
       _loadNotice = null;
       final page = await _repository.fetchAppointments(
@@ -63,20 +63,9 @@ class AppointmentsProvider extends DbBoundProvider {
       if (generation != _loadGeneration) return;
       _loadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
       _page = PageResult.empty(pageSize: _pageSize);
-    }
-
-    try {
-      final receipts = await receiptsFuture;
-      if (generation != _loadGeneration) return;
-      _pendingReceipts = receipts;
-      _receiptLoadNotice = null;
-    } catch (error) {
-      if (generation != _loadGeneration) return;
-      _receiptLoadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
-        _receiptsLoading = false;
         notifyListeners();
       }
     }
@@ -87,7 +76,7 @@ class AppointmentsProvider extends DbBoundProvider {
     notifyListeners();
     try {
       await _repository.reviewReceipt(receiptId, approved: approved);
-      await load();
+      await Future.wait([load(), refreshReceipts()]);
     } finally {
       _busy = false;
       notifyListeners();

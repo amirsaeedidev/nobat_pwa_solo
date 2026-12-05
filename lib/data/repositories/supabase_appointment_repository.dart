@@ -75,6 +75,8 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
           'fixed_commission_amount': service['fixed_commission_amount_toman_snapshot'],
         }).toList(growable: false);
 
+    final bookingSource = row['booking_source']?.toString() ?? 'admin';
+
     return Appointment(
       id: row['id'].toString(),
       reference: row['reference']?.toString() ?? '',
@@ -95,9 +97,9 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
       rescheduleCount: (row['reschedule_count'] as num? ?? 0).toInt(),
       cancelReason: row['cancel_reason']?.toString(),
       totalChanges: (row['reschedule_count'] as num? ?? 0).toInt(),
-      createdBy: row['created_by']?.toString() ?? '',
+      createdBy: bookingSource == 'public_form' ? 'فرم رزرو آنلاین' : 'ادمین',
       serviceSnapshots: normalizedSnapshots,
-      bookingSource: row['booking_source']?.toString() ?? 'admin',
+      bookingSource: bookingSource,
     );
   }
 

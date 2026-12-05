@@ -204,7 +204,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Dismissible(
                         key: ValueKey('appointment-${appointment.id}'),
-                        direction: DismissDirection.horizontal,
+                        direction: DismissDirection.none,
                         confirmDismiss: (direction) async {
                           // در رابط راست‌به‌چپ، startToEnd یعنی کشیدن کارت به سمت چپ: تأیید.
                           if (direction == DismissDirection.startToEnd) return true;
@@ -334,7 +334,6 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                                   }
                                 }
                               : null,
-                          onMore: () => showAppointmentActions(context, appointment),
                         ),
                       ),
                     ),

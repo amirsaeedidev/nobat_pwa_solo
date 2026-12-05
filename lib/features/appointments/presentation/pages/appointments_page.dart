@@ -22,6 +22,8 @@ import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
 import '../providers/appointments_provider.dart';
 import '../widgets/appointment_tile.dart';
+import 'appointment_actions.dart';
+import '../../../../data/models/appointment_receipt.dart';
 
 /// مدیریت نوبت‌ها با جست‌وجو، فیلتر، صفحه‌بندی و نمای جدول در دسکتاپ.
 class AppointmentsPage extends StatefulWidget {
@@ -44,6 +46,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<AppointmentsProvider>();
+    final receipts = context.select<AppointmentsProvider, List<AppointmentReceipt>>((p) => p.receipts);
     // Appointment list tracks only the current result page and its query controls.
     context.select<AppointmentsProvider, Object?>((p) => (
       p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize,
@@ -196,7 +199,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Dismissible(
                         key: ValueKey('appointment-${appointment.id}'),
-                        direction: DismissDirection.none,
+                        direction: DismissDirection.horizontal,
                         confirmDismiss: (direction) async {
                           // در رابط راست‌به‌چپ، startToEnd یعنی کشیدن کارت به سمت چپ: تأیید.
                           if (direction == DismissDirection.startToEnd) return true;
@@ -303,7 +306,15 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           appointment: appointment,
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
-
+                          receiptImageUrl: _receiptFor(provider, appointment.id)?.imageUrl,
+                          trailingAction: IconButton(
+                            tooltip: 'اقدامات نوبت',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                            padding: EdgeInsets.zero,
+                            onPressed: () => showAppointmentActions(context, appointment),
+                            icon: Icon(Icons.more_vert_rounded, size: 19, color: pal.textMuted),
+                          ),
                         ),
                       ),
                     ),
@@ -323,6 +334,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
       ),
     );
   }
+}
+
+AppointmentReceipt? _receiptFor(AppointmentsProvider provider, String appointmentId) {
+  for (final receipt in provider.receipts) {
+    if (receipt.appointment.id == appointmentId) return receipt;
+  }
+  return null;
 }
 
 class _AppointmentStatusChip extends StatelessWidget {

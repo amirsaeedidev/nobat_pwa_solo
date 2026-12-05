@@ -3,8 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
-import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/utils/fa_num.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_page.dart';
@@ -33,7 +31,7 @@ class SettingsPage extends StatelessWidget {
       _SettingEntry('اطلاع‌رسانی', 'پیامک‌های خودکار و زمان‌بندی', Icons.notifications_active_outlined, pal.warning, '/settings/notifications'),
       _SettingEntry('موقعیت مکانی', 'نقشه، مختصات و آدرس', Icons.location_on_rounded, pal.danger, '/settings/location'),
       _SettingEntry('مدیریت خدمات', 'خدمات، قیمت و زمان‌بندی', Icons.content_cut_rounded, pal.primaryBright, '/services'),
-      _SettingEntry('لینک رزرو عمومی', 'آدرس صفحه رزرو مشتریان', Icons.public_rounded, pal.success, '/settings/link'),
+      _SettingEntry('اتصال فرم Cloudflare', 'شناسه اتصال فرم رزرو خارجی', Icons.cloud_outlined, pal.success, '/settings/link'),
       _SettingEntry('پشتیبان‌گیری', 'نسخه خودکار روزانه و دانلود پشتیبان', Icons.backup_rounded, pal.info, '/settings/backup'),
       _SettingEntry('گزارش فعالیت‌ها', 'ردگیری رویدادهای سیستم', Icons.history_rounded, pal.textSecondary, '/activity'),
     ];
@@ -43,7 +41,6 @@ class SettingsPage extends StatelessWidget {
       subtitle: 'پیکربندی کامل مجموعه',
       icon: Icons.settings_rounded,
       actions: [
-        SoftButton(label: 'صفحه رزرو', icon: Icons.public_rounded, onTap: () => context.push('/book')),
         if (context.watch<SupabaseAuthRepository?>()?.currentUser != null)
           SoftButton(
             label: 'خروج از حساب',
@@ -155,49 +152,6 @@ class SettingsPage extends StatelessWidget {
                 ],
               );
             },
-          ),
-          const SizedBox(height: 12),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SectionHeader(title: 'لینک رزرو عمومی', subtitle: business?.publicUrl ?? ''),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: pal.surfaceAlt,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          border: Border.all(color: pal.border),
-                        ),
-                        child: Text(
-                          business?.fullUrl ?? '',
-                          textDirection: TextDirection.ltr,
-                          style: TextStyle(fontSize: 11, color: pal.textSecondary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SoftButton(
-                      label: 'کپی',
-                      icon: Icons.copy_rounded,
-                      onTap: () => AppToast.show(context, 'لینک کپی شد (${FaNum.ofInt(1)} مورد)'),
-                    ),
-                    const SizedBox(width: 8),
-                    SolidButton(
-                      label: 'مشاهده',
-                      height: 44,
-                      onPressed: () => context.push('/book'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ],
       ),

@@ -125,9 +125,15 @@ class AppointmentTile extends StatelessWidget {
                 if (appointment.bookingSource == 'admin' && appointment.status == AppointmentStatus.confirmed) ...[
                   const SizedBox(height: 4),
                   StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
-                ] else if (appointment.bookingSource == 'public_form' && appointment.status == AppointmentStatus.confirmed) ...[
+                ] else if (appointment.receiptStatus == 'approved') ...[
                   const SizedBox(height: 4),
                   StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
+                ] else if (appointment.receiptStatus == 'pending') ...[
+                  const SizedBox(height: 4),
+                  StatusBadge(label: 'رسید در انتظار بررسی', color: pal.warning, dense: true),
+                ] else if (appointment.receiptStatus == 'rejected') ...[
+                  const SizedBox(height: 4),
+                  StatusBadge(label: 'رسید رد شد', color: pal.danger, dense: true),
                 ],
                 const SizedBox(height: 6),
                 Row(

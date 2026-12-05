@@ -285,6 +285,28 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                                   appointment: appointments[index],
                                   showDate: true,
                                   receiptImageUrl: _receiptForAppointment(receipts, appointments[index].id)?.imageUrl,
+                                  onReceiptApprove: _receiptForAppointment(receipts, appointments[index].id)?.status == 'pending'
+                                      ? () async {
+                                          final receipt = _receiptForAppointment(receipts, appointments[index].id)!;
+                                          try {
+                                            await context.read<AppointmentsProvider>().reviewReceipt(receipt.id, approved: true);
+                                            if (context.mounted) AppToast.show(context, 'رسید تأیید شد و نوبت تأیید شد.');
+                                          } catch (error) {
+                                            if (context.mounted) AppToast.showError(context, error, fallback: 'تأیید رسید انجام نشد.');
+                                          }
+                                        }
+                                      : null,
+                                  onReceiptReject: _receiptForAppointment(receipts, appointments[index].id)?.status == 'pending'
+                                      ? () async {
+                                          final receipt = _receiptForAppointment(receipts, appointments[index].id)!;
+                                          try {
+                                            await context.read<AppointmentsProvider>().reviewReceipt(receipt.id, approved: false);
+                                            if (context.mounted) AppToast.show(context, 'رسید رد شد.');
+                                          } catch (error) {
+                                            if (context.mounted) AppToast.showError(context, error, fallback: 'رد رسید انجام نشد.');
+                                          }
+                                        }
+                                      : null,
                                   trailing: IconButton(
                                     tooltip: 'اقدامات نوبت',
                                     visualDensity: VisualDensity.compact,

@@ -128,8 +128,7 @@ class SettingsProvider extends DbBoundProvider {
     final current = _settings;
     if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
 
-    // Validate before writing: malformed or overlapping shifts can make the
-    // booking calendar reject an otherwise successfully saved service.
+    // Reject invalid and overlapping shifts before writing to the server.
     for (final entry in hours.entries) {
       if (entry.key < 0 || entry.key > 6) {
         throw ArgumentError('روز هفته برای ساعت کاری معتبر نیست.');
@@ -138,8 +137,57 @@ class SettingsProvider extends DbBoundProvider {
         ..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
       for (var index = 0; index < shifts.length; index++) {
         final shift = shifts[index];
-        final validTime = RegExp(r'^([01]\\d|2[0-3]):[0-5]\\d
+        bool validTime(String value) {
+          final parts = value.split(':');
+          if (parts.length != 2) return false;
+          final hour = int.tryParse(parts[0]);
+          final minute = int.tryParse(parts[1]);
+          return hour != null && minute != null &&
+              hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 &&
+              parts[0].length == 2 && parts[1].length == 2;
+        }
+        if (!validTime(shift.start) || !validTime(shift.end) ||
+            shift.startMinutes >= shift.endMinutes) {
+          throw ArgumentError('بازه ساعت کاری معتبر نیست؛ ساعت پایان باید بعد از شروع باشد.');
+        }
+        if (index > 0 && shifts[index - 1].endMinutes > shift.startMinutes) {
+          throw ArgumentError('شیفت‌های ساعت کاری نباید با یکدیگر هم‌پوشانی داشته باشند.');
+        }
+      }
+    }
+    final selectedHolidays = holidays ?? current.holidays;
+    if (selectedHolidays.any((day) => day < 0 || day > 6)) {
+      throw ArgumentError('روز تعطیل انتخاب‌شده معتبر نیست.');
+    }
 
+    await _repository.saveSettings(
+      current.copyWith(
+        workingHours: hours,
+        workSchedules: hours,
+        holidays: selectedHolidays,
+      ),
+      logTitle: 'تغییر ساعت کاری',
+      logDescription: 'شیفت‌های کاری و روزهای تعطیل به‌روزرسانی شد.',
+    );
+
+    // Verify persistence by reading the schedule back from Supabase.
+    final saved = await _repository.fetchSettings();
+    for (var day = 0; day < 7; day++) {
+      final expected = hours[day] ?? const <Shift>[];
+      final actual = saved.workingHours[day] ?? const <Shift>[];
+      if (expected.length != actual.length) {
+        throw StateError('ساعت کاری ذخیره شد اما هنگام بازخوانی با مقدار ثبت‌شده مطابقت ندارد. دوباره تلاش کنید.');
+      }
+      for (var index = 0; index < expected.length; index++) {
+        if (expected[index].start != actual[index].start ||
+            expected[index].end != actual[index].end) {
+          throw StateError('ساعت کاری ذخیره شد اما هنگام بازخوانی با مقدار ثبت‌شده مطابقت ندارد. دوباره تلاش کنید.');
+        }
+      }
+    }
+    _settings = saved;
+    notifyListeners();
+  }
   Future<void> updateScheduleExceptions(List<ScheduleException> exceptions) async {
     final current = _settings;
     if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');

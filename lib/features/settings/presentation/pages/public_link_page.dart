@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -7,11 +6,10 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_page.dart';
-import '../../../../core/widgets/badges.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../providers/settings_provider.dart';
 
-/// صفحه لینک عمومی رزرو و اشتراک‌گذاری آن.
+/// تنظیم شناسه اتصال فرم رزرو مستقلی که روی Cloudflare میزبانی می‌شود.
 class PublicLinkPage extends StatefulWidget {
   const PublicLinkPage({super.key});
 
@@ -44,127 +42,66 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
     final pal = context.pal;
 
     return PageScaffold(
-      title: 'لینک رزرو عمومی',
-      subtitle: 'مشتریان بدون نصب اپلیکیشن رزرو می‌کنند',
-      icon: Icons.public_rounded,
+      title: 'اتصال فرم Cloudflare',
+      subtitle: 'فرم رزرو مشتریان خارج از اپلیکیشن میزبانی می‌شود',
+      icon: Icons.cloud_outlined,
       showBackButton: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppCard(
-            gradient: LinearGradient(
-              colors: [pal.primary.withValues(alpha: 0.24), pal.surface],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    IconTile(icon: Icons.link_rounded, color: pal.primaryBright, size: 40, radius: 12),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            business?.publicUrl ?? '',
-                            textDirection: TextDirection.ltr,
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: pal.textPrimary),
-                          ),
-                          Text(
-                            'صفحه رزرو اختصاصی ${business?.name ?? ''}',
-                            style: TextStyle(fontSize: 10.5, color: pal.textMuted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    StatusBadge(label: 'فعال', color: pal.success, dense: true),
-                  ],
+                Text(
+                  'فرم رزرو مشتریان از این پس به‌صورت مستقل روی Cloudflare قرار می‌گیرد. '
+                  'این شناسه برای اتصال درخواست‌های فرم خارجی به اطلاعات همین سالن استفاده می‌شود.',
+                  style: TextStyle(fontSize: 12, color: pal.textSecondary, height: 1.9),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 AppTextField(
                   controller: _slug,
-                  label: 'شناسه لینک (slug)',
+                  label: 'شناسه سالن (slug)',
                   icon: Icons.tag_rounded,
                   helper: 'فقط حروف لاتین، عدد و خط تیره',
-                  onChanged: (value) => setState(() {}),
+                  onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SolidButton(
-                        label: 'ذخیره لینک',
-                        icon: Icons.save_rounded,
-                        height: 46,
-                        onPressed: () async {
-                          if (business == null) return;
-                          await settings.saveBusiness(
-                            business.copyWith(publicSlug: _slug.text.trim()),
-                            logTitle: 'تغییر لینک رزرو',
-                            logDescription: 'شناسه صفحه رزرو عمومی به‌روزرسانی شد.',
-                          );
-                          if (context.mounted) AppToast.show(context, 'لینک رزرو ذخیره شد');
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SolidButton(
-                        label: 'مشاهده صفحه',
-                        icon: Icons.open_in_new_rounded,
-                        height: 46,
-                        outlined: true,
-                        onPressed: () => context.push('/book'),
-                      ),
-                    ),
-                  ],
+                SolidButton(
+                  label: 'ذخیره شناسه اتصال',
+                  icon: Icons.save_rounded,
+                  height: 46,
+                  onPressed: () async {
+                    if (business == null) return;
+                    final value = _slug.text.trim();
+                    if (value.isEmpty || !RegExp(r'^[a-zA-Z0-9-]+$').hasMatch(value)) {
+                      AppToast.show(context, 'شناسه باید فقط شامل حروف لاتین، عدد و خط تیره باشد.', success: false);
+                      return;
+                    }
+                    await settings.saveBusiness(
+                      business.copyWith(publicSlug: value),
+                      logTitle: 'تغییر شناسه اتصال فرم خارجی',
+                      logDescription: 'شناسه اتصال فرم رزرو Cloudflare به‌روزرسانی شد.',
+                    );
+                    if (context.mounted) AppToast.show(context, 'شناسه اتصال ذخیره شد');
+                  },
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
           AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SectionHeader(title: 'اشتراک‌گذاری'),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final item in const [
-                      ('کپی لینک', Icons.copy_rounded),
-                      ('واتس‌اپ', Icons.chat_rounded),
-                      ('تلگرام', Icons.send_rounded),
-                      ('اینستاگرام', Icons.camera_alt_rounded),
-                      ('کد QR', Icons.qr_code_rounded),
-                    ])
-                      SoftButton(
-                        label: item.$1,
-                        icon: item.$2,
-                        onTap: () => AppToast.show(context, '${item.$1}: در فاز بعدی فعال می‌شود'),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          AppCard(
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionHeader(title: 'نکته‌های رزرو آنلاین'),
-                const SizedBox(height: 8),
-                Text(
-                  '• مشتری فقط خدمت، متخصص، تاریخ و ساعت را انتخاب می‌کند.\n'
-                  '• قواعد لغو و جابه‌جایی در صفحه مشتری نمایش داده می‌شود.\n'
-                  '• پیامک تأیید پس از ثبت نوبت ارسال می‌شود (نمونه).',
-                  style: TextStyle(fontSize: 11, color: pal.textSecondary, height: 2),
+                Icon(Icons.info_outline_rounded, color: pal.primaryBright, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'هیچ فرم رزرو عمومی در این اپلیکیشن اجرا نمی‌شود. رابط مشتری روی Cloudflare ساخته خواهد شد؛ '
+                    'ثبت نوبت همچنان از طریق API موجود Supabase انجام می‌شود.',
+                    style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.9),
+                  ),
                 ),
               ],
             ),

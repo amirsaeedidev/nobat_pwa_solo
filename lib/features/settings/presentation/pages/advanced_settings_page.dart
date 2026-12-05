@@ -258,6 +258,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     final dateKey = '${gregorian.year.toString().padLeft(4, '0')}-${gregorian.month.toString().padLeft(2, '0')}-${gregorian.day.toString().padLeft(2, '0')}';
     final closed = await showAppSheet<bool>(
       context,
+      bottomOffset: 76,
       title: 'نوع محدودیت',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

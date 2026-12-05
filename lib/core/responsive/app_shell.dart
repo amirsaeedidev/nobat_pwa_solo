@@ -35,8 +35,8 @@ class AppShell extends StatelessWidget {
     if (database.canOpenNavigation('/appointments')) {
       destinations.add(const NavDestination(
         label: 'رسیدها',
-        icon: Icons.receipt_long_outlined,
-        activeIcon: Icons.receipt_long_rounded,
+        icon: HugeIcons.solidRoundedMoneyReceive02,
+        activeIcon: HugeIcons.solidRoundedMoneyReceive02,
         route: '/appointments/receipts',
       ));
     }

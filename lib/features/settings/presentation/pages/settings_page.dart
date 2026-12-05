@@ -18,7 +18,8 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsProvider>();
+    final settings = context.read<SettingsProvider>();
+    context.select<SettingsProvider, Object?>((p) => (p.settings, p.loading, p.paletteId, p.formThemeId));
     final pal = context.pal;
     final business = settings.settings;
 

@@ -43,7 +43,12 @@ class ReportsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<ReportsProvider>();
+    final provider = context.read<ReportsProvider>();
+    // Subscribe only to report inputs rendered by this page; unrelated provider notifications are ignored.
+    context.select<ReportsProvider, Object?>((p) => (
+      p.loading, p.error, p.errorKind, p.range, p.period, p.filter,
+      p.analytics, p.comparisonAnalytics, p.serviceSort, p.hasCustomComparison,
+    ));
     final pal = context.pal;
     final db = context.watch<AppDatabase>();
     final chartStart = provider.range.jalaliStart;

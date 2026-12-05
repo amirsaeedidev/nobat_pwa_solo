@@ -53,7 +53,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
     final provider = context.read<AppointmentsProvider>();
     // Appointment list tracks only the current result page and its query controls.
     context.select<AppointmentsProvider, Object?>((p) => (
-      p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize,
+      p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize, p.pendingReceipts,
     ));
     final services = context.watch<ServicesProvider>();
     final db = context.watch<AppDatabase>();

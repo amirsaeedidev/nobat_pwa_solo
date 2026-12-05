@@ -575,8 +575,7 @@ class _PublicBookingLinkCard extends StatelessWidget {
           InkWell(
             onTap: !available ? null : () async {
               await Clipboard.setData(ClipboardData(text: url));
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('لینک رزرو کپی شد'), duration: Duration(seconds: 2)));
+              if (context.mounted) AppToast.show(context, 'لینک رزرو کپی شد');
             },
             child: Text(available ? url : 'لینک رزرو هنوز در تنظیمات ثبت نشده است',
               textDirection: TextDirection.ltr, textAlign: TextAlign.right, maxLines: 1,

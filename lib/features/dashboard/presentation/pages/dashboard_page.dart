@@ -587,8 +587,7 @@ class _PublicBookingLinkCard extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           onPressed: !available ? null : () async {
             await Clipboard.setData(ClipboardData(text: url));
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('لینک رزرو کپی شد'), duration: Duration(seconds: 2)));
+            if (context.mounted) AppToast.show(context, 'لینک رزرو کپی شد');
           },
           icon: Icon(Icons.copy_rounded, color: available ? pal.primaryBright : pal.textMuted, size: 19),
         ),

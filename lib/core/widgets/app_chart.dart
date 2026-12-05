@@ -100,8 +100,11 @@ class AppChart extends StatelessWidget {
             textAlign: TextAlign.center, style: TextStyle(color: p.textMuted, fontSize: 12))))
         else
           SizedBox(height: h, child: _render(context, resolved, compact)),
-        if (showLegend && valid && !loading && error == null)
+        if (showLegend && valid && !loading && error == null) ...[
+          if (type == AppChartType.pie || type == AppChartType.donut)
+            const SizedBox(height: 18),
           _legend(context, resolved, compact),
+        ],
         ]),
       );
     });

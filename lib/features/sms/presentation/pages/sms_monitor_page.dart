@@ -36,7 +36,12 @@ class _SmsMonitorPageState extends State<SmsMonitorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<SmsProvider>();
+    final provider = context.read<SmsProvider>();
+    // Delivery monitor observes its own data, filters and pagination state.
+    context.select<SmsProvider, Object?>((p) => (
+      p.stats, p.messages, p.page, p.loading, p.statusFilter,
+      p.query, p.pageNumber, p.error,
+    ));
     final pal = context.pal;
     final stats = provider.stats;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;

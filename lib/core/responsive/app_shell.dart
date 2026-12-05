@@ -35,8 +35,10 @@ class AppShell extends StatelessWidget {
     if (database.canOpenNavigation('/appointments')) {
       destinations.add(const NavDestination(
         label: 'رسیدها',
-        icon: HugeIcons.solidRoundedMoneyReceive02,
-        activeIcon: HugeIcons.solidRoundedMoneyReceive02,
+        icon: Icons.payments_outlined,
+        activeIcon: Icons.payments_rounded,
+        hugeIcon: HugeIcons.solidRoundedMoneyReceive02,
+        activeHugeIcon: HugeIcons.solidRoundedMoneyReceive02,
         route: '/appointments/receipts',
       ));
     }
@@ -604,11 +606,20 @@ class _SidebarItem extends StatelessWidget {
             child: Row(
               mainAxisAlignment: expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
               children: [
-                Icon(
-                  selected ? destination.iconResolved : destination.icon,
-                  size: 19,
-                  color: selected ? pal.primaryBright : pal.textMuted,
-                ),
+                if (destination.hugeIcon != null)
+                  HugeIcon(
+                    icon: selected
+                        ? (destination.activeHugeIcon ?? destination.hugeIcon)!
+                        : destination.hugeIcon!,
+                    size: 19,
+                    color: selected ? pal.primaryBright : pal.textMuted,
+                  )
+                else
+                  Icon(
+                    selected ? destination.iconResolved : destination.icon,
+                    size: 19,
+                    color: selected ? pal.primaryBright : pal.textMuted,
+                  ),
                 if (expanded) ...[
                   const SizedBox(width: 10),
                   Expanded(
@@ -707,8 +718,6 @@ List<List> _navIcon(NavDestination destination) {
       return HugeIcons.strokeRoundedCalendarCheckIn01;
     case '/appointments/receipts':
       return HugeIcons.solidRoundedMoneyReceive02;
-    case '/calendar':
-      return HugeIcons.strokeRoundedCalendar03;
     case '/customers':
       return HugeIcons.strokeRoundedUser;
     case '/services':

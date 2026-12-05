@@ -26,6 +26,7 @@ class Appointment {
     this.createdBy = 'پذیرش',
     this.serviceSnapshots = const [],
     this.bookingSource = 'admin',
+    this.receiptStatus,
   });
 
   final String id;
@@ -52,6 +53,8 @@ class Appointment {
   final List<Map<String, dynamic>> serviceSnapshots;
   /// منشأ رزرو: admin برای ثبت مستقیم در پنل، public_form برای فرم عمومی.
   final String bookingSource;
+  /// وضعیت آخرین رسید پیوست‌شده به رزرو عمومی.
+  final String? receiptStatus;
 
   DateTime get endAt => startAt.add(Duration(minutes: durationMinutes));
 
@@ -100,6 +103,7 @@ class Appointment {
     String? createdBy,
     List<Map<String, dynamic>>? serviceSnapshots,
     String? bookingSource,
+    String? receiptStatus,
   }) {
     return Appointment(
       id: id ?? this.id,
@@ -124,6 +128,7 @@ class Appointment {
       createdBy: createdBy ?? this.createdBy,
       serviceSnapshots: serviceSnapshots ?? this.serviceSnapshots,
       bookingSource: bookingSource ?? this.bookingSource,
+      receiptStatus: receiptStatus ?? this.receiptStatus,
     );
   }
 
@@ -150,6 +155,7 @@ class Appointment {
         'created_by': createdBy,
         'service_snapshots': serviceSnapshots,
         'booking_source': bookingSource,
+        'receipt_status': receiptStatus,
       };
 
   factory Appointment.fromJson(Map<String, dynamic> json) => Appointment(
@@ -175,6 +181,7 @@ class Appointment {
         createdBy: json['created_by'] as String? ?? 'پذیرش',
         serviceSnapshots: (json['service_snapshots'] as List? ?? []).map((item) => Map<String, dynamic>.from(item as Map)).toList(),
         bookingSource: json['booking_source'] as String? ?? 'admin',
+        receiptStatus: json['receipt_status'] as String?,
       );
 }
 

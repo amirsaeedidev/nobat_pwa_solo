@@ -22,7 +22,6 @@ import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
 import '../providers/appointments_provider.dart';
 import '../widgets/appointment_tile.dart';
-import '../widgets/appointment_receipt_review_section.dart';
 import 'appointment_actions.dart';
 
 /// مدیریت نوبت‌ها با جست‌وجو، فیلتر، صفحه‌بندی و نمای جدول در دسکتاپ.
@@ -165,16 +164,6 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
               height: 66,
               compact: false,
               onPressed: () => context.push('/appointments/new'),
-            ),
-            const SizedBox(height: 12),
-          ],
-          if (db.hasPermission('appointments.manage') ||
-              db.hasPermission('appointments.confirm') ||
-              db.hasPermission('appointments.reject')) ...[
-            AppointmentReceiptReviewSection(
-              provider: provider,
-              canApprove: db.hasPermission('appointments.manage') || db.hasPermission('appointments.confirm'),
-              canReject: db.hasPermission('appointments.manage') || db.hasPermission('appointments.reject'),
             ),
             const SizedBox(height: 12),
           ],

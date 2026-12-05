@@ -158,6 +158,8 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
     final selected = await showAppSheet<List<Service>>(
       context,
       title: 'انتخاب خدمات',
+      scrollable: false,
+      bottomOffset: 18,
       child: _ServicePickerList(services: all, initial: _services),
     );
     if (selected != null) {
@@ -865,77 +867,104 @@ class _ServicePickerListState extends State<_ServicePickerList> {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final total = _selected.fold<num>(0, (sum, s) => sum + s.price);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final service in widget.services)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              onTap: () {
-                setState(() {
-                  final exists = _selected.any((s) => s.id == service.id);
-                  _selected = exists
-                      ? _selected.where((s) => s.id != service.id).toList()
-                      : [..._selected, service];
-                });
-              },
-              child: Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: _selected.any((s) => s.id == service.id)
-                      ? pal.primary.withValues(alpha: 0.12)
-                      : pal.surfaceAlt,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(
-                    color: _selected.any((s) => s.id == service.id) ? pal.primary : pal.border,
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.62,
+      child: Column(
+        children: [
+          Expanded(
+            child: widget.services.isEmpty
+                ? Center(
+                    child: Text(
+                      'هنوز خدمتی ثبت نشده است.',
+                      style: TextStyle(fontSize: 12, color: pal.textMuted),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: widget.services.length,
+                    itemBuilder: (context, index) {
+                      final service = widget.services[index];
+                      final selected = _selected.any((s) => s.id == service.id);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          onTap: () {
+                            setState(() {
+                              _selected = selected
+                                  ? _selected.where((s) => s.id != service.id).toList()
+                                  : [..._selected, service];
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? pal.primary.withValues(alpha: 0.12)
+                                  : pal.surfaceAlt,
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                              border: Border.all(
+                                color: selected ? pal.primary : pal.border,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  selected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  size: 18,
+                                  color: selected ? pal.primaryBright : pal.textMuted,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        service.title,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: pal.textPrimary,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${Fmt.duration(service.durationMinutes)} • ${service.category}',
+                                        style: TextStyle(fontSize: 10.5, color: pal.textMuted),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  Fmt.money(service.price),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: pal.success,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      _selected.any((s) => s.id == service.id)
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 18,
-                      color: _selected.any((s) => s.id == service.id) ? pal.primaryBright : pal.textMuted,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            service.title,
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: pal.textPrimary),
-                          ),
-                          Text(
-                            '${Fmt.duration(service.durationMinutes)} • ${service.category}',
-                            style: TextStyle(fontSize: 10.5, color: pal.textMuted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      Fmt.money(service.price),
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: pal.success),
-                    ),
-                  ],
-                ),
-              ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: FilledButton(
+              onPressed: _selected.isEmpty
+                  ? null
+                  : () => Navigator.of(context).pop(_selected),
+              child: Text('تأیید (${Fmt.money(total)})'),
             ),
           ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: FilledButton(
-            onPressed: _selected.isEmpty ? null : () => Navigator.of(context).pop(_selected),
-            child: Text('تأیید (${Fmt.money(total)})'),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

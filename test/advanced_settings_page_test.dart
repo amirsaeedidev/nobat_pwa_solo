@@ -38,7 +38,9 @@ void main() {
     expect(find.text('محدودیت تاریخ‌داری ثبت نشده است.'), findsOneWidget);
     expect(find.byType(ErrorWidget), findsNothing);
 
-    await tester.tap(find.text('افزودن محدودیت تاریخ‌دار'));
+    final addRestriction = find.text('افزودن محدودیت تاریخ‌دار');
+    await tester.ensureVisible(addRestriction);
+    await tester.tapAt(tester.getCenter(addRestriction));
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pump();
 

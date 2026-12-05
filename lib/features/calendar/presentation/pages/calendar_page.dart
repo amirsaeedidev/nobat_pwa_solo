@@ -27,7 +27,7 @@ class CalendarPage extends StatelessWidget {
     // Calendar page listens to the selected date, view, appointments and service filters.
     context.select<CalendarProvider, Object?>((p) => (
       p.view, p.anchor, p.weekDays, p.selected, p.services, p.serviceId,
-      p.loading, p.appointments,
+      p.loading, p.appointments, p.isHoliday(JalaliDate.today()),
     ));
     final sms = context.watch<SmsProvider>();
     final pal = context.pal;
@@ -158,7 +158,7 @@ class CalendarPage extends StatelessWidget {
           const PublicBookingHint(),
           const SizedBox(height: 6),
           Text(
-            'تعطیلات هفتگی: ${context.watch<CalendarProvider>().isHoliday(JalaliDate.today()) ? 'امروز تعطیل است' : 'بر اساس تنظیمات مجموعه'}',
+            'تعطیلات هفتگی: ${provider.isHoliday(JalaliDate.today()) ? 'امروز تعطیل است' : 'بر اساس تنظیمات مجموعه'}',
             style: TextStyle(fontSize: 10, color: pal.textMuted),
           ),
         ],

@@ -538,7 +538,7 @@ class _AppointmentsTable extends StatelessWidget {
                             style: TextStyle(fontSize: 8.5, color: pal.textMuted),
                           ),
                         ],
-                        if (appointment.bookingSource == 'admin' && appointment.status == AppointmentStatus.confirmed) ...[
+                        if (appointment.bookingSource == 'admin') ...[
                           const SizedBox(height: 4),
                           StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
                         ] else if (appointment.receiptStatus == 'approved') ...[

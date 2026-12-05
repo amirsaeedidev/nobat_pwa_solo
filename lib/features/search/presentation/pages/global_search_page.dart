@@ -464,8 +464,8 @@ class GlobalSearchResultDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final database = context.watch<AppDatabase>();
-    if (!canOpenGlobalSearchResult(database, result)) {
+    final canOpen = context.select<AppDatabase, bool>((db) => canOpenGlobalSearchResult(db, result));
+    if (!canOpen) {
       return PageScaffold(
         title: 'دسترسی محدود',
         subtitle: 'مجوز مشاهده این نتیجه تغییر کرده است',

@@ -1,6 +1,7 @@
 import '../../core/models/page_result.dart';
 import '../mock/app_database.dart';
 import '../models/appointment.dart';
+import '../models/appointment_receipt.dart';
 import '../models/enums.dart';
 import 'operations_repository.dart';
 
@@ -37,6 +38,10 @@ abstract class AppointmentRepository {
   Future<void> reschedule(Appointment appointment, DateTime newStart, {bool byCustomer = false});
 
   Future<void> delete(String id);
+
+  Future<List<AppointmentReceipt>> fetchPendingReceipts();
+
+  Future<void> reviewReceipt(String receiptId, {required bool approved});
 }
 
 class MockAppointmentRepository implements AppointmentRepository {
@@ -143,6 +148,12 @@ class MockAppointmentRepository implements AppointmentRepository {
     await _db.delay(200);
     _db.reschedule(appointment, newStart, byCustomer: byCustomer);
   }
+
+  @override
+  Future<List<AppointmentReceipt>> fetchPendingReceipts() async => const [];
+
+  @override
+  Future<void> reviewReceipt(String receiptId, {required bool approved}) async {}
 
   @override
   Future<void> delete(String id) async {

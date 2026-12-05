@@ -1,7 +1,8 @@
-const CACHE_NAME = 'datetime-pwa-v1';
+const CACHE_NAME = 'datetime-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
+  './flutter_bootstrap.js',
   './manifest.json',
   './favicon.png',
   './icons/Icon-192.png',

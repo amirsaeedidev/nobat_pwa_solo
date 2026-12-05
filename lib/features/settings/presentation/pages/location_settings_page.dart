@@ -31,8 +31,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_prefilled) return;
-    final settings = context.read<SettingsProvider>().settings;
-    context.select<SettingsProvider, Object?>((p) => (p.settings, p.workingHours, p.holidays, p.scheduleExceptions));
+    final settings = context.watch<SettingsProvider>().settings;
     if (settings == null) return;
     _prefilled = true;
     _latitude.text = settings.latitude == 0 ? '' : settings.latitude.toString();

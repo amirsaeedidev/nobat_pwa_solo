@@ -41,6 +41,18 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
   bool _loadingStore = true;
   bool _exporting = false;
 
+  IconData _columnIcon(String column) => switch (column) {
+    'درآمد ناخالص' || 'درآمد' || 'وصول‌شده' => Icons.payments_outlined,
+    'تخفیف' => Icons.discount_outlined,
+    'هزینه' || 'هزینه عمومی' => Icons.account_balance_wallet_outlined,
+    'سود خالص' || 'سهم مجموعه' => Icons.trending_up_rounded,
+    'مطالبات' => Icons.pending_actions_rounded,
+    'نوبت' || 'تکمیل‌شده' || 'لغوشده' || 'عدم مراجعه' => Icons.event_available_outlined,
+    'مشتری یکتا' || 'نرخ بازگشت' => Icons.people_alt_outlined,
+    'میانگین مدت نوبت' => Icons.schedule_rounded,
+    _ => Icons.analytics_outlined,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -198,6 +210,7 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final column in _allColumns)
             FilterChip(
+              avatar: Icon(_columnIcon(column), size: 16),
               label: Text(column), selected: _columns.contains(column),
               onSelected: (selected) => setState(() {
                 if (selected) { _columns.add(column); } else if (_columns.length > 1) { _columns.remove(column); }
@@ -205,8 +218,27 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
             ),
         ]),
         const SizedBox(height: 8),
-        OutlinedButton(onPressed: _exporting ? null : _export,
-          child: const Text('دریافت فایل PDF')),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton.icon(
+            onPressed: _exporting ? null : _export,
+            icon: _exporting
+                ? const SizedBox(
+                    width: 19, height: 19,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf_rounded, size: 23),
+            label: Text(
+              _exporting ? 'در حال آماده‌سازی PDF...' : 'دریافت فایل PDF',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            ),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+          ),
+        ),
         if (_exporting) const Padding(padding: EdgeInsets.only(top: 8),
           child: LinearProgressIndicator()),
       ]));

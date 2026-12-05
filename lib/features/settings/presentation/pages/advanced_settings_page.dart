@@ -39,7 +39,8 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_prefilled) return;
-    final settings = context.watch<SettingsProvider>();
+    final settings = context.read<SettingsProvider>();
+    context.select<SettingsProvider, Object?>((p) => (p.settings, p.loading, p.saving, p.rules, p.workingHours, p.holidays, p.scheduleExceptions, p.notifications, p.smsProvider));
     if (settings.loading || settings.settings == null) return;
     _prefilled = true;
     for (var day = 0; day < 7; day++) {

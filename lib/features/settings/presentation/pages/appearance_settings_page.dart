@@ -15,7 +15,8 @@ class AppearanceSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsProvider>();
+    final settings = context.read<SettingsProvider>();
+    context.select<SettingsProvider, Object?>((p) => (p.paletteId, p.formThemeId, p.formAccentColor));
     final pal = context.pal;
     return PageScaffold(
       title: 'ظاهر برنامه',

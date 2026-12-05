@@ -19,6 +19,8 @@ class AppointmentTile extends StatelessWidget {
     this.onMore,
     this.onCustomerTap,
     this.receiptImageUrl,
+    this.onReceiptApprove,
+    this.onReceiptReject,
     this.dense = false,
     this.showReference = false,
     this.trailingAction,
@@ -29,6 +31,8 @@ class AppointmentTile extends StatelessWidget {
   final VoidCallback? onMore;
   final VoidCallback? onCustomerTap;
   final String? receiptImageUrl;
+  final VoidCallback? onReceiptApprove;
+  final VoidCallback? onReceiptReject;
   final bool dense;
   final bool showReference;
   final Widget? trailingAction;
@@ -100,6 +104,8 @@ class AppointmentTile extends StatelessWidget {
           _ReceiptOrAdmin(
             isAdmin: appointment.bookingSource == 'admin',
             imageUrl: receiptImageUrl,
+            onApprove: onReceiptApprove,
+            onReject: onReceiptReject,
             dense: dense,
           ),
           const SizedBox(width: 8),
@@ -184,11 +190,13 @@ String _appointmentCreatedAtLabel(DateTime value) {
 }
 
 class _ReceiptOrAdmin extends StatelessWidget {
-  const _ReceiptOrAdmin({required this.isAdmin, required this.imageUrl, required this.dense});
+  const _ReceiptOrAdmin({required this.isAdmin, required this.imageUrl, required this.dense, this.onApprove, this.onReject});
 
   final bool isAdmin;
   final String? imageUrl;
   final bool dense;
+  final VoidCallback? onApprove;
+  final VoidCallback? onReject;
 
   void _showPreview(BuildContext context) {
     final url = imageUrl;
@@ -227,21 +235,52 @@ class _ReceiptOrAdmin extends StatelessWidget {
         child: Icon(Icons.receipt_long_outlined, size: 19, color: pal.textMuted),
       );
     }
-    return GestureDetector(
-      onLongPress: () => _showPreview(context),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Container(
-          width: dense ? 42 : 50,
-          height: dense ? 38 : 44,
-          color: pal.surfaceAlt,
-          child: Image.network(
-            imageUrl!,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, color: pal.textMuted, size: 18),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          onLongPress: () => _showPreview(context),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: Container(
+              width: dense ? 48 : 58,
+              height: dense ? 40 : 48,
+              color: pal.surfaceAlt,
+              child: Image.network(
+                imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, color: pal.textMuted, size: 18),
+              ),
+            ),
           ),
         ),
-      ),
+        if (onApprove != null || onReject != null) ...[
+          const SizedBox(height: 2),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (onApprove != null)
+                IconButton(
+                  tooltip: 'تأیید رسید',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints.tightFor(width: 25, height: 25),
+                  padding: EdgeInsets.zero,
+                  onPressed: onApprove,
+                  icon: Icon(Icons.check_circle_rounded, size: 16, color: pal.success),
+                ),
+              if (onReject != null)
+                IconButton(
+                  tooltip: 'رد رسید',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints.tightFor(width: 25, height: 25),
+                  padding: EdgeInsets.zero,
+                  onPressed: onReject,
+                  icon: Icon(Icons.cancel_rounded, size: 16, color: pal.danger),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

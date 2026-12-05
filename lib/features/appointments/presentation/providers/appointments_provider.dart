@@ -99,7 +99,9 @@ class AppointmentsProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
-    // Appointments are read from the Supabase repository, never from local demo state.
+    // Supabase remains the source of truth; local sync notifications only trigger refetches.
+    unawaited(load());
+    unawaited(refreshReceipts());
   }
 
 

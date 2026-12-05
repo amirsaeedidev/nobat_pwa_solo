@@ -163,7 +163,7 @@ class AdminConfirmationTag extends StatelessWidget {
         ],
       ),
       child: Text(
-        compact ? 'تأیید ادمین' : 'تأیید\\nادمین',
+        compact ? 'تأیید ادمین' : 'تأیید\nادمین',
         maxLines: compact ? 1 : 2,
         textAlign: TextAlign.center,
         style: TextStyle(

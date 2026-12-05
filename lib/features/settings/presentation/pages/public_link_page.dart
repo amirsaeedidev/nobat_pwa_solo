@@ -37,7 +37,8 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsProvider>();
+    final settings = context.read<SettingsProvider>();
+    context.select<SettingsProvider, Object?>((p) => (p.settings, p.loading));
     final business = settings.settings;
     final pal = context.pal;
 

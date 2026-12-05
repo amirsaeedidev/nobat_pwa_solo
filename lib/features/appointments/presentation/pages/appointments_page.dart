@@ -21,6 +21,7 @@ import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
 import '../providers/appointments_provider.dart';
 import '../widgets/appointment_tile.dart';
+import '../widgets/appointment_receipt_review_section.dart';
 import 'appointment_actions.dart';
 
 /// مدیریت نوبت‌ها با جست‌وجو، فیلتر، صفحه‌بندی و نمای جدول در دسکتاپ.
@@ -166,6 +167,8 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
             ),
             const SizedBox(height: 12),
           ],
+          AppointmentReceiptReviewSection(provider: provider),
+          const SizedBox(height: 12),
           AppCard(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
             child: Column(
@@ -301,6 +304,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                         child: AppointmentTile(
                           appointment: appointment,
                           onTap: () => context.push('/appointments/${appointment.id}'),
+                          onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
                           onMore: () => showAppointmentActions(context, appointment),
                         ),
                       ),
@@ -456,11 +460,18 @@ class _AppointmentsTable extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                appointment.customerName,
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pal.textPrimary),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              InkWell(
+                                onTap: () => context.push('/customers/${appointment.customerId}'),
+                                borderRadius: BorderRadius.circular(6),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 1),
+                                  child: Text(
+                                    appointment.customerName,
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pal.primaryBright),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ),
                               Text(
                                 Fmt.phone(appointment.customerPhone),

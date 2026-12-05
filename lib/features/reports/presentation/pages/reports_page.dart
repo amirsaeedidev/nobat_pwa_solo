@@ -154,6 +154,17 @@ class ReportsPage extends StatelessWidget {
                       Wrap(spacing: 7, runSpacing: 7, children: [
                         for (final period in ReportPeriod.values.where((item) => item != ReportPeriod.custom))
                           ChoiceChip(
+                            avatar: Icon(
+                              switch (period) {
+                                ReportPeriod.today => Icons.today_rounded,
+                                ReportPeriod.yesterday => Icons.history_rounded,
+                                ReportPeriod.thisWeek || ReportPeriod.lastWeek => Icons.view_week_rounded,
+                                ReportPeriod.thisMonth || ReportPeriod.lastMonth => Icons.calendar_month_rounded,
+                                ReportPeriod.thisYear => Icons.date_range_rounded,
+                                ReportPeriod.custom => Icons.edit_calendar_rounded,
+                              },
+                              size: 15,
+                            ),
                             label: Text(period.label),
                             selected: provider.period == period,
                             onSelected: (_) => provider.setPeriod(period),

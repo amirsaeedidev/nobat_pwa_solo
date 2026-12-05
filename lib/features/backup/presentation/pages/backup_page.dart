@@ -22,7 +22,7 @@ class BackupPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<BackupProvider>();
-    context.select<BackupProvider, Object?>((p) => (p.loading, p.busy, p.lastBackup, p.error, p.progress));
+    context.select<BackupProvider, Object?>((p) => (p.loading, p.creating, p.backups, p.error));
     final pal = context.pal;
 
     return PageScaffold(

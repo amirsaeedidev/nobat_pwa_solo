@@ -35,7 +35,8 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final provider = context.watch<BusinessSettingsProvider>();
+    final provider = context.read<BusinessSettingsProvider>();
+    context.select<BusinessSettingsProvider, Object?>((p) => (p.settings, p.loading));
     if (provider.loading || provider.settings == null ||
         identical(_lastPrefilledSettings, provider.settings)) return;
     _lastPrefilledSettings = provider.settings;
@@ -124,7 +125,8 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final provider = context.watch<BusinessSettingsProvider>();
+    final provider = context.read<BusinessSettingsProvider>();
+    context.select<BusinessSettingsProvider, Object?>((p) => (p.settings, p.loading));
     return PageScaffold(
       title: 'اطلاعات مجموعه',
       subtitle: 'مشخصات اصلی و راه‌های ارتباطی',

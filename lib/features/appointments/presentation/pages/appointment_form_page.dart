@@ -252,7 +252,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
           _date.toDateTime(),
           employeeId: employee.id,
         );
-        unavailable = options.where((slot) {
+        unavailable.addAll(options.where((slot) {
           final start = _date.toDateTime().add(Duration(hours: slot.hour, minutes: slot.minute));
           final end = start.add(Duration(minutes: requiredMinutes));
           return appointments.any((appointment) {
@@ -262,7 +262,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
             final busyEnd = appointment.endAt.add(Duration(minutes: buffer));
             return appointment.startAt.isBefore(end) && start.isBefore(busyEnd);
           });
-        }).toList();
+        }));
       } catch (_) {
         if (!mounted) return;
         AppToast.show(context, 'دریافت زمان‌های رزروشده از سرور ممکن نشد؛ دوباره تلاش کنید.', success: false);

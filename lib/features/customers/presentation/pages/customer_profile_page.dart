@@ -250,21 +250,52 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                     if (appointments.isEmpty)
                       const EmptyState(compact: true, title: 'نوبتی ثبت نشده', description: '')
                     else
-                      for (final appointment in appointments)
+                      for (var index = 0; index < appointments.length; index++)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: CompactAppointmentRow(
-                            appointment: appointment,
-                            showDate: true,
-                            receiptImageUrl: _receiptForAppointment(receipts, appointment.id)?.imageUrl,
-                            trailing: IconButton(
-                              tooltip: 'اقدامات نوبت',
-                              visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-                              padding: EdgeInsets.zero,
-                              onPressed: () => showAppointmentActions(context, appointment),
-                              icon: Icon(Icons.more_vert_rounded, size: 19, color: pal.textMuted),
-                            ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 18,
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: 10,
+                                      height: 10,
+                                      margin: const EdgeInsets.only(top: 15),
+                                      decoration: BoxDecoration(
+                                        color: pal.primaryBright,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: pal.surface, width: 2),
+                                      ),
+                                    ),
+                                    if (index < appointments.length - 1)
+                                      Container(
+                                        width: 2,
+                                        height: 76,
+                                        margin: const EdgeInsets.only(top: 3),
+                                        color: pal.border,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: CompactAppointmentRow(
+                                  appointment: appointments[index],
+                                  showDate: true,
+                                  receiptImageUrl: _receiptForAppointment(receipts, appointments[index].id)?.imageUrl,
+                                  trailing: IconButton(
+                                    tooltip: 'اقدامات نوبت',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () => showAppointmentActions(context, appointments[index]),
+                                    icon: Icon(Icons.more_vert_rounded, size: 19, color: pal.textMuted),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                   ],

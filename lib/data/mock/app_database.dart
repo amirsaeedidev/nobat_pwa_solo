@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/utils/jalali.dart';
+import '../../core/services/supabase_service.dart';
 import '../models/activity_log.dart';
 import '../models/appointment.dart';
 import '../models/business_settings.dart';
@@ -444,7 +445,12 @@ class AppDatabase extends ChangeNotifier {
     _commit();
   }
 
+  bool get _isPrimaryAdmin =>
+      SupabaseService.client?.auth.currentUser?.email?.trim().toLowerCase() == 'admin@test1.com';
+
   bool hasPermission(String permissionId, {String? employeeId}) {
+    // حساب اصلی مدیر باید مستقل از نقش/انتساب محلی، دسترسی کامل داشته باشد.
+    if (_isPrimaryAdmin) return true;
     final account = currentAccessAccount;
     if (!account.isEnabled) return false;
     if (account.roleId == 'global_admin') return true;
@@ -503,12 +509,14 @@ class AppDatabase extends ChangeNotifier {
       retiredPersonnelPaths.any((retired) => path == retired || path.startsWith('$retired/'));
 
   bool canOpenRoute(String path) {
+    if (_isPrimaryAdmin) return !isRetiredPersonnelPath(path);
     if (isRetiredPersonnelPath(path)) return false;
     if (path == '/search' || path == '/search/result') return true;
     if (path == '/book' || path.startsWith('/book/')) return true;
     if (path == '/dashboard' || path == '/access-denied') return true;
     if (path.startsWith('/settings/hours')) return hasPermission('settings.hours.edit');
     if (path.startsWith('/settings')) return hasPermission('settings.view');
+    if (path == '/appointments/receipts') return hasPermission('appointments.view_all') || hasPermission('appointments.view_self');
     if (path.startsWith('/appointments')) {
       if (path == '/appointments/new') return hasPermission('appointments.create');
       final parts = path.split('/').where((part) => part.isNotEmpty).toList();
@@ -536,9 +544,10 @@ class AppDatabase extends ChangeNotifier {
   }
 
   bool canOpenNavigation(String path) {
+    if (_isPrimaryAdmin) return !isRetiredPersonnelPath(path);
     if (isRetiredPersonnelPath(path)) return false;
     if (path == '/dashboard') return true;
-    if (path == '/appointments' || path == '/calendar') return hasPermission('appointments.view_all') || hasPermission('appointments.view_self');
+    if (path == '/appointments' || path == '/calendar' || path == '/appointments/receipts') return hasPermission('appointments.view_all') || hasPermission('appointments.view_self');
     if (path == '/customers') return hasPermission('customers.view');
     if (path == '/services') return hasPermission('services.manage');
     if (path == '/reports') return hasPermission('finance.income.view');

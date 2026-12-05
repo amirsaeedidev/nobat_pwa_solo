@@ -155,6 +155,8 @@ class MobileBottomNav extends StatelessWidget {
 
   Widget _buildSlot(BuildContext context, int slot) {
     final pal = context.pal;
+    final moreText = pal.id == 'pastel_pink' ? const Color(0xFF8B1E4D) : pal.textPrimary;
+    final moreMutedText = pal.id == 'pastel_pink' ? const Color(0xFF9B3B62) : pal.textMuted;
     if (slot == 2) return const SizedBox.shrink();
     if (slot == 4 && destinations.length > 4) {
       final selected = currentIndex >= 2;
@@ -214,14 +216,14 @@ class MobileBottomNav extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
-                                  color: pal.textPrimary,
+                                  color: moreText,
                                 ),
                               ),
                             ),
                             IconButton(
                               tooltip: 'بستن',
                               onPressed: () => Navigator.pop(sheetContext),
-                              icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: pal.textMuted, size: 20),
+                              icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: moreMutedText, size: 20),
                             ),
                           ],
                         ),
@@ -278,7 +280,7 @@ class MobileBottomNav extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                              color: isSelected ? pal.primaryBright : pal.textPrimary,
+                                              color: moreText,
                                             ),
                                           ),
                                         ),
@@ -307,7 +309,7 @@ class MobileBottomNav extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           HugeIcon(icon: HugeIcons.strokeRoundedLayer, size: 22, color: selected ? pal.primaryBright : pal.textMuted),
           const SizedBox(height: 2),
-          Text('بیشتر', style: TextStyle(fontSize: 10, color: selected ? pal.primaryBright : pal.textMuted)),
+          Text('بیشتر', style: TextStyle(fontSize: 10, color: pal.id == 'pastel_pink' ? moreText : (selected ? pal.primaryBright : pal.textMuted))),
         ]),
       );
     }

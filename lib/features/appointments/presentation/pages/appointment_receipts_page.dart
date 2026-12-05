@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -23,7 +24,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
       child: PageScaffold(
         title: 'رسیدها',
         subtitle: 'سوابق رسیدهای تأییدشده و ردشده',
-        icon: Icons.receipt_long_rounded,
+        icon: HugeIcons.solidRoundedMoneyReceive02,
         showBackButton: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

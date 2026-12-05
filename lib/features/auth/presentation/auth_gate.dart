@@ -10,7 +10,6 @@ import '../../../data/mock/app_database.dart';
 import '../../../data/repositories/supabase_auth_repository.dart';
 import '../../activity_logs/presentation/providers/activity_provider.dart';
 import '../../appointments/presentation/providers/appointments_provider.dart';
-import '../../booking/presentation/providers/booking_provider.dart';
 import '../../calendar/presentation/providers/calendar_provider.dart';
 import '../../customers/presentation/providers/customers_provider.dart';
 import '../../dashboard/presentation/providers/dashboard_provider.dart';
@@ -137,7 +136,6 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     reload(context.read<SmsProvider>().load);
     reload(context.read<ReportsProvider>().load);
     reload(context.read<ActivityProvider>().load);
-    reload(context.read<BookingProvider>().loadServices);
   }
 
   @override

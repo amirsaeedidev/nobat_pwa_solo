@@ -8,7 +8,6 @@ import 'core/services/cloud_sync_service.dart';
 import 'core/services/supabase_service.dart';
 import 'data/repositories/supabase_auth_repository.dart';
 import 'data/repositories/supabase_repository.dart';
-import 'features/booking/data/repositories/public_booking_repository.dart';
 import 'features/setup/presentation/pages/supabase_required_page.dart';
 
 import 'app/app.dart';
@@ -33,7 +32,6 @@ import 'data/repositories/supabase_backup_repository.dart';
 import 'data/repositories/supabase_sms_repository.dart';
 import 'features/activity_logs/presentation/providers/activity_provider.dart';
 import 'features/appointments/presentation/providers/appointments_provider.dart';
-import 'features/booking/presentation/providers/booking_provider.dart';
 import 'features/calendar/presentation/providers/calendar_provider.dart';
 import 'features/customers/presentation/providers/customers_provider.dart';
 import 'features/dashboard/presentation/providers/dashboard_provider.dart';
@@ -118,10 +116,6 @@ Future<void> main() async {
   final financeRepository = SupabaseFinanceRepository(supabaseClient, tenantScope);
   final backupRepository = SupabaseBackupRepository(supabaseClient, tenantScope);
   final cloudSync = CloudSyncService(supabaseClient);
-  final publicBookingRepository = SupabasePublicBookingRepository(
-    supabaseClient,
-    RuntimeTenantConfig.current,
-  );
   // پیشخوان فقط از جداول Supabase مجموعه فعال می‌خواند؛ دیتابیس محلی منبع آمار نیست.
   final dashboardRepository = SupabaseDashboardRepository(
     client: supabaseClient,
@@ -163,15 +157,6 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => BackupProvider(backupRepository)..load()),
         ChangeNotifierProvider(create: (_) => ReportsProvider(reportsRepository, database)),
         ChangeNotifierProvider(create: (_) => ActivityProvider(activityRepository, database)),
-        ChangeNotifierProvider(
-          create: (_) => BookingProvider(
-            appointmentRepository,
-            serviceRepository,
-            customerRepository,
-            database,
-            publicBooking: publicBookingRepository,
-          ),
-        ),
       ],
       child: const DateTimeApp(),
     ),

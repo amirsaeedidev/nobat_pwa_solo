@@ -18,6 +18,9 @@ import '../../../../data/models/appointment.dart';
 import '../../../../data/models/customer.dart';
 import '../../../../data/models/enums.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
+import '../../../appointments/presentation/pages/appointment_actions.dart';
+import '../../../appointments/presentation/providers/appointments_provider.dart';
+import '../../../../data/models/appointment_receipt.dart';
 import '../providers/customers_provider.dart';
 
 /// پروفایل حرفه‌ای مشتری با تاریخچه، آمار و شاخص پایبندی.
@@ -96,6 +99,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     List<Appointment> appointmentRows,
   ) {
     final pal = context.pal;
+    final receipts = context.select<AppointmentsProvider, List<AppointmentReceipt>>((p) => p.receipts);
     final appointments = List<Appointment>.from(appointmentRows)
       ..sort((a, b) => b.startAt.compareTo(a.startAt));
     final completed = appointments
@@ -138,6 +142,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
       subtitle: Fmt.phone(customer.phone),
       icon: Icons.person_rounded,
       showBackButton: true,
+      bottomContentPadding: 144,
       actions: [
         SoftButton(label: 'بایگانی مشتری', color: pal.danger, onTap: deleteCustomer),
         SoftButton(label: 'ویرایش', icon: Icons.edit_rounded, onTap: () => context.push('/customers/${customer.id}/edit')),
@@ -251,6 +256,15 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
                           child: CompactAppointmentRow(
                             appointment: appointment,
                             showDate: true,
+                            receiptImageUrl: _receiptForAppointment(receipts, appointment.id)?.imageUrl,
+                            trailing: IconButton(
+                              tooltip: 'اقدامات نوبت',
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                              padding: EdgeInsets.zero,
+                              onPressed: () => showAppointmentActions(context, appointment),
+                              icon: Icon(Icons.more_vert_rounded, size: 19, color: pal.textMuted),
+                            ),
                           ),
                         ),
                   ],
@@ -346,6 +360,13 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
       ),
     );
   }
+}
+
+AppointmentReceipt? _receiptForAppointment(List<AppointmentReceipt> receipts, String appointmentId) {
+  for (final receipt in receipts) {
+    if (receipt.appointment.id == appointmentId) return receipt;
+  }
+  return null;
 }
 
 class _ReliabilityBar extends StatelessWidget {

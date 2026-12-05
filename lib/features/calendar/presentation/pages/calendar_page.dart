@@ -299,7 +299,7 @@ class _AgendaViewState extends State<_AgendaView> {
               for (final appointment in visible)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: AppointmentTile(appointment: appointment, dense: true, onTap: () => context.push('/appointments/${appointment.id}')),
+                  child: AppointmentTile(appointment: appointment, dense: true, onTap: () => context.push('/appointments/${appointment.id}'), onCustomerTap: () => context.push('/customers/${appointment.customerId}')),
                 ),
           ]),
         ),

@@ -35,7 +35,11 @@ class _CustomersPageState extends State<CustomersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<CustomersProvider>();
+    final provider = context.read<CustomersProvider>();
+    // Customer list rebuilds only when its result page or visible search state changes.
+    context.select<CustomersProvider, Object?>((p) => (
+      p.page, p.loading, p.loadNotice, p.query,
+    ));
     final sms = context.watch<SmsProvider>();
     final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;

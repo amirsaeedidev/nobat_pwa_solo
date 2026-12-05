@@ -544,10 +544,12 @@ class AppDatabase extends ChangeNotifier {
   }
 
   bool canOpenNavigation(String path) {
+    // تقویم از فهرست ناوبری و منوی «بیشتر» حذف شده است؛ مسیر مستقیم آن مستقل می‌ماند.
+    if (path == '/calendar') return false;
     if (_isPrimaryAdmin) return !isRetiredPersonnelPath(path);
     if (isRetiredPersonnelPath(path)) return false;
     if (path == '/dashboard') return true;
-    if (path == '/appointments' || path == '/calendar' || path == '/appointments/receipts') return hasPermission('appointments.view_all') || hasPermission('appointments.view_self');
+    if (path == '/appointments' || path == '/appointments/receipts') return hasPermission('appointments.view_all') || hasPermission('appointments.view_self');
     if (path == '/customers') return hasPermission('customers.view');
     if (path == '/services') return hasPermission('services.manage');
     if (path == '/reports') return hasPermission('finance.income.view');

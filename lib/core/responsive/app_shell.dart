@@ -32,7 +32,17 @@ class AppShell extends StatelessWidget {
     context.select<AppDatabase, String>((db) => db.currentAccessAccount.id);
     final database = context.read<AppDatabase>();
     final destinations = appDestinations.where((item) => database.canOpenNavigation(item.route)).toList();
-    final selectedIndex = destinations.indexWhere((item) => location.startsWith(item.route));
+    if (database.canOpenNavigation('/appointments')) {
+      destinations.add(const NavDestination(
+        label: 'رسیدها',
+        icon: Icons.receipt_long_outlined,
+        activeIcon: Icons.receipt_long_rounded,
+        route: '/appointments/receipts',
+      ));
+    }
+    final selectedIndex = location.startsWith('/appointments/receipts')
+        ? destinations.indexWhere((item) => item.route == '/appointments/receipts')
+        : destinations.indexWhere((item) => location.startsWith(item.route));
     final useSidebar = width >= Breakpoints.tablet;
 
     if (!useSidebar) {

@@ -88,13 +88,17 @@ class ReportsPage extends StatelessWidget {
         if (db.hasPermission('finance.payment.create'))
           SoftButton(label: 'ثبت هزینه', onTap: () => showDialog<void>(context: context, builder: (_) => _AddBusinessExpenseDialog(database: db))),
       ],
-      child: provider.loading
+      child: provider.initialLoading
           ? const LoadingState(kind: SkeletonKind.reports)
           : provider.error != null
               ? ErrorStateView(kind: provider.errorKind ?? AppErrorKind.fetch, description: provider.error, onRetry: provider.load)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (provider.loading) ...[
+                      const LinearProgressIndicator(minHeight: 2),
+                      const SizedBox(height: 8),
+                    ],
                     if (selectedDay != null) ...[
                       FutureBuilder<ReportAnalytics>(
                         future: provider.fetchDayAnalytics(selectedDay),

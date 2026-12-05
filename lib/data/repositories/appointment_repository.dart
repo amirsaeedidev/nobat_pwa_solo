@@ -41,6 +41,8 @@ abstract class AppointmentRepository {
 
   Future<List<AppointmentReceipt>> fetchPendingReceipts();
 
+  Future<List<AppointmentReceipt>> fetchReceiptsByStatus(String status);
+
   Future<void> reviewReceipt(String receiptId, {required bool approved});
 }
 
@@ -151,6 +153,9 @@ class MockAppointmentRepository implements AppointmentRepository {
 
   @override
   Future<List<AppointmentReceipt>> fetchPendingReceipts() async => const [];
+
+  @override
+  Future<List<AppointmentReceipt>> fetchReceiptsByStatus(String status) async => const [];
 
   @override
   Future<void> reviewReceipt(String receiptId, {required bool approved}) async {}

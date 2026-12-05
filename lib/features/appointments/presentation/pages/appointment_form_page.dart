@@ -234,6 +234,18 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
 
     final employee = _owner;
     var unavailable = <TimeOfDayLite>[];
+    if (_existing == null) {
+      final selectedDate = _date.toDateTime();
+      final now = DateTime.now();
+      final isToday = selectedDate.year == now.year &&
+          selectedDate.month == now.month && selectedDate.day == now.day;
+      if (isToday) {
+        final currentMinute = now.hour * 60 + now.minute;
+        unavailable.addAll(options.where(
+          (slot) => slot.hour * 60 + slot.minute <= currentMinute,
+        ));
+      }
+    }
     if (employee != null) {
       try {
         final appointments = await context.read<AppointmentsProvider>().forDay(

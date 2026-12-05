@@ -61,16 +61,51 @@ class AppointmentDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AppointmentsProvider>();
-    final appointment = provider.appointmentById(appointmentId);
-    final pal = context.pal;
+    final cached = provider.appointmentById(appointmentId);
+    if (cached != null) return _buildForAppointment(context, cached);
 
-    if (appointment == null) {
-      return PageScaffold(
-        title: 'جزئیات نوبت',
-        showBackButton: true,
-        child: const EmptyState(title: 'نوبت یافت نشد', description: 'این نوبت حذف شده یا وجود ندارد.'),
-      );
-    }
+    return FutureBuilder<Appointment?>(
+      future: provider.byId(appointmentId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return PageScaffold(
+            title: 'جزئیات نوبت',
+            showBackButton: true,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 56),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+        if (snapshot.hasError) {
+          return PageScaffold(
+            title: 'جزئیات نوبت',
+            showBackButton: true,
+            child: ErrorStateView(
+              description: 'دریافت اطلاعات نوبت از Supabase ناموفق بود.',
+              onRetry: () => context.pop(),
+            ),
+          );
+        }
+        final appointment = snapshot.data;
+        if (appointment == null) {
+          return PageScaffold(
+            title: 'جزئیات نوبت',
+            showBackButton: true,
+            child: const EmptyState(
+              title: 'نوبت یافت نشد',
+              description: 'این نوبت وجود ندارد یا دسترسی به آن مجاز نیست.',
+            ),
+          );
+        }
+        return _buildForAppointment(context, appointment);
+      },
+    );
+  }
+
+  Widget _buildForAppointment(BuildContext context, Appointment appointment) {
+    final provider = context.watch<AppointmentsProvider>();
+    final pal = context.pal;
 
     final customer = context.watch<CustomersProvider>().findById(appointment.customerId);
     final history = provider.allAppointments
@@ -137,6 +172,12 @@ class AppointmentDetailsPage extends StatelessWidget {
                       valueColor: pal.success,
                     ),
                     InfoRow(label: 'ثبت توسط', value: appointment.createdBy, icon: Icons.person_outline_rounded),
+                    if (appointment.createdAt != null)
+                      InfoRow(
+                        label: 'تاریخ ثبت',
+                        value: _appointmentCreatedAtLabel(appointment.createdAt!),
+                        icon: Icons.event_available_rounded,
+                      ),
                     if (appointment.note.isNotEmpty) ...[
                       const Divider(height: 20),
                       Text('یادداشت', style: TextStyle(fontSize: 11.5, color: pal.textMuted)),
@@ -193,9 +234,16 @@ class AppointmentDetailsPage extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    appointment.customerName,
-                                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: pal.textPrimary),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(6),
+                                    onTap: () => context.push('/customers/${appointment.customerId}'),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 2),
+                                      child: Text(
+                                        appointment.customerName,
+                                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: pal.primaryBright),
+                                      ),
+                                    ),
                                   ),
                                   Text(
                                     Fmt.phone(appointment.customerPhone),
@@ -284,6 +332,11 @@ class AppointmentDetailsPage extends StatelessWidget {
   }
 }
 
+String _appointmentCreatedAtLabel(DateTime value) {
+  final local = value.toLocal();
+  return '${JalaliDate.fromDateTime(local).long} · ${Fmt.time(local.hour, local.minute)}';
+}
+
 class _StatusHero extends StatelessWidget {
   const _StatusHero({required this.appointment});
 
@@ -313,7 +366,23 @@ class _StatusHero extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              StatusBadge(label: status.label, color: status.color, filled: true, icon: status.icon),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StatusBadge(label: status.label, color: status.color, filled: true, icon: status.icon),
+                  if (appointment.createdAt != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
+                      style: TextStyle(fontSize: 9.5, color: pal.textMuted),
+                    ),
+                  ],
+                  if (appointment.bookingSource == 'admin' && status == AppointmentStatus.confirmed) ...[
+                    const SizedBox(height: 4),
+                    StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
+                  ],
+                ],
+              ),
               Text(
                 appointment.jalali.relativeLabel(),
                 maxLines: 1,

@@ -8,7 +8,6 @@ import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/appointment.dart';
-import '../../../../data/models/enums.dart';
 
 /// کارت نوبت مطابق تصویر مرجع پیشخوان:
 /// [چیپ ساعت] در راست، نام و خدمت در میانه، برچسب وضعیت و تاریخ در چپ.

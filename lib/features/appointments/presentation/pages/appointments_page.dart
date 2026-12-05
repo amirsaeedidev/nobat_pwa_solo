@@ -113,21 +113,29 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _FilterDropdown<String?>(
-                icon: Icons.content_cut_rounded,
-                value: provider.filter.serviceId,
-                hint: 'همه خدمات',
-                items: [null, ...services.items.map((s) => s.id)],
-                labelOf: (id) => id == null ? 'همه خدمات' : services.items.firstWhere((s) => s.id == id).title,
-                onChanged: provider.setService,
+              SizedBox(
+                width: 160,
+                height: 40,
+                child: _FilterDropdown<String?>(
+                  icon: Icons.content_cut_rounded,
+                  value: provider.filter.serviceId,
+                  hint: 'همه خدمات',
+                  items: [null, ...services.items.map((s) => s.id)],
+                  labelOf: (id) => id == null ? 'همه خدمات' : services.items.firstWhere((s) => s.id == id).title,
+                  onChanged: provider.setService,
+                ),
               ),
-              SoftButton(
-                label: provider.filter.activeCount == 0 ? 'پاک‌کردن فیلترها' : 'پاک‌کردن (${FaNum.ofInt(provider.filter.activeCount)})',
-                icon: Icons.close_rounded,
-                onTap: () {
-                  _searchController.clear();
-                  provider.clearFilters();
-                },
+              SizedBox(
+                width: 160,
+                height: 40,
+                child: SoftButton(
+                  label: provider.filter.activeCount == 0 ? 'پاک‌کردن فیلترها' : 'پاک‌کردن (${FaNum.ofInt(provider.filter.activeCount)})',
+                  icon: Icons.close_rounded,
+                  onTap: () {
+                    _searchController.clear();
+                    provider.clearFilters();
+                  },
+                ),
               ),
               SoftButton(
                 label: 'ترتیب زمان',
@@ -393,6 +401,7 @@ class _FilterDropdown<T> extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Container(
+        height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: pal.surfaceAlt,

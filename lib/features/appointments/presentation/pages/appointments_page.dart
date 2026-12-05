@@ -43,7 +43,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
   }
 
   AppointmentReceipt? _receiptFor(AppointmentsProvider provider, String appointmentId) {
-    for (final receipt in provider.pendingReceipts) {
+    for (final receipt in provider.receipts) {
       if (receipt.appointment.id == appointmentId) return receipt;
     }
     return null;
@@ -54,7 +54,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
     final provider = context.read<AppointmentsProvider>();
     // Appointment list tracks only the current result page and its query controls.
     context.select<AppointmentsProvider, Object?>((p) => (
-      p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize, p.pendingReceipts,
+      p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize, p.receipts,
     ));
     final services = context.watch<ServicesProvider>();
     final db = context.watch<AppDatabase>();
@@ -312,7 +312,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
                           receiptImageUrl: _receiptFor(provider, appointment.id)?.imageUrl,
-                          onReceiptApprove: _receiptFor(provider, appointment.id) != null &&
+                          onReceiptApprove: _receiptFor(provider, appointment.id)?.status == 'pending' &&
                                   (db.hasPermission('appointments.manage') || db.hasPermission('appointments.confirm'))
                               ? () async {
                                   try {
@@ -323,7 +323,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                                   }
                                 }
                               : null,
-                          onReceiptReject: _receiptFor(provider, appointment.id) != null &&
+                          onReceiptReject: _receiptFor(provider, appointment.id)?.status == 'pending' &&
                                   (db.hasPermission('appointments.manage') || db.hasPermission('appointments.reject'))
                               ? () async {
                                   try {

@@ -934,28 +934,76 @@ class _RankedList extends StatelessWidget {
   const _RankedList({required this.items, required this.color});
   final List<RevenuePoint> items;
   final Color color;
+
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    if (items.isEmpty) return const EmptyState(compact: true, title: 'داده‌ای موجود نیست', description: '');
+    if (items.isEmpty) {
+      return const EmptyState(compact: true, title: 'داده‌ای موجود نیست', description: '');
+    }
     final maxValue = items.map((item) => item.value).reduce((a, b) => a > b ? a : b);
-    return Column(children: [
-      for (var i = 0; i < items.length; i++)
-        Padding(padding: const EdgeInsets.only(bottom: 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(width: 18, height: 18, alignment: Alignment.center, decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
-              child: Text(FaNum.ofInt(i + 1), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: color))),
-            const SizedBox(width: 6),
-            Expanded(child: Text(items[i].label, style: TextStyle(fontSize: 11.5, color: pal.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
-            Text(Fmt.compactMoney(items[i].value), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: pal.textPrimary)),
-          ]),
-          const SizedBox(height: 5),
-          ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(
-            value: maxValue == 0 ? 0 : items[i].value / maxValue,
-            minHeight: 5, backgroundColor: pal.surfaceAlt, valueColor: AlwaysStoppedAnimation(color),
-          )),
-        ])),
-    ]);
+    final visibleItems = items.take(8).toList();
+
+    return SizedBox(
+      height: 190,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < visibleItems.length; i++)
+              SizedBox(
+                width: 76,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        Fmt.compactMoney(visibleItems[i].value),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: pal.textPrimary),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        height: maxValue <= 0 ? 4 : (76 * visibleItems[i].value / maxValue).clamp(4.0, 76.0),
+                        width: 30,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: i == 0 ? 1 : 0.72),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(7)),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: 18,
+                        height: 18,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          FaNum.ofInt(i + 1),
+                          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: color),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        visibleItems[i].label,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 9.5, color: pal.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

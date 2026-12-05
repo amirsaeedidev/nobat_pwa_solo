@@ -36,9 +36,10 @@ class DashboardPage extends StatelessWidget {
       p.stats, p.loading, p.failure, p.upcoming, p.period, p.revenueSeries,
       p.selectedDay, p.dayAppointments, p.analytics, p.analyticsError, p.analyticsFilter,
     ));
-    final activity = context.watch<ActivityProvider>();
+    final activity = context.read<ActivityProvider>();
+    context.select<ActivityProvider, Object?>((p) => p.recent);
     final stats = provider.stats;
-    final business = context.watch<SettingsProvider>().settings;
+    final business = context.select<SettingsProvider, Object?>((p) => p.settings);
     final website = business?.website.trim() ?? '';
     final slug = business?.publicSlug.trim() ?? '';
     final baseUrl = website.endsWith('/') ? website.substring(0, website.length - 1) : website;

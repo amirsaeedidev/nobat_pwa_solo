@@ -42,7 +42,17 @@ grant select, update on public.appointment_receipts to authenticated;
 drop policy if exists appointment_receipts_read_scoped on public.appointment_receipts;
 create policy appointment_receipts_read_scoped
   on public.appointment_receipts for select to authenticated
-  using (private.has_business_permission(business_id,'appointments.manage'));
+  using (
+    private.has_business_permission(business_id,'appointments.view_all')
+    or exists (
+      select 1
+      from public.appointments a
+      where a.business_id=appointment_receipts.business_id
+        and a.id=appointment_receipts.appointment_id
+        and a.employee_id=private.current_employee_id(appointment_receipts.business_id)
+        and private.has_business_permission(appointment_receipts.business_id,'appointments.view_self')
+    )
+  );
 
 drop policy if exists appointment_receipts_review_scoped on public.appointment_receipts;
 create policy appointment_receipts_review_scoped
@@ -72,9 +82,17 @@ create policy appointment_receipts_storage_read
     and exists (
       select 1
       from public.appointment_receipts r
+      join public.appointments a
+        on a.business_id=r.business_id and a.id=r.appointment_id
       where r.storage_path=storage.objects.name
         and r.business_id::text=(storage.foldername(storage.objects.name))[1]
-        and private.has_business_permission(r.business_id,'appointments.manage')
+        and (
+          private.has_business_permission(r.business_id,'appointments.view_all')
+          or (
+            a.employee_id=private.current_employee_id(r.business_id)
+            and private.has_business_permission(r.business_id,'appointments.view_self')
+          )
+        )
     )
   );
 

@@ -88,7 +88,8 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<SmsProvider>();
+    final provider = context.read<SmsProvider>();
+    context.select<SmsProvider, Object?>((p) => (p.provider, p.stats, p.templates, p.loading, p.loadingBodies, p.testing, p.sendingTest, p.error));
     final pal = context.pal;
     final statusColor = switch (_status) {
       SmsConnectionStatus.connected => pal.success,

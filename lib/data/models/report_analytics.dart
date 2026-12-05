@@ -78,34 +78,36 @@ class ReportEmployeeMetric {
 class ReportAnalyticsFilter {
   const ReportAnalyticsFilter({
     this.serviceId, this.employeeId, this.customerId, this.status,
-    this.paymentMethod, this.category, this.settlementStatus,
+    this.paymentMethod, this.bookingSource, this.category, this.settlementStatus,
   });
-  final String? serviceId, employeeId, customerId, paymentMethod, category;
+  final String? serviceId, employeeId, customerId, paymentMethod, bookingSource, category;
   final AppointmentStatus? status;
   final EmployeeWalletSettlementStatus? settlementStatus;
   bool get isEmpty => serviceId == null && employeeId == null && customerId == null &&
-      status == null && paymentMethod == null && category == null && settlementStatus == null;
+      status == null && paymentMethod == null && bookingSource == null && category == null && settlementStatus == null;
 
   bool matches(Appointment item, {Set<String> serviceCategories = const {}}) =>
     (serviceId == null || item.serviceIds.contains(serviceId)) &&
     (employeeId == null || item.employeeId == employeeId) &&
     (customerId == null || item.customerId == customerId) &&
     (status == null || item.status == status) &&
+    (bookingSource == null || item.bookingSource == bookingSource) &&
     (category == null || serviceCategories.contains(category));
 
   ReportAnalyticsFilter copyWith({
     String? serviceId, String? employeeId, String? customerId, String? paymentMethod,
-    String? category, AppointmentStatus? status,
+    String? bookingSource, String? category, AppointmentStatus? status,
     EmployeeWalletSettlementStatus? settlementStatus,
     bool clearService = false, bool clearEmployee = false,
     bool clearCustomer = false, bool clearStatus = false,
-    bool clearPaymentMethod = false, bool clearCategory = false,
+    bool clearPaymentMethod = false, bool clearBookingSource = false, bool clearCategory = false,
     bool clearSettlementStatus = false,
   }) => ReportAnalyticsFilter(
     serviceId: clearService ? null : (serviceId ?? this.serviceId),
     employeeId: clearEmployee ? null : (employeeId ?? this.employeeId),
     customerId: clearCustomer ? null : (customerId ?? this.customerId),
     paymentMethod: clearPaymentMethod ? null : (paymentMethod ?? this.paymentMethod),
+    bookingSource: clearBookingSource ? null : (bookingSource ?? this.bookingSource),
     category: clearCategory ? null : (category ?? this.category),
     status: clearStatus ? null : (status ?? this.status),
     settlementStatus: clearSettlementStatus ? null : (settlementStatus ?? this.settlementStatus),

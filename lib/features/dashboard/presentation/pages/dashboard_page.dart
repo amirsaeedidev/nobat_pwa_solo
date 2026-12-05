@@ -114,6 +114,8 @@ class DashboardPage extends StatelessWidget {
                     onPressed: provider.load, icon: const Icon(Icons.refresh_rounded), label: const Text('بارگذاری دوباره آمار مالی'))),
                 const SizedBox(height: 8),
                 _PublicBookingLinkCard(url: publicUrl),
+                const SizedBox(height: 12),
+                RecentActivityCard(logs: activity.recent.cast()),
               ],
             ),
             ),
@@ -193,8 +195,6 @@ class _MobileDashboard extends StatelessWidget {
         StatusBreakdownCard(counts: stats.statusBreakdown),
         const SizedBox(height: 12),
         RevenueCard(data: revenueSeries),
-        const SizedBox(height: 12),
-        RecentActivityCard(logs: logs.cast()),
       ],
     );
   }
@@ -303,7 +303,6 @@ class _DesktopDashboard extends StatelessWidget {
                 children: [
                   RevenueCard(data: revenueSeries),
                   const SizedBox(height: 12),
-                  RecentActivityCard(logs: logs.cast(), maxItems: 5),
                 ],
               ),
             ),

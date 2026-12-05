@@ -51,7 +51,7 @@ class PaginationBar extends StatelessWidget {
         Row(
           children: [
             _ArrowButton(
-              icon: Icons.chevron_right_rounded,
+              icon: Icons.chevron_left_rounded,
               enabled: page > 1,
               onTap: () => onPageChanged(page - 1),
             ),
@@ -71,7 +71,7 @@ class PaginationBar extends StatelessWidget {
               const SizedBox(width: 4),
             ],
             _ArrowButton(
-              icon: Icons.chevron_left_rounded,
+              icon: Icons.chevron_right_rounded,
               enabled: page < totalPages,
               onTap: () => onPageChanged(page + 1),
             ),

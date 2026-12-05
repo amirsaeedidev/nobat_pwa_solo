@@ -22,17 +22,21 @@
     body { min-height: 100dvh; overscroll-behavior-y: none; }
     #loading {
       position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 18px;
+      align-items: center; justify-content: center; gap: 10px;
       background: radial-gradient(circle at 50% 35%, #302442 0%, #171222 76%);
       font-family: Tahoma, sans-serif; color: #D0C2E2; direction: rtl;
       transition: opacity .3s ease;
     }
     #loading .logo { font-size: 30px; font-weight: 800; letter-spacing: 1px; color: #F7F1FF; }
     #loading .logo span { color: #A45CF0; }
+    #loading .loader-art {
+      display: block; width: min(250px, 76vw); height: auto; aspect-ratio: 6 / 5;
+      object-fit: contain; filter: drop-shadow(0 9px 22px rgba(164,92,240,.16));
+      flex: 0 0 auto;
+    }
     #loading .ring {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 3px solid rgba(164,92,240,.2); border-top-color: #A45CF0;
-      animation: spin 900ms linear infinite;
+      display: none; width: 30px; height: 30px; border-radius: 50%;
+      border: 3px solid rgba(164,92,240,.22); border-top-color: #A45CF0;
     }
     #loading .hint { font-size: 12px; }
     #network-status {
@@ -86,13 +90,18 @@
     #offline-startup button { border:0; border-radius:12px; padding:12px 20px;
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .loader-art { display: none; }
+      #loading .ring { display: block; }
+      *, *::before, *::after { animation: none!important; transition-duration:.01ms!important; }
+    }
   </style>
 </head>
 <body>
-  <div id="loading">
+  <div id="loading" role="status" aria-live="polite">
     <div class="logo"><span>Date</span>Time</div>
-    <div class="ring"></div>
+    <img class="loader-art" src="assets/booking-loader.svg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+    <div class="ring" aria-hidden="true"></div>
     <div class="hint">در حال بارگذاری سامانه مدیریت نوبت…</div>
   </div>
 

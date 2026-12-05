@@ -182,7 +182,7 @@ class AppToast {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 3),
-          margin: const EdgeInsets.all(16),
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 6),
           backgroundColor: Colors.transparent,
           elevation: 0,
           padding: EdgeInsets.zero,
@@ -200,7 +200,7 @@ class AppToast {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   // لایه نیمه‌مات روی شیشه تا متن در همه شرایط خوانا بماند.
-                  color: pal.surface.withValues(alpha: 0.92),
+                  color: pal.surface.withValues(alpha: 0.76),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: accent.withValues(alpha: 0.45)),
                 ),
@@ -323,7 +323,15 @@ Future<T?> showAppSheet<T>(
     elevation: 0,
     shape: RoundedRectangleBorder(borderRadius: AppRadius.brTopXxl),
     builder: (context) => Padding(
-      padding: EdgeInsets.fromLTRB(12, 8, 12, MediaQuery.viewInsetsOf(context).bottom + bottomOffset + 12),
+      padding: EdgeInsets.fromLTRB(
+        12,
+        8,
+        12,
+        MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.viewPaddingOf(context).bottom +
+            bottomOffset +
+            20,
+      ),
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: Theme.of(context).brightness,

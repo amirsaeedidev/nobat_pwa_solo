@@ -6,6 +6,7 @@ import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -525,9 +526,26 @@ class _AppointmentsTable extends StatelessWidget {
                   ),
                   Expanded(
                     flex: flex[5],
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: StatusBadge.appointment(appointment.status, dense: true),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        StatusBadge.appointment(appointment.status, dense: true),
+                        if (appointment.createdAt != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'ثبت: ${JalaliDate.fromDateTime(appointment.createdAt!.toLocal()).long} · ${Fmt.time(appointment.createdAt!.toLocal().hour, appointment.createdAt!.toLocal().minute)}',
+                            style: TextStyle(fontSize: 8.5, color: pal.textMuted),
+                          ),
+                        ],
+                        if (appointment.bookingSource == 'admin' && appointment.status == AppointmentStatus.confirmed) ...[
+                          const SizedBox(height: 4),
+                          StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
+                        ] else if (appointment.bookingSource == 'public_form' && appointment.status == AppointmentStatus.confirmed) ...[
+                          const SizedBox(height: 4),
+                          StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
+                        ],
+                      ],
                     ),
                   ),
                 ],

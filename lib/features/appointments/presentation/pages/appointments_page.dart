@@ -167,8 +167,16 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
             ),
             const SizedBox(height: 12),
           ],
-          AppointmentReceiptReviewSection(provider: provider),
-          const SizedBox(height: 12),
+          if (db.hasPermission('appointments.manage') ||
+              db.hasPermission('appointments.confirm') ||
+              db.hasPermission('appointments.reject')) ...[
+            AppointmentReceiptReviewSection(
+              provider: provider,
+              canApprove: db.hasPermission('appointments.manage') || db.hasPermission('appointments.confirm'),
+              canReject: db.hasPermission('appointments.manage') || db.hasPermission('appointments.reject'),
+            ),
+            const SizedBox(height: 12),
+          ],
           AppCard(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
             child: Column(

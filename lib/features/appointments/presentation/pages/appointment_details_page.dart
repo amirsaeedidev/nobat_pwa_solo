@@ -380,6 +380,9 @@ class _StatusHero extends StatelessWidget {
                   if (appointment.bookingSource == 'admin' && status == AppointmentStatus.confirmed) ...[
                     const SizedBox(height: 4),
                     StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
+                  ] else if (appointment.bookingSource == 'public_form' && status == AppointmentStatus.confirmed) ...[
+                    const SizedBox(height: 4),
+                    StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
                   ],
                 ],
               ),

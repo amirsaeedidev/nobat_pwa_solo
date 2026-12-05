@@ -159,15 +159,25 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
       context,
       title: 'انتخاب خدمات',
       scrollable: false,
-      bottomOffset: 18,
+      bottomOffset: 30,
       child: _ServicePickerList(services: all, initial: _services),
     );
     if (selected != null) {
       setState(() {
         _services = selected;
-        // Duration may have changed; require a fresh time choice against the
-        // salon's working shifts for the newly selected services.
-        _time = null;
+        // Keep the chosen time when the newly selected services still fit
+        // inside one of the salon's shifts. Clear it only when the longer
+        // duration (including service buffers) no longer fits.
+        if (_time != null) {
+          final startMinute = _time!.hour * 60 + _time!.minute;
+          final buffer = _services.fold<int>(0, (sum, service) => sum + service.bufferMinutes);
+          final requiredMinutes = _totalDuration + buffer;
+          final stillFits = _workingShiftsForSelectedDate().any(
+            (shift) => startMinute >= shift.startMinutes &&
+                startMinute + requiredMinutes <= shift.endMinutes,
+          );
+          if (!stillFits) _time = null;
+        }
       });
     }
   }

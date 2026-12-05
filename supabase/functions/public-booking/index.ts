@@ -14,7 +14,7 @@
 //   ?action=catalog&slug=...
 //   ?action=slots&slug=...&service_id=...&date=YYYY-MM-DD
 //   ?action=lookup&slug=...&phone=...            (or reference=...)
-//   POST ?action=book        body: { service_id, starts_at, name, phone, note }
+//   POST ?action=book        body: { service_id, starts_at, name, phone, note, receipt_image_base64?, receipt_mime_type? }
 //   POST ?action=cancel      body: { reference, phone, reason }
 //   POST ?action=reschedule  body: { reference, phone, starts_at }
 
@@ -402,6 +402,8 @@ interface AppointmentPayload {
   price_toman: number;
   reschedule_count: number;
   cancel_reason: string | null;
+  created_at: string;
+  booking_source: string;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -409,7 +411,7 @@ async function loadAppointmentPayload(client: any, appointmentId: string): Promi
   const result = await client
     .from("appointments")
     .select(
-      "id, reference, customer_id, employee_id, starts_at, ends_at, status, note, price_toman, reschedule_count, cancel_reason, customers(full_name, phone), appointment_services(service_id, title_snapshot, duration_minutes)",
+      "id, reference, customer_id, employee_id, starts_at, ends_at, status, note, price_toman, reschedule_count, cancel_reason, created_at, booking_source, customers(full_name, phone), appointment_services(service_id, title_snapshot, duration_minutes)",
     )
     .eq("id", appointmentId)
     .maybeSingle();
@@ -439,6 +441,65 @@ async function loadAppointmentPayload(client: any, appointmentId: string): Promi
     price_toman: Number(row.price_toman ?? 0),
     reschedule_count: asInt(row.reschedule_count, 0),
     cancel_reason: row.cancel_reason ? String(row.cancel_reason) : null,
+    created_at: String(row.created_at ?? ""),
+    booking_source: String(row.booking_source ?? "public_form"),
+  };
+}
+
+interface ReceiptImage {
+  bytes: Uint8Array;
+  mimeType: "image/jpeg" | "image/png" | "image/webp";
+  extension: "jpg" | "png" | "webp";
+}
+
+/** Accepts either raw base64 or a data URL and verifies the actual image signature. */
+function parseReceiptImage(body: Json): ReceiptImage | null {
+  const rawValue = body.receipt_image_base64 ?? body.receipt_image ?? "";
+  const raw = typeof rawValue === "string" ? rawValue.trim() : "";
+  if (!raw) return null;
+  if (raw.length > 7_100_000) throw new Error("RECEIPT_TOO_LARGE");
+
+  const dataUrl = raw.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\r\n]+)$/i);
+  const mimeType = String(dataUrl?.[1] ?? body.receipt_mime_type ?? "").toLowerCase();
+  const base64 = (dataUrl?.[2] ?? raw).replace(/\s/g, "");
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(mimeType)) throw new Error("RECEIPT_MIME_NOT_ALLOWED");
+
+  let binary: string;
+  try {
+    binary = atob(base64);
+  } catch {
+    throw new Error("RECEIPT_BASE64_INVALID");
+  }
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  if (bytes.length === 0 || bytes.length > 5 * 1024 * 1024) {
+    throw new Error("RECEIPT_TOO_LARGE");
+  }
+
+  const isPng = bytes.length >= 8 &&
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  const isJpeg = bytes.length >= 3 &&
+    bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isWebp = bytes.length >= 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+
+  if (
+    (mimeType === "image/png" && !isPng) ||
+    (mimeType === "image/jpeg" && !isJpeg) ||
+    (mimeType === "image/webp" && !isWebp)
+  ) {
+    throw new Error("RECEIPT_SIGNATURE_MISMATCH");
+  }
+
+  return {
+    bytes,
+    mimeType: mimeType as ReceiptImage["mimeType"],
+    extension: mimeType === "image/jpeg" ? "jpg" : mimeType === "image/png" ? "png" : "webp",
   };
 }
 
@@ -446,6 +507,9 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+
+  const contentLength = Number(req.headers.get("content-length") ?? 0);
+  if (req.method === "POST" && contentLength > 8_000_000) return error("request_too_large", 413);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   if (rateLimited(ip)) return error("rate_limit_exceeded", 429);
@@ -501,6 +565,13 @@ Deno.serve(async (req: Request) => {
     if (action === "book" && req.method === "POST") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const body = (await req.json().catch(() => ({}))) as Json;
+      let receiptImage: ReceiptImage | null;
+      try {
+        receiptImage = parseReceiptImage(body);
+      } catch (receiptError) {
+        const code = receiptError instanceof Error ? receiptError.message : "INVALID_RECEIPT_IMAGE";
+        return error(code, code === "RECEIPT_TOO_LARGE" ? 413 : 400);
+      }
       const serviceId = String(body.service_id ?? "");
       const startsAtRaw = String(body.starts_at ?? "");
       const name = String(body.name ?? "").trim();
@@ -527,18 +598,39 @@ Deno.serve(async (req: Request) => {
       const customer = await upsertCustomer(client, business, name, phone);
       if (!customer?.id) return error("invalid_phone");
 
+      const appointmentId = crypto.randomUUID();
       const reference = `DT-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0")}`;
       const idempotencyKey = `public-${reference}`;
+      const receiptPath = receiptImage
+        ? `${business.businessId}/${appointmentId}/${crypto.randomUUID()}.${receiptImage.extension}`
+        : null;
+
+      if (receiptImage && receiptPath) {
+        const upload = await client.storage
+          .from("appointment-receipts")
+          .upload(receiptPath, receiptImage.bytes, {
+            contentType: receiptImage.mimeType,
+            cacheControl: "3600",
+            upsert: false,
+          });
+        if (upload.error) {
+          console.error("public-booking receipt upload failed", upload.error);
+          return error("receipt_upload_failed", 500);
+        }
+      }
+
       const insert = await client
         .from("appointments")
         .insert({
+          id: appointmentId,
           business_id: business.businessId,
           reference,
           customer_id: customer.id,
           employee_id: business.ownerId,
           starts_at: match.starts_at,
           ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
-          status: business.rules.require_confirmation ? "pending" : "confirmed",
+          status: receiptImage || business.rules.require_confirmation ? "pending" : "confirmed",
+          booking_source: "public_form",
           note,
           price_toman: availability.price_toman,
           idempotency_key: idempotencyKey,
@@ -547,12 +639,14 @@ Deno.serve(async (req: Request) => {
         .select("id")
         .single();
       if (insert.error) {
+        if (receiptPath) {
+          await client.storage.from("appointment-receipts").remove([receiptPath]);
+        }
         if (String(insert.error.code) === "23P01") return error("slot_conflict", 409);
         console.error("public-booking insert failed", insert.error);
         return error("booking_failed", 500);
       }
 
-      const appointmentId = String(insert.data.id);
       const serviceInsert = await client.from("appointment_services").insert({
         business_id: business.businessId,
         appointment_id: appointmentId,
@@ -566,8 +660,35 @@ Deno.serve(async (req: Request) => {
         console.error("public-booking service snapshot failed", serviceInsert.error);
       }
 
+      let receiptId: string | null = null;
+      if (receiptImage && receiptPath) {
+        const receiptInsert = await client.from("appointment_receipts").insert({
+          business_id: business.businessId,
+          appointment_id: appointmentId,
+          storage_path: receiptPath,
+          mime_type: receiptImage.mimeType,
+          file_size_bytes: receiptImage.bytes.length,
+          status: "pending",
+        }).select("id").single();
+
+        if (receiptInsert.error) {
+          console.error("public-booking receipt record failed", receiptInsert.error);
+          await client.storage.from("appointment-receipts").remove([receiptPath]);
+          await client.from("appointments").update({
+            status: "rejected",
+            cancel_reason: "ثبت رسید پرداخت ناموفق بود",
+          }).eq("id", appointmentId).eq("business_id", business.businessId);
+          return error("receipt_save_failed", 500);
+        }
+        receiptId = String(receiptInsert.data.id);
+      }
+
       const payload = await loadAppointmentPayload(client, appointmentId);
-      return json({ appointment: payload });
+      return json({
+        appointment: payload,
+        receipt: receiptId ? { id: receiptId, status: "pending" } : null,
+        requires_receipt_review: Boolean(receiptId),
+      });
     }
 
     if (action === "lookup") {

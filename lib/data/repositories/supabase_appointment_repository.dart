@@ -381,6 +381,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
         mimeType: row['mime_type'].toString(),
         fileSizeBytes: (row['file_size_bytes'] as num? ?? 0).toInt(),
         submittedAt: DateTime.parse(row['submitted_at'].toString()).toLocal(),
+        status: row['status']?.toString() ?? status,
       );
     }));
   }

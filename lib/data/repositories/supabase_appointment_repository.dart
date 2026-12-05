@@ -100,6 +100,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
       createdBy: bookingSource == 'public_form' ? 'فرم رزرو آنلاین' : 'ادمین',
       serviceSnapshots: normalizedSnapshots,
       bookingSource: bookingSource,
+      receiptStatus: row['receipt_status']?.toString(),
     );
   }
 
@@ -361,6 +362,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
     return Future.wait(rows.map((raw) async {
       final row = Map<String, dynamic>.from(raw);
       final appointmentRow = Map<String, dynamic>.from(row['appointments'] as Map);
+      appointmentRow['receipt_status'] = row['status']?.toString();
       final storagePath = row['storage_path'].toString();
       final signedUrl = await client.storage
           .from('appointment-receipts')

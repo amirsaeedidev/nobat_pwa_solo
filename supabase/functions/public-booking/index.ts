@@ -608,7 +608,7 @@ Deno.serve(async (req: Request) => {
       if (receiptImage && receiptPath) {
         const upload = await client.storage
           .from("appointment-receipts")
-          .upload(receiptPath, receiptImage.bytes, {
+          .upload(receiptPath, receiptImage.bytes.buffer as ArrayBuffer, {
             contentType: receiptImage.mimeType,
             cacheControl: "3600",
             upsert: false,

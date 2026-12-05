@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/jalali.dart';
+import '../../../../data/models/appointment_receipt.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../core/widgets/feedback.dart';
@@ -82,7 +80,7 @@ class AppointmentReceiptReviewSection extends StatelessWidget {
 class _ReceiptReviewCard extends StatelessWidget {
   const _ReceiptReviewCard({required this.receipt, required this.provider});
 
-  final dynamic receipt;
+  final AppointmentReceipt receipt;
   final AppointmentsProvider provider;
 
   String _dateTime(DateTime value) {
@@ -98,13 +96,13 @@ class _ReceiptReviewCard extends StatelessWidget {
       message: approved
           ? 'با تأیید این رسید، نوبت مشتری به وضعیت «تأیید شده» تغییر می‌کند.'
           : 'با رد این رسید، نوبت مشتری رد می‌شود و در فهرست نوبت‌های فعال قرار نمی‌گیرد.',
-      confirmLabel: ' $verb رسید',
+      confirmLabel: '$verb رسید',
       destructive: !approved,
       icon: approved ? Icons.verified_rounded : Icons.block_rounded,
     );
     if (!confirm || !context.mounted) return;
     try {
-      await provider.reviewReceipt(receipt.id as String, approved: approved);
+      await provider.reviewReceipt(receipt.id, approved: approved);
       if (context.mounted) {
         AppToast.show(context, approved ? 'رسید تأیید و نوبت مشتری تأیید شد.' : 'رسید رد شد و نوبت نیز رد شد.');
       }
@@ -139,7 +137,7 @@ class _ReceiptReviewCard extends StatelessWidget {
                   minScale: 0.8,
                   maxScale: 4,
                   child: Image.network(
-                    receipt.imageUrl as String,
+                    receipt.imageUrl,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Center(child: Text('نمایش تصویر رسید ممکن نیست.')),
                   ),
@@ -156,7 +154,7 @@ class _ReceiptReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final appointment = receipt.appointment;
-    final submittedAt = receipt.submittedAt as DateTime;
+    final submittedAt = receipt.submittedAt;
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(

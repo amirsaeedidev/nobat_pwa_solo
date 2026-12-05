@@ -222,7 +222,7 @@ class HugeIconCircleButton extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: active ? pal.primary.withValues(alpha: 0.18) : pal.surfaceAlt,
+              color: active ? pal.primary.withValues(alpha: 0.18) : (borderless ? Colors.transparent : pal.surfaceAlt),
               border: borderless ? null : Border.all(color: active ? pal.primary.withValues(alpha: 0.5) : pal.borderStrong),
             ),
             child: HugeIcon(

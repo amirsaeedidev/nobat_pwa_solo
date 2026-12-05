@@ -16,7 +16,6 @@ class AppointmentTile extends StatelessWidget {
     super.key,
     required this.appointment,
     this.onTap,
-    this.onMore,
     this.onCustomerTap,
     this.receiptImageUrl,
     this.onReceiptApprove,
@@ -28,7 +27,6 @@ class AppointmentTile extends StatelessWidget {
 
   final Appointment appointment;
   final VoidCallback? onTap;
-  final VoidCallback? onMore;
   final VoidCallback? onCustomerTap;
   final String? receiptImageUrl;
   final VoidCallback? onReceiptApprove;
@@ -125,13 +123,7 @@ class AppointmentTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 trailingAction!,
               ],
-              if (onMore != null) ...[
-                const SizedBox(height: 3),
-                GestureDetector(
-                  onTap: onMore,
-                  child: Icon(Icons.more_vert_rounded, size: 15, color: pal.textMuted),
-                ),
-              ],
+
             ],
           ),
         ],
@@ -292,12 +284,14 @@ class CompactAppointmentRow extends StatelessWidget {
     required this.appointment,
     this.onTap,
     this.showDate = false,
+    this.receiptImageUrl,
     this.trailing,
   });
 
   final Appointment appointment;
   final VoidCallback? onTap;
   final bool showDate;
+  final String? receiptImageUrl;
   final Widget? trailing;
 
   @override
@@ -349,6 +343,36 @@ class CompactAppointmentRow extends StatelessWidget {
                   ),
               ],
             ),
+            if (receiptImageUrl != null && receiptImageUrl!.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              GestureDetector(
+                onLongPress: () => showDialog<void>(
+                  context: context,
+                  builder: (dialogContext) => Dialog(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: InteractiveViewer(
+                        minScale: 0.8,
+                        maxScale: 4,
+                        child: Image.network(receiptImageUrl!, fit: BoxFit.contain),
+                      ),
+                    ),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: SizedBox(
+                    width: 48,
+                    height: 42,
+                    child: Image.network(
+                      receiptImageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, size: 18),
+                    ),
+                  ),
+                ),
+              ),
+            ],
             if (trailing != null) ...[const SizedBox(width: 6), trailing!],
           ],
         ),

@@ -406,8 +406,12 @@ class TimeDropdown extends StatelessWidget {
           backgroundColor: Colors.transparent,
           barrierColor: Colors.black.withValues(alpha: 0.28),
           elevation: 0,
+          isScrollControlled: true,
+          useSafeArea: true,
           builder: (sheetContext) => Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            // Keep the picker slightly above the screen edge so its confirm
+            // action remains easy to reach on compact phones.
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
             child: LiquidGlassLayer(
               settings: LiquidGlassSettings.ios27Regular(
                 brightness: Theme.of(sheetContext).brightness,
@@ -489,13 +493,16 @@ class _TimeWheelSheetState extends State<_TimeWheelSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('انتخاب ساعت کاری', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
           const SizedBox(height: 16),
-          SizedBox(height: 176, child: Row(children: [
-            Expanded(child: _wheel(_hourController, _hours, (v) => setState(() => _hour = v))),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(':', style: TextStyle(fontSize: 24, color: pal.primaryBright, fontWeight: FontWeight.w800))),
+          SizedBox(height: 160, child: Row(children: [
+            // In RTL layouts the first wheel appears on the right. Put minutes
+            // first so the visual order becomes hour on the right, minute left
+            // after the requested swap is applied consistently.
             Expanded(child: _wheel(_minuteController, _minutes, (v) => setState(() => _minute = v))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(':', style: TextStyle(fontSize: 24, color: pal.primaryBright, fontWeight: FontWeight.w800))),
+            Expanded(child: _wheel(_hourController, _hours, (v) => setState(() => _hour = v))),
           ])),
           const SizedBox(height: 12),
-          SizedBox(width: double.infinity, child: FilledButton(
+          SizedBox(width: double.infinity, height: 48, child: FilledButton(
             onPressed: () {
               final value = '${_hour.toString().padLeft(2, '0')}:${_minute.toString().padLeft(2, '0')}';
               if (widget.options.contains(value)) Navigator.pop(context, value);

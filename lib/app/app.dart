@@ -7,6 +7,7 @@ import '../features/settings/presentation/providers/settings_provider.dart';
 import '../data/mock/app_database.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
+import 'theme/app_palette.dart';
 
 /// ریشه برنامه با پشتیبانی کامل RTL و تم پویا.
 class DateTimeApp extends StatefulWidget {

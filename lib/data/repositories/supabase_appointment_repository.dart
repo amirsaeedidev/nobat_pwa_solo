@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/models/page_result.dart';
 import '../models/appointment.dart';
+import '../models/appointment_receipt.dart';
 import '../models/enums.dart';
 import 'appointment_repository.dart';
 import 'supabase_employee_repository.dart';
@@ -89,13 +90,14 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
       status: status,
       note: row['note']?.toString() ?? '',
       price: row['price_toman'] as num? ?? 0,
-      createdAt: row['created_at'] == null ? null : DateTime.tryParse(row['created_at'].toString()),
+      createdAt: row['created_at'] == null ? null : DateTime.tryParse(row['created_at'].toString())?.toLocal(),
       updatedAt: row['updated_at'] == null ? null : DateTime.tryParse(row['updated_at'].toString()),
       rescheduleCount: (row['reschedule_count'] as num? ?? 0).toInt(),
       cancelReason: row['cancel_reason']?.toString(),
       totalChanges: (row['reschedule_count'] as num? ?? 0).toInt(),
       createdBy: row['created_by']?.toString() ?? '',
       serviceSnapshots: normalizedSnapshots,
+      bookingSource: row['booking_source']?.toString() ?? 'admin',
     );
   }
 
@@ -331,6 +333,57 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
       params: {
         'p_appointment_id': _uuid(id, 'appointmentId'),
         'p_reason': 'حذف امن از پنل مدیریت',
+      },
+    );
+  }
+
+  @override
+  Future<List<AppointmentReceipt>> fetchPendingReceipts() async {
+    final businessId = await _businessId;
+    final rows = await client
+        .from('appointment_receipts')
+        .select(
+          'id,storage_path,mime_type,file_size_bytes,submitted_at,'
+          'appointments!inner(id,reference,customer_id,employee_id,starts_at,ends_at,status,note,'
+          'price_toman,created_by,created_at,updated_at,booking_source,cancel_reason,reschedule_count,'
+          'customers(full_name,phone),employees(full_name),'
+          'appointment_services(service_id,title_snapshot,category_snapshot,description_snapshot,'
+          'duration_minutes,price_toman,list_price_toman_snapshot,discount_toman_snapshot,'
+          'commission_rate_bps_snapshot,fixed_commission_amount_toman_snapshot,sort_order))',
+        )
+        .eq('business_id', businessId)
+        .eq('status', 'pending')
+        .order('submitted_at', ascending: false)
+        .limit(50);
+
+    final receipts = <AppointmentReceipt>[];
+    for (final raw in rows) {
+      final row = Map<String, dynamic>.from(raw);
+      final appointmentRow = Map<String, dynamic>.from(row['appointments'] as Map);
+      final storagePath = row['storage_path'].toString();
+      final signedUrl = await client.storage
+          .from('appointment-receipts')
+          .createSignedUrl(storagePath, 3600);
+      receipts.add(AppointmentReceipt(
+        id: row['id'].toString(),
+        appointment: _mapAppointment(appointmentRow),
+        storagePath: storagePath,
+        imageUrl: signedUrl,
+        mimeType: row['mime_type'].toString(),
+        fileSizeBytes: (row['file_size_bytes'] as num? ?? 0).toInt(),
+        submittedAt: DateTime.parse(row['submitted_at'].toString()).toLocal(),
+      ));
+    }
+    return receipts;
+  }
+
+  @override
+  Future<void> reviewReceipt(String receiptId, {required bool approved}) async {
+    await client.rpc(
+      'review_appointment_receipt',
+      params: {
+        'p_receipt_id': _uuid(receiptId, 'receiptId'),
+        'p_decision': approved ? 'approved' : 'rejected',
       },
     );
   }

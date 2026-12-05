@@ -3,6 +3,7 @@ import '../../../../core/utils/jalali.dart';
 import '../../../../core/providers/db_bound_provider.dart';
 import '../../../../core/models/app_failure.dart';
 import '../../../../data/models/appointment.dart';
+import '../../../../data/models/appointment_receipt.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../data/repositories/appointment_repository.dart';
 
@@ -23,6 +24,11 @@ class AppointmentsProvider extends DbBoundProvider {
   int _pageSize = 8;
   bool _ascending = false;
   int _loadGeneration = 0;
+  bool _receiptsLoading = true;
+  String? _receiptLoadNotice;
+  List<AppointmentReceipt> _pendingReceipts = const [];
+  final Map<String, Appointment> _detailCache = {};
+  final Map<String, Future<Appointment?>> _detailRequests = {};
 
   PageResult<Appointment> get page => _page;
   List<Appointment> get items => _page.items;
@@ -32,11 +38,17 @@ class AppointmentsProvider extends DbBoundProvider {
   bool get busy => _busy;
   int get pageNumber => _pageNumber;
   int get pageSize => _pageSize;
+  bool get receiptsLoading => _receiptsLoading;
+  String? get receiptLoadNotice => _receiptLoadNotice;
+  List<AppointmentReceipt> get pendingReceipts => _pendingReceipts;
 
   Future<void> load() async {
     final generation = ++_loadGeneration;
     _loading = true;
+    _receiptsLoading = true;
     notifyListeners();
+
+    final receiptsFuture = _repository.fetchPendingReceipts();
     try {
       _loadNotice = null;
       final page = await _repository.fetchAppointments(
@@ -51,11 +63,48 @@ class AppointmentsProvider extends DbBoundProvider {
       if (generation != _loadGeneration) return;
       _loadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
       _page = PageResult.empty(pageSize: _pageSize);
+    }
+
+    try {
+      final receipts = await receiptsFuture;
+      if (generation != _loadGeneration) return;
+      _pendingReceipts = receipts;
+      _receiptLoadNotice = null;
+    } catch (error) {
+      if (generation != _loadGeneration) return;
+      _receiptLoadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
+        _receiptsLoading = false;
         notifyListeners();
       }
+    }
+  }
+
+  Future<void> reviewReceipt(String receiptId, {required bool approved}) async {
+    _busy = true;
+    notifyListeners();
+    try {
+      await _repository.reviewReceipt(receiptId, approved: approved);
+      await load();
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> refreshReceipts() async {
+    _receiptsLoading = true;
+    notifyListeners();
+    try {
+      _pendingReceipts = await _repository.fetchPendingReceipts();
+      _receiptLoadNotice = null;
+    } catch (error) {
+      _receiptLoadNotice = AppFailure.from(error, fallback: AppErrorKind.fetch).persianMessage;
+    } finally {
+      _receiptsLoading = false;
+      notifyListeners();
     }
   }
 
@@ -159,6 +208,7 @@ class AppointmentsProvider extends DbBoundProvider {
     try {
       await _repository.update(appointment);
       await load();
+      await _refreshCachedAppointment(appointment.id);
       return true;
     } finally {
       _busy = false;
@@ -169,15 +219,19 @@ class AppointmentsProvider extends DbBoundProvider {
   Future<void> changeStatus(Appointment appointment, AppointmentStatus status, {String? reason}) async {
     await _repository.changeStatus(appointment, status, reason: reason);
     await load();
+    await _refreshCachedAppointment(appointment.id);
   }
 
   Future<void> reschedule(Appointment appointment, DateTime newStart) async {
     await _repository.reschedule(appointment, newStart);
     await load();
+    await _refreshCachedAppointment(appointment.id);
   }
 
   Future<void> delete(String id) async {
     await _repository.delete(id);
+    _detailCache.remove(id);
+    _detailRequests.remove(id);
     await load();
   }
 
@@ -186,10 +240,40 @@ class AppointmentsProvider extends DbBoundProvider {
   Future<List<Appointment>> forDay(DateTime day, {String? employeeId, String? serviceId}) =>
       _repository.fetchForDay(day, employeeId: employeeId, serviceId: serviceId);
 
-  Future<Appointment?> byId(String id) => _repository.findById(id);
+  Future<Appointment?> byId(String id) {
+    final cached = _detailCache[id];
+    if (cached != null) return Future.value(cached);
+    return _detailRequests.putIfAbsent(id, () async {
+      try {
+        final appointment = await _repository.findById(id);
+        if (appointment != null) _detailCache[id] = appointment;
+        return appointment;
+      } finally {
+        _detailRequests.remove(id);
+      }
+    });
+  }
 
-  /// یافتن همگام (برای فرم‌ها).
-  Appointment? appointmentById(String id) => null;
+  Future<void> _refreshCachedAppointment(String id) async {
+    if (!_detailCache.containsKey(id)) return;
+    final refreshed = await _repository.findById(id);
+    if (refreshed == null) {
+      _detailCache.remove(id);
+    } else {
+      _detailCache[id] = refreshed;
+    }
+    notifyListeners();
+  }
+
+  /// دسترسی همگام فقط به اطلاعاتی که قبلاً بارگذاری شده‌اند.
+  Appointment? appointmentById(String id) {
+    final cached = _detailCache[id];
+    if (cached != null) return cached;
+    for (final item in _page.items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
 
   List<Appointment> get allAppointments => const [];
 }

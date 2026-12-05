@@ -25,6 +25,7 @@ class Appointment {
     this.totalChanges = 0,
     this.createdBy = 'پذیرش',
     this.serviceSnapshots = const [],
+    this.bookingSource = 'admin',
   });
 
   final String id;
@@ -49,6 +50,8 @@ class Appointment {
   final String createdBy;
   /// قیمت، زمان و قواعد پورسانت هر خدمت در لحظه ثبت نوبت.
   final List<Map<String, dynamic>> serviceSnapshots;
+  /// منشأ رزرو: admin برای ثبت مستقیم در پنل، public_form برای فرم عمومی.
+  final String bookingSource;
 
   DateTime get endAt => startAt.add(Duration(minutes: durationMinutes));
 
@@ -96,6 +99,7 @@ class Appointment {
     int? totalChanges,
     String? createdBy,
     List<Map<String, dynamic>>? serviceSnapshots,
+    String? bookingSource,
   }) {
     return Appointment(
       id: id ?? this.id,
@@ -119,6 +123,7 @@ class Appointment {
       totalChanges: totalChanges ?? this.totalChanges,
       createdBy: createdBy ?? this.createdBy,
       serviceSnapshots: serviceSnapshots ?? this.serviceSnapshots,
+      bookingSource: bookingSource ?? this.bookingSource,
     );
   }
 
@@ -144,6 +149,7 @@ class Appointment {
         'total_changes': totalChanges,
         'created_by': createdBy,
         'service_snapshots': serviceSnapshots,
+        'booking_source': bookingSource,
       };
 
   factory Appointment.fromJson(Map<String, dynamic> json) => Appointment(
@@ -161,13 +167,14 @@ class Appointment {
         status: AppointmentStatus.fromKey(json['status'] as String? ?? 'pending'),
         note: json['note'] as String? ?? '',
         price: json['price'] as num? ?? 0,
-        createdAt: json['created_at'] == null ? null : DateTime.tryParse(json['created_at'] as String),
+        createdAt: json['created_at'] == null ? null : DateTime.tryParse(json['created_at'] as String)?.toLocal(),
         updatedAt: json['updated_at'] == null ? null : DateTime.tryParse(json['updated_at'] as String),
         rescheduleCount: (json['reschedule_count'] as num?)?.toInt() ?? 0,
         cancelReason: json['cancel_reason'] as String?,
         totalChanges: (json['total_changes'] as num?)?.toInt() ?? 0,
         createdBy: json['created_by'] as String? ?? 'پذیرش',
         serviceSnapshots: (json['service_snapshots'] as List? ?? []).map((item) => Map<String, dynamic>.from(item as Map)).toList(),
+        bookingSource: json['booking_source'] as String? ?? 'admin',
       );
 }
 

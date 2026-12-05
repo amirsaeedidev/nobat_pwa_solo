@@ -181,6 +181,7 @@ class _MobileDashboard extends StatelessWidget {
             AppointmentTile(
               appointment: appointment,
               onTap: () => context.push('/appointments/${appointment.id}'),
+              onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
             ),
             const SizedBox(height: 10),
           ],
@@ -287,6 +288,7 @@ class _DesktopDashboard extends StatelessWidget {
                         AppointmentTile(
                           appointment: appointment,
                           onTap: () => context.push('/appointments/${appointment.id}'),
+                          onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
                         ),
                         const SizedBox(height: 10),
                       ],

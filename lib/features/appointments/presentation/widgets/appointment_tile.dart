@@ -18,6 +18,7 @@ class AppointmentTile extends StatelessWidget {
     this.onTap,
     this.onMore,
     this.onCustomerTap,
+    this.receiptImageUrl,
     this.dense = false,
     this.showReference = false,
     this.trailingAction,
@@ -27,6 +28,7 @@ class AppointmentTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onMore;
   final VoidCallback? onCustomerTap;
+  final String? receiptImageUrl;
   final bool dense;
   final bool showReference;
   final Widget? trailingAction;
@@ -48,7 +50,7 @@ class AppointmentTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _TimeChip(time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute), accent: accent, dense: dense),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,84 +77,54 @@ class AppointmentTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Icon(
-                      _serviceIcon(appointment.serviceName),
-                      size: 12,
-                      color: pal.textMuted,
-                    ),
+                    Icon(_serviceIcon(appointment.serviceName), size: 12, color: pal.textMuted),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
                         appointment.serviceName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: dense ? 10.5 : 11.5,
-                          color: pal.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
+                        style: TextStyle(fontSize: dense ? 10.5 : 11.5, color: pal.textSecondary),
                       ),
                     ),
                   ],
                 ),
                 if (showReference) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    'کد پیگیری: ${FaNum.convert(appointment.reference)}',
-                    style: TextStyle(fontSize: 10, color: pal.textMuted),
-                  ),
+                  Text('کد پیگیری: ${FaNum.convert(appointment.reference)}',
+                    style: TextStyle(fontSize: 10, color: pal.textMuted)),
                 ],
               ],
             ),
           ),
           const SizedBox(width: 8),
-          if (trailingAction != null)
-            trailingAction!
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                StatusBadge.appointment(appointment.status, dense: true),
-                if (appointment.createdAt != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
-                    style: TextStyle(fontSize: 8.5, color: pal.textMuted, fontWeight: FontWeight.w500),
-                  ),
-                ],
-                if (appointment.bookingSource == 'admin') ...[
-                  const SizedBox(height: 4),
-                  StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
-                ] else if (appointment.receiptStatus == 'approved') ...[
-                  const SizedBox(height: 4),
-                  StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
-                ] else if (appointment.receiptStatus == 'pending') ...[
-                  const SizedBox(height: 4),
-                  StatusBadge(label: 'رسید در انتظار بررسی', color: pal.warning, dense: true),
-                ] else if (appointment.receiptStatus == 'rejected') ...[
-                  const SizedBox(height: 4),
-                  StatusBadge(label: 'رسید رد شد', color: pal.danger, dense: true),
-                ],
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      dateLabel,
-                      style: TextStyle(fontSize: 10, color: pal.textMuted, fontWeight: FontWeight.w500),
-                    ),
-                    if (onMore != null) ...[
-                      const SizedBox(width: 4),
-                      GestureDetector(
-                        onTap: onMore,
-                        child: Icon(Icons.more_vert_rounded, size: 15, color: pal.textMuted),
-                      ),
-                    ],
-                  ],
+          _ReceiptOrAdmin(
+            isAdmin: appointment.bookingSource == 'admin',
+            imageUrl: receiptImageUrl,
+            dense: dense,
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StatusBadge.appointment(appointment.status, dense: true),
+              if (appointment.createdAt != null) ...[
+                const SizedBox(height: 5),
+                Text(
+                  'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
+                  style: TextStyle(fontSize: 8.5, color: pal.textMuted, fontWeight: FontWeight.w500),
                 ),
               ],
-            ),
+              if (onMore != null) ...[
+                const SizedBox(height: 3),
+                GestureDetector(
+                  onTap: onMore,
+                  child: Icon(Icons.more_vert_rounded, size: 15, color: pal.textMuted),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );

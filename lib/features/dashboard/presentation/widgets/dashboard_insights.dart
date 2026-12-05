@@ -18,6 +18,7 @@ class DashboardInsights extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final methods = analytics.paymentsByMethod.keys.toList();
+    const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
@@ -46,9 +47,9 @@ class DashboardInsights extends StatelessWidget {
             SizedBox(width: w, child: _select<AppointmentStatus>('وضعیت', filter.status,
               AppointmentStatus.values.map((e) => DropdownMenuItem(value: e, child: Text(e.label))).toList(),
               (v) => onFilterChanged(filter.copyWith(status: v, clearStatus: v == null)))),
-            SizedBox(width: w, child: _select<String>('روش پرداخت', filter.paymentMethod,
-              methods.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-              (v) => onFilterChanged(filter.copyWith(paymentMethod: v, clearPaymentMethod: v == null)))),
+            SizedBox(width: w, child: _select<String>('روش نوبت', filter.bookingSource,
+              bookingSources.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+              (v) => onFilterChanged(filter.copyWith(bookingSource: v, clearBookingSource: v == null)))),
           ]);
         }),
         Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(

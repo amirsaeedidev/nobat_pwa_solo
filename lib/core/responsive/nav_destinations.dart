@@ -7,6 +7,8 @@ class NavDestination {
     required this.icon,
     required this.route,
     this.activeIcon,
+    this.hugeIcon,
+    this.activeHugeIcon,
     this.shortLabel,
   });
 
@@ -14,6 +16,8 @@ class NavDestination {
   final IconData icon;
   final String route;
   final IconData? activeIcon;
+  final List<List<dynamic>>? hugeIcon;
+  final List<List<dynamic>>? activeHugeIcon;
   final String? shortLabel;
 
   IconData get iconResolved => activeIcon ?? icon;

@@ -19,7 +19,6 @@ class AppointmentTile extends StatelessWidget {
     this.onCustomerTap,
     this.dense = false,
     this.showReference = false,
-    this.trailingAction,
     this.receiptImageUrl,
   });
 
@@ -28,7 +27,6 @@ class AppointmentTile extends StatelessWidget {
   final VoidCallback? onCustomerTap;
   final bool dense;
   final bool showReference;
-  final Widget? trailingAction;
   final String? receiptImageUrl;
 
   @override
@@ -109,12 +107,8 @@ class AppointmentTile extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
-                  style: TextStyle(fontSize: 8.5, color: pal.textMuted, fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: 10.5, color: pal.textSecondary, fontWeight: FontWeight.w600),
                 ),
-              ],
-              if (trailingAction != null) ...[
-                const SizedBox(height: 4),
-                trailingAction!,
               ],
 
             ],
@@ -148,7 +142,7 @@ class _ReceiptOrAdmin extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF092B8F),
+          color: pal.success,
           borderRadius: BorderRadius.circular(5),
         ),
         child: const Text(

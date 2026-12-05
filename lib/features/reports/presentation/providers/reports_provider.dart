@@ -43,6 +43,7 @@ class ReportsProvider extends DbBoundProvider {
   }
   ReportAnalytics get analytics => _analytics ?? ReportAnalytics.empty(_range);
   bool get loading => _loading;
+  bool get initialLoading => _loading && _analytics == null;
   String? get error => _error;
   AppErrorKind? get errorKind => _errorKind;
   num get totalRevenue => analytics.revenue;

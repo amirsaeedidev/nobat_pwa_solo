@@ -115,19 +115,19 @@ class AppointmentTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 StatusBadge.appointment(appointment.status, dense: true),
-                if (appointment.bookingSource == 'admin' && appointment.status == AppointmentStatus.confirmed) ...[
-                  const SizedBox(height: 4),
-                  StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
-                ] else if (appointment.bookingSource == 'public_form' && appointment.status == AppointmentStatus.confirmed) ...[
-                  const SizedBox(height: 4),
-                  StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
-                ],
                 if (appointment.createdAt != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
                     style: TextStyle(fontSize: 8.5, color: pal.textMuted, fontWeight: FontWeight.w500),
                   ),
+                ],
+                if (appointment.bookingSource == 'admin' && appointment.status == AppointmentStatus.confirmed) ...[
+                  const SizedBox(height: 4),
+                  StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
+                ] else if (appointment.bookingSource == 'public_form' && appointment.status == AppointmentStatus.confirmed) ...[
+                  const SizedBox(height: 4),
+                  StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
                 ],
                 const SizedBox(height: 6),
                 Row(

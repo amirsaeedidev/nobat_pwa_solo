@@ -40,6 +40,12 @@ class AppointmentReceiptReviewSection extends StatelessWidget {
                   subtitle: 'رسید رزروهای آنلاین را بررسی و تأیید یا رد کنید',
                 ),
               ),
+              IconButton(
+                tooltip: 'به‌روزرسانی رسیدها',
+                visualDensity: VisualDensity.compact,
+                onPressed: provider.receiptsLoading ? null : provider.refreshReceipts,
+                icon: Icon(Icons.refresh_rounded, size: 19, color: pal.primaryBright),
+              ),
               CountPill(value: provider.pendingReceipts.length, icon: Icons.receipt_rounded),
             ],
           ),

@@ -180,6 +180,69 @@ String _appointmentCreatedAtLabel(DateTime value) {
   return '$date، $time';
 }
 
+class _ReceiptOrAdmin extends StatelessWidget {
+  const _ReceiptOrAdmin({required this.isAdmin, required this.imageUrl, required this.dense});
+
+  final bool isAdmin;
+  final String? imageUrl;
+  final bool dense;
+
+  void _showPreview(BuildContext context) {
+    final url = imageUrl;
+    if (url == null || url.isEmpty) return;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: InteractiveViewer(
+            minScale: 0.8,
+            maxScale: 4,
+            child: Image.network(url, fit: BoxFit.contain),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    if (isAdmin) {
+      return StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true);
+    }
+    if (imageUrl == null || imageUrl!.isEmpty) {
+      return Container(
+        width: dense ? 42 : 50,
+        height: dense ? 38 : 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: pal.surfaceAlt,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: pal.border),
+        ),
+        child: Icon(Icons.receipt_long_outlined, size: 19, color: pal.textMuted),
+      );
+    }
+    return GestureDetector(
+      onLongPress: () => _showPreview(context),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Container(
+          width: dense ? 42 : 50,
+          height: dense ? 38 : 44,
+          color: pal.surfaceAlt,
+          child: Image.network(
+            imageUrl!,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, color: pal.textMuted, size: 18),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// ردیف فشرده نوبت برای استفاده در تقویم و پروفایل مشتری.
 class CompactAppointmentRow extends StatelessWidget {
   const CompactAppointmentRow({

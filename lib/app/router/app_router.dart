@@ -10,6 +10,7 @@ import '../../features/activity_logs/presentation/pages/activity_logs_page.dart'
 import '../../features/appointments/presentation/pages/appointment_details_page.dart';
 import '../../features/appointments/presentation/pages/appointment_form_page.dart';
 import '../../features/appointments/presentation/pages/appointments_page.dart';
+import '../../features/appointments/presentation/pages/appointment_receipts_page.dart';
 import '../../features/calendar/presentation/pages/calendar_page.dart';
 import '../../features/customers/presentation/pages/customer_form_page.dart';
 import '../../features/customers/presentation/pages/customer_profile_page.dart';
@@ -63,6 +64,7 @@ GoRouter buildRouter(AppDatabase database) {
             pageBuilder: (context, state) => const NoTransitionPage(child: AppointmentsPage()),
             routes: [
               GoRoute(path: 'new', builder: (context, state) => const AppointmentFormPage()),
+              GoRoute(path: 'receipts', builder: (context, state) => const AppointmentReceiptsPage()),
               GoRoute(
                 path: ':id',
                 builder: (context, state) => AppointmentDetailsPage(appointmentId: state.pathParameters['id']!),

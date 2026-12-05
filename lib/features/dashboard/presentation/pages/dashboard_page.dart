@@ -34,7 +34,7 @@ class DashboardPage extends StatelessWidget {
     final provider = context.read<DashboardProvider>();
     // Dashboard widgets observe only the metrics, date selection and chart inputs they render.
     context.select<DashboardProvider, Object?>((p) => (
-      p.stats, p.loading, p.failure, p.upcoming, p.period, p.revenueSeries,
+      p.stats, p.loading, p.failure, p.upcoming, p.period,
       p.selectedDay, p.dayAppointments, p.analytics, p.analyticsError, p.analyticsFilter,
     ));
     final activity = context.read<ActivityProvider>();

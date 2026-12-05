@@ -91,7 +91,7 @@ class AppTopBar extends StatelessWidget {
                       else
                         const Spacer(),
                       if (onSearch != null && !narrowHeader) ...[
-                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 30, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
+                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
                       ],
                       if (onBell != null) ...[
                         CircleIconButton(

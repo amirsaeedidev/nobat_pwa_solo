@@ -17,6 +17,7 @@ import '../../../../core/widgets/sensitive_operation_dialog.dart';
 import '../../../../core/widgets/pagination_bar.dart';
 import '../../../../data/mock/app_database.dart';
 import '../../../../data/models/appointment.dart';
+import '../../../../data/models/appointment_receipt.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
@@ -41,9 +42,9 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
     super.dispose();
   }
 
-  String? _receiptImageUrl(AppointmentsProvider provider, String appointmentId) {
+  AppointmentReceipt? _receiptFor(AppointmentsProvider provider, String appointmentId) {
     for (final receipt in provider.pendingReceipts) {
-      if (receipt.appointment.id == appointmentId) return receipt.imageUrl;
+      if (receipt.appointment.id == appointmentId) return receipt;
     }
     return null;
   }
@@ -310,7 +311,29 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
                           appointment: appointment,
                           onTap: () => context.push('/appointments/${appointment.id}'),
                           onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
-                          receiptImageUrl: _receiptImageUrl(provider, appointment.id),
+                          receiptImageUrl: _receiptFor(provider, appointment.id)?.imageUrl,
+                          onReceiptApprove: _receiptFor(provider, appointment.id) != null &&
+                                  (db.hasPermission('appointments.manage') || db.hasPermission('appointments.confirm'))
+                              ? () async {
+                                  try {
+                                    await provider.reviewReceipt(_receiptFor(provider, appointment.id)!.id, approved: true);
+                                    if (context.mounted) AppToast.show(context, 'رسید تأیید شد و نوبت تأیید شد.');
+                                  } catch (error) {
+                                    if (context.mounted) AppToast.showError(context, error, fallback: 'تأیید رسید انجام نشد.');
+                                  }
+                                }
+                              : null,
+                          onReceiptReject: _receiptFor(provider, appointment.id) != null &&
+                                  (db.hasPermission('appointments.manage') || db.hasPermission('appointments.reject'))
+                              ? () async {
+                                  try {
+                                    await provider.reviewReceipt(_receiptFor(provider, appointment.id)!.id, approved: false);
+                                    if (context.mounted) AppToast.show(context, 'رسید رد شد.');
+                                  } catch (error) {
+                                    if (context.mounted) AppToast.showError(context, error, fallback: 'رد رسید انجام نشد.');
+                                  }
+                                }
+                              : null,
                           onMore: () => showAppointmentActions(context, appointment),
                         ),
                       ),

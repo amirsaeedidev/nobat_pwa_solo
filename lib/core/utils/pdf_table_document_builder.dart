@@ -1,4 +1,3 @@
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
@@ -20,7 +19,9 @@ class PdfTableDocumentBuilder {
       'font': fontData.buffer.asUint8List(fontData.offsetInBytes, fontData.lengthInBytes),
       'sections': sections,
     };
-    return Isolate.run(() => _buildPdfInBackground(payload));
+    // Flutter Web does not support spawning a Dart isolate (ReceivePort).
+    // Build the PDF on the current isolate so the PWA can export it reliably.
+    return _buildPdfInBackground(payload);
   }
 }
 

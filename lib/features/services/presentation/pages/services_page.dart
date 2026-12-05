@@ -24,7 +24,12 @@ class ServicesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<ServicesProvider>();
+    final provider = context.read<ServicesProvider>();
+    // Keep the catalogue page reactive only to fields that affect its list and filters.
+    context.select<ServicesProvider, Object?>((p) => (
+      p.items, p.loading, p.loadNotice, p.query, p.activeOnly,
+      p.inactiveOnly, p.categories, p.categoryFilter,
+    ));
     final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
     final services = provider.filtered;

@@ -42,7 +42,7 @@ class SettingsPage extends StatelessWidget {
       subtitle: 'پیکربندی کامل مجموعه',
       icon: Icons.settings_rounded,
       actions: [
-        if (context.watch<SupabaseAuthRepository?>()?.currentUser != null)
+        if (context.select<SupabaseAuthRepository?, String?>((p) => p?.currentUser?.id) != null)
           SoftButton(
             label: 'خروج از حساب',
             icon: Icons.logout_rounded,

@@ -21,7 +21,7 @@ class _DateTimeAppState extends State<DateTimeApp> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.watch<SettingsProvider>().palette;
+    final palette = context.select<SettingsProvider, AppPalette>((p) => p.palette);
     return MaterialApp.router(
       title: 'DateTime — مدیریت نوبت‌دهی',
       debugShowCheckedModeBanner: false,

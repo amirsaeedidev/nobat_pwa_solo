@@ -37,7 +37,7 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: palette.border, thickness: 1, space: 1),
       iconTheme: IconThemeData(color: palette.textSecondary, size: 20),
       appBarTheme: AppBarTheme(
-        backgroundColor: palette.backgroundAlt,
+        backgroundColor: palette.backgroundAlt.withValues(alpha: 0.88),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,

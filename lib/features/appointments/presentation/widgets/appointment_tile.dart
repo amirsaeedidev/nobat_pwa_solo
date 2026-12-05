@@ -17,6 +17,7 @@ class AppointmentTile extends StatelessWidget {
     required this.appointment,
     this.onTap,
     this.onMore,
+    this.onCustomerTap,
     this.dense = false,
     this.showReference = false,
     this.trailingAction,
@@ -25,6 +26,7 @@ class AppointmentTile extends StatelessWidget {
   final Appointment appointment;
   final VoidCallback? onTap;
   final VoidCallback? onMore;
+  final VoidCallback? onCustomerTap;
   final bool dense;
   final bool showReference;
   final Widget? trailingAction;
@@ -52,15 +54,22 @@ class AppointmentTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  appointment.customerName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: dense ? 13 : 14,
-                    fontWeight: FontWeight.w700,
-                    color: pal.textPrimary,
-                    height: 1.5,
+                InkWell(
+                  onTap: onCustomerTap,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Text(
+                      appointment.customerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: dense ? 13 : 14,
+                        fontWeight: FontWeight.w700,
+                        color: onCustomerTap == null ? pal.textPrimary : pal.primaryBright,
+                        height: 1.5,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -105,6 +114,20 @@ class AppointmentTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 StatusBadge.appointment(appointment.status, dense: true),
+                if (appointment.bookingSource == 'admin' && appointment.status == AppointmentStatus.confirmed) ...[
+                  const SizedBox(height: 4),
+                  StatusBadge(label: 'تأیید ادمین', color: pal.success, dense: true),
+                ] else if (appointment.bookingSource == 'public_form' && appointment.status == AppointmentStatus.confirmed) ...[
+                  const SizedBox(height: 4),
+                  StatusBadge(label: 'رسید تأیید شد', color: pal.success, dense: true),
+                ],
+                if (appointment.createdAt != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
+                    style: TextStyle(fontSize: 8.5, color: pal.textMuted, fontWeight: FontWeight.w500),
+                  ),
+                ],
                 const SizedBox(height: 6),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -170,6 +193,13 @@ class _TimeChip extends StatelessWidget {
       ),
     );
   }
+}
+
+String _appointmentCreatedAtLabel(DateTime value) {
+  final local = value.toLocal();
+  final date = JalaliDate.fromDateTime(local).long;
+  final time = Fmt.time(local.hour, local.minute);
+  return '$date، $time';
 }
 
 /// ردیف فشرده نوبت برای استفاده در تقویم و پروفایل مشتری.

@@ -171,6 +171,7 @@ class PageScaffold extends StatelessWidget {
                                             size: 40,
                                             tooltip: 'جست‌وجوی سراسری',
                                             onTap: () => context.push('/search'),
+                                            borderless: true,
                                           ),
                                       ],
                                   ),

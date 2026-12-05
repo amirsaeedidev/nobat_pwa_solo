@@ -199,7 +199,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     final categories = context.watch<ServicesProvider>().categories;
 
     return PageScaffold(
-      bottomContentPadding: 120,
+      bottomContentPadding: 176,
       title: widget.serviceId == null ? 'خدمت جدید' : 'ویرایش خدمت',
       subtitle: 'تنظیمات قیمت، زمان و قواعد رزرو',
       icon: Icons.content_cut_rounded,

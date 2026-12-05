@@ -190,6 +190,7 @@ class HugeIconCircleButton extends StatelessWidget {
     this.tooltip,
     this.color,
     this.active = false,
+    this.borderless = false,
   });
 
   final List<List<dynamic>> icon;
@@ -198,6 +199,7 @@ class HugeIconCircleButton extends StatelessWidget {
   final String? tooltip;
   final Color? color;
   final bool active;
+  final bool borderless;
 
   @override
   Widget build(BuildContext context) {
@@ -221,7 +223,7 @@ class HugeIconCircleButton extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active ? pal.primary.withValues(alpha: 0.18) : pal.surfaceAlt,
-              border: Border.all(color: active ? pal.primary.withValues(alpha: 0.5) : pal.borderStrong),
+              border: borderless ? null : Border.all(color: active ? pal.primary.withValues(alpha: 0.5) : pal.borderStrong),
             ),
             child: HugeIcon(
               icon: icon,

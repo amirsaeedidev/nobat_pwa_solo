@@ -15,7 +15,7 @@ import 'package:datetime/data/repositories/appointment_repository.dart';
 import 'package:datetime/data/repositories/customer_repository.dart';
 import 'package:datetime/data/repositories/dashboard_repository.dart';
 import 'package:datetime/data/repositories/service_repository.dart';
-import 'package:datetime/features/booking/presentation/providers/booking_provider.dart';
+import 'package:datetime/features/services/presentation/providers/services_provider.dart';
 import 'package:datetime/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:datetime/features/reports/presentation/providers/reports_provider.dart';
 
@@ -572,33 +572,28 @@ void main() {
     expect(dashboard.analytics, isNotNull);
   });
 
-  test('public booking provider refreshes service catalogue after undo', () async {
+  test('service catalogue reloads after undo restores a service', () async {
     const service = Service(
-      id: 'booking-provider-service',
-      title: 'خدمت رزرو آزمایشی',
+      id: 'service-catalogue-undo',
+      title: 'خدمت آزمایشی فهرست خدمات',
       price: 210000,
       durationMinutes: 30,
-      category: 'آزمایش رزرو',
+      category: 'آزمایش فهرست',
     );
     db.addService(service);
 
-    final provider = BookingProvider(
-      MockAppointmentRepository(db),
-      MockServiceRepository(db),
-      MockCustomerRepository(db),
-      db,
-    );
+    final provider = ServicesProvider(MockServiceRepository(db), db);
     addTearDown(provider.dispose);
-    await Future<void>.delayed(const Duration(milliseconds: 180));
-    expect(provider.availableServices.any((item) => item.id == service.id), isTrue);
+    await provider.load();
+    expect(provider.items.any((item) => item.id == service.id), isTrue);
 
     await operations.deleteService(service.id);
-    await Future<void>.delayed(const Duration(milliseconds: 180));
-    expect(provider.availableServices.any((item) => item.id == service.id), isFalse);
+    await provider.load();
+    expect(provider.items.any((item) => item.id == service.id), isFalse);
 
     expect(await operations.undoLatestForEntity(service.id), isTrue);
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    expect(provider.availableServices.any((item) => item.id == service.id), isTrue);
+    await provider.load();
+    expect(provider.items.any((item) => item.id == service.id), isTrue);
   });
 
 

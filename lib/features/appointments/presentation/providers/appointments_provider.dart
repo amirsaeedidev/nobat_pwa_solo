@@ -31,6 +31,7 @@ class AppointmentsProvider extends DbBoundProvider {
   bool _receiptsLoading = true;
   String? _receiptLoadNotice;
   List<AppointmentReceipt> _pendingReceipts = const [];
+  List<AppointmentReceipt> _receipts = const [];
   final Map<String, Appointment> _detailCache = {};
   final Map<String, Future<Appointment?>> _detailRequests = {};
 
@@ -45,6 +46,7 @@ class AppointmentsProvider extends DbBoundProvider {
   bool get receiptsLoading => _receiptsLoading;
   String? get receiptLoadNotice => _receiptLoadNotice;
   List<AppointmentReceipt> get pendingReceipts => _pendingReceipts;
+  List<AppointmentReceipt> get receipts => _receipts;
 
   Future<void> load() async {
     final generation = ++_loadGeneration;
@@ -93,9 +95,14 @@ class AppointmentsProvider extends DbBoundProvider {
     _receiptsLoading = true;
     notifyListeners();
     try {
-      final receipts = await _repository.fetchPendingReceipts();
+      final groups = await Future.wait([
+        _repository.fetchReceiptsByStatus('pending'),
+        _repository.fetchReceiptsByStatus('approved'),
+        _repository.fetchReceiptsByStatus('rejected'),
+      ]);
       if (generation != _receiptLoadGeneration) return;
-      _pendingReceipts = receipts;
+      _pendingReceipts = groups[0];
+      _receipts = [...groups[0], ...groups[1], ...groups[2]];
       _receiptLoadNotice = null;
     } catch (error) {
       if (generation != _receiptLoadGeneration) return;

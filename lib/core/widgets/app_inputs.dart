@@ -494,9 +494,8 @@ class _TimeWheelSheetState extends State<_TimeWheelSheet> {
           Text('انتخاب ساعت کاری', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
           const SizedBox(height: 16),
           SizedBox(height: 160, child: Row(children: [
-            // In RTL layouts the first wheel appears on the right. Put minutes
-            // first so the visual order becomes hour on the right, minute left
-            // after the requested swap is applied consistently.
+            // In RTL layouts the first wheel appears on the right. Minutes are now
+            // first (right) and hours second (left), swapping the old positions.
             Expanded(child: _wheel(_minuteController, _minutes, (v) => setState(() => _minute = v))),
             Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(':', style: TextStyle(fontSize: 24, color: pal.primaryBright, fontWeight: FontWeight.w800))),
             Expanded(child: _wheel(_hourController, _hours, (v) => setState(() => _hour = v))),

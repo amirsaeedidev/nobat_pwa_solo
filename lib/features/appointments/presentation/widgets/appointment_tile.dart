@@ -126,6 +126,57 @@ class AppointmentTile extends StatelessWidget {
   }
 }
 
+class AdminConfirmationTag extends StatelessWidget {
+  const AdminConfirmationTag({super.key, this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final borderColor = Color.lerp(pal.success, Colors.green.shade900, 0.32)!;
+    return Container(
+      width: compact ? null : 70,
+      constraints: BoxConstraints(minHeight: compact ? 27 : 48),
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 8,
+        vertical: compact ? 4 : 6,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color.lerp(pal.success, Colors.white, 0.12)!,
+            Color.lerp(pal.success, Colors.green.shade900, 0.28)!,
+          ],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(compact ? 14 : 18),
+        border: Border.all(color: borderColor, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: pal.success.withValues(alpha: 0.16),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Text(
+        compact ? 'تأیید ادمین' : 'تأیید\\nادمین',
+        maxLines: compact ? 1 : 2,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: compact ? 10.5 : 13,
+          height: 1.25,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
 class _ReceiptOrAdmin extends StatelessWidget {
   const _ReceiptOrAdmin({required this.isAdmin, this.imageUrl});
 
@@ -135,23 +186,7 @@ class _ReceiptOrAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    if (isAdmin) {
-      return Container(
-        width: 70,
-        constraints: const BoxConstraints(minHeight: 48),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-        decoration: BoxDecoration(
-          color: pal.success,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: const Text(
-          'تأیید\nادمین',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontSize: 14, height: 1.35, fontWeight: FontWeight.w800),
-        ),
-      );
-    }
+    if (isAdmin) return const AdminConfirmationTag();
     if (imageUrl == null || imageUrl!.isEmpty) {
       return const SizedBox(width: 70, height: 48);
     }

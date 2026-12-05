@@ -91,16 +91,17 @@
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
-      #loading .loader-art { display: none; }
-      #loading .ring { display: block; }
-      *, *::before, *::after { animation: none!important; transition-duration:.01ms!important; }
+      /* Keep the requested booking artwork visible on devices with reduced motion. */
+      #loading .loader-art { display: block; }
+      #loading .ring { display: none; }
+      *, *::before, *::after { transition-duration:.01ms!important; }
     }
   </style>
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite">
     <div class="logo"><span>Date</span>Time</div>
-    <img class="loader-art" src="assets/booking-loader.svg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+    <img class="loader-art" src="./assets/booking-loader.svg?v=2" alt="" aria-hidden="true" fetchpriority="high" loading="eager" decoding="sync">
     <div class="ring" aria-hidden="true"></div>
     <div class="hint">در حال بارگذاری سامانه مدیریت نوبت…</div>
   </div>
@@ -139,6 +140,15 @@
     (function () {
       var firstFrame = false;
       var loading = document.getElementById('loading');
+      var loaderArt = document.querySelector('#loading .loader-art');
+      var loaderFallback = document.querySelector('#loading .ring');
+      if (loaderArt && loaderFallback) {
+        loaderArt.addEventListener('error', function () {
+          loaderArt.style.display = 'none';
+          loaderFallback.style.display = 'block';
+          console.warn('Booking loader SVG could not be loaded:', loaderArt.currentSrc || loaderArt.src);
+        }, { once: true });
+      }
       var network = document.getElementById('network-status');
       var offlineStartup = document.getElementById('offline-startup');
       var installPrompt = document.getElementById('install-prompt');

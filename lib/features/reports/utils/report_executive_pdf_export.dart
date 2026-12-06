@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:file_saver/file_saver.dart';
 import 'package:printing/printing.dart';
 
-import '../../../../core/utils/jalali.dart';
-import '../../../../core/utils/pdf_table_document_builder.dart';
-import '../../../../data/models/report_analytics.dart';
+import '../../../core/utils/jalali.dart';
+import '../../../core/utils/pdf_table_document_builder.dart';
+import '../../../data/models/report_analytics.dart';
 
 class ReportExecutivePdfExport {
   const ReportExecutivePdfExport._();

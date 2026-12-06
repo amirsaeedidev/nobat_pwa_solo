@@ -101,12 +101,12 @@ class QuickActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final actions = [
-      ('نوبت جدید', Icons.add_rounded, pal.primaryBright, '/appointments/new'),
-      ('مشتری جدید', Icons.person_add_alt_1_rounded, pal.success, '/customers/new'),
-      ('خدمت جدید', Icons.content_cut_rounded, pal.purple, '/services/new'),
-      ('تقویم', Icons.calendar_month_rounded, pal.accentGlow, '/calendar'),
-      ('گزارش‌ها', Icons.insights_rounded, pal.warning, '/reports'),
-      ('صفحه رزرو', Icons.public_rounded, pal.info, '/book'),
+      ('نوبت جدید', HugeIcons.strokeRoundedAdd01, pal.primaryBright, '/appointments/new'),
+      ('مشتری جدید', HugeIcons.strokeRoundedUser, pal.success, '/customers/new'),
+      ('خدمت جدید', HugeIcons.strokeRoundedScissor, pal.purple, '/services/new'),
+      ('تقویم', HugeIcons.strokeRoundedCalendarCheckIn01, pal.accentGlow, '/calendar'),
+      ('گزارش‌ها', HugeIcons.strokeRoundedChartColumnDots, pal.warning, '/reports'),
+      ('صفحه رزرو', HugeIcons.strokeRoundedHome01, pal.info, '/book'),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -126,7 +126,20 @@ class QuickActionsRow extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    IconTile(icon: action.$2, color: action.$3, size: 34, radius: 11),
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: action.$3.withValues(alpha: 0.13),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      alignment: Alignment.center,
+                      child: HugeIcon(
+                        icon: action.$2,
+                        color: action.$3,
+                        size: 19,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       action.$1,

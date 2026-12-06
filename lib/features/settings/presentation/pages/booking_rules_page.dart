@@ -11,7 +11,7 @@ import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/business_settings.dart';
 import '../providers/settings_provider.dart';
 
-/// قواعد رزرو، لغو و جابه‌جایی نوبت.
+/// قواعد رزرو آنلاین.
 class BookingRulesPage extends StatefulWidget {
   const BookingRulesPage({super.key});
 
@@ -21,8 +21,6 @@ class BookingRulesPage extends StatefulWidget {
 
 class _BookingRulesPageState extends State<BookingRulesPage> {
   late BookingRules _rules;
-  final _maxReschedules = TextEditingController();
-  final _minHours = TextEditingController();
   final _interval = TextEditingController();
   bool _prefilled = false;
   bool _saving = false;
@@ -33,15 +31,11 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
     if (_prefilled) return;
     _prefilled = true;
     _rules = context.read<SettingsProvider>().rules;
-    _maxReschedules.text = _rules.maxReschedules.toString();
-    _minHours.text = _rules.minHoursBeforeChange.toString();
     _interval.text = _rules.slotIntervalMinutes.toString();
   }
 
   @override
   void dispose() {
-    _maxReschedules.dispose();
-    _minHours.dispose();
     _interval.dispose();
     super.dispose();
   }
@@ -49,8 +43,8 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final updated = _rules.copyWith(
-      maxReschedules: int.tryParse(FaNum.toLatin(_maxReschedules.text)) ?? 1,
-      minHoursBeforeChange: int.tryParse(FaNum.toLatin(_minHours.text)) ?? 2,
+      allowCustomerCancel: false,
+      allowReschedule: false,
       maxAdvanceDays: _rules.maxAdvanceDays.clamp(3, 120),
       slotIntervalMinutes: int.tryParse(FaNum.toLatin(_interval.text)) ?? 15,
     );
@@ -64,8 +58,8 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
   Widget build(BuildContext context) {
     final pal = context.pal;
     return PageScaffold(
-      title: 'قواعد رزرو و لغو',
-      subtitle: 'محدودیت‌های رزرو آنلاین و تغییر نوبت',
+      title: 'قواعد رزرو',
+      subtitle: 'تنظیمات فرم رزرو مشتری',
       icon: Icons.rule_rounded,
       showBackButton: true,
       child: Column(
@@ -105,42 +99,7 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionHeader(title: 'لغو و جابه‌جایی'),
-                AppSwitchRow(
-                  title: 'اجازه لغو نوبت توسط مشتری',
-                  value: _rules.allowCustomerCancel,
-                  onChanged: (v) => setState(() => _rules = _rules.copyWith(allowCustomerCancel: v)),
-                  icon: Icons.event_busy_outlined,
-                ),
-                AppSwitchRow(
-                  title: 'اجازه جابه‌جایی نوبت توسط مشتری',
-                  value: _rules.allowReschedule,
-                  onChanged: (v) => setState(() => _rules = _rules.copyWith(allowReschedule: v)),
-                  icon: Icons.swap_horiz_rounded,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        controller: _maxReschedules,
-                        label: 'حداکثر تعداد جابه‌جایی',
-                        icon: Icons.repeat_rounded,
-                        numericFa: true,
-                        helper: 'پیش‌فرض: ۱ بار',
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: AppTextField(
-                        controller: _minHours,
-                        label: 'حداقل زمان قبل از تغییر (ساعت)',
-                        icon: Icons.timer_outlined,
-                        numericFa: true,
-                      ),
-                    ),
-                  ],
-                ),
+                const SectionHeader(title: 'محدودیت‌های فرم رزرو'),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(12),

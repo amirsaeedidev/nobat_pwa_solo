@@ -10,7 +10,7 @@
 SUPABASE_URL=https://ccwukjmjonfvzwpndlpd.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_r0rvNSmF4fHUNpgjSYCTdw_WazHCcyS
 PUBLIC_SLUG=datetime-salon
-GitHub repo: https://github.com/amirsaeedidev/Nobat_pwa_single
+GitHub repo: https://github.com/amirsaeedidev/nobat_pwa_solo
 Branch: solo-salon
 ```
 
@@ -18,21 +18,13 @@ Branch: solo-salon
 
 ## بخش ۱ — Push کردن کد به GitHub
 
-### روش الف) از همین دستیار بخواهید push کند (سریع‌ترین راه)
+### روش الف) Push با اتصال امن GitHub
 
-1. وارد <https://github.com/settings/tokens?type=beta> شوید (یا از منوی
-   Settings → Developer settings → Personal access tokens → Fine-grained tokens).
-2. **Generate new token** را بزنید.
-3. **Resource owner**: اکانت/سازمانی که ریپوی `Nobat_pwa_single` در آن است.
-4. **Repository access** → **Only select repositories** → `Nobat_pwa_single` را انتخاب کنید.
-5. در **Permissions** → **Repository permissions** → `Contents` را روی
-   **Read and write** بگذارید (بقیه را دست نزنید).
-6. **Generate token** را بزنید و توکن (با پیشوند `github_pat_...`) را کپی کنید
-   — فقط همین یک‌بار نمایش داده می‌شود.
-7. توکن را همین‌جا در چت برای من بفرستید تا بلافاصله ۱۱ کامیت آماده را
-   روی برنچ `solo-salon` push کنم.
+اگر مخزن از طریق اتصال GitHub در دسترس دستیار است، فقط درخواست Push را مطرح کنید؛
+نیازی به ساخت یا ارسال Personal Access Token در چت نیست.
 
-> توکن را بعد از پایان کار می‌توانید از همان صفحه حذف/Revoke کنید.
+**هرگز توکن دسترسی، رمز عبور یا کلید خصوصی را در چت، Issue، فایل کد یا لاگ قرار ندهید.**
+اگر اتصال GitHub در دسترس نیست، از روش محلی زیر و Git Credential Manager یا GitHub CLI استفاده کنید.
 
 ### روش ب) خودتان از یک کامپیوتر دیگر Push کنید
 
@@ -53,15 +45,15 @@ git push origin solo-salon
 
 ```bash
 git init
-git remote add origin https://github.com/amirsaeedidev/Nobat_pwa_single.git
+git remote add origin https://github.com/amirsaeedidev/nobat_pwa_solo.git
 git checkout -b solo-salon
 git add -A
 git commit -m "initial import"
 git push -u origin solo-salon
 ```
 
-هنگام push، گیت‌هاب یوزرنیم/پسورد کلاسیک را دیگر قبول نمی‌کند؛ باید همان
-Personal Access Token بالا را به‌جای پسورد وارد کنید.
+برای احراز هویت محلی از GitHub CLI (`gh auth login`) یا Git Credential Manager
+استفاده کنید. توکن را مستقیم در دستور، فایل یا چت قرار ندهید.
 
 ---
 
@@ -119,13 +111,13 @@ flutter build web --release --dart-define-from-file=.env
 3. اگر **دامنهٔ اختصاصی** دارید (بخش ۵)، در همان فایل Workflow مقدار
    `BASE_HREF: "/"` را دست نزنید (پیش‌فرض درست است).
    اگر دامنه ندارید و فقط از آدرس پیش‌فرض
-   `https://amirsaeedidev.github.io/Nobat_pwa_single/` استفاده می‌کنید،
+   `https://amirsaeedidev.github.io/nobat_pwa_solo/` استفاده می‌کنید،
    در فایل `.github/workflows/deploy-web.yml` مقدار
-   `BASE_HREF: "/"` را به `BASE_HREF: "/Nobat_pwa_single/"` تغییر دهید.
+   `BASE_HREF: "/"` را به `BASE_HREF: "/nobat_pwa_solo/"` تغییر دهید.
 4. با هر `git push origin solo-salon` بعدی، تب **Actions** در گیت‌هاب
    وضعیت build/دیپلوی را نشان می‌دهد؛ چند دقیقه طول می‌کشد.
 5. آدرس نهایی (تا قبل از اتصال دامنه):
-   `https://amirsaeedidev.github.io/Nobat_pwa_single/#/book`
+   `https://amirsaeedidev.github.io/nobat_pwa_solo/#/book`
 
 ### روش ۲ — Netlify Drop (ساده‌ترین، بدون نیاز به تنظیم Secrets)
 
@@ -192,8 +184,8 @@ https://booking.mysalon.ir/*
 - [ ] انتخاب خدمت → تقویم/اسلات‌های خالی نمایش داده می‌شود
 - [ ] تکمیل فرم با نام و شماره تست → پیام موفقیت و کد پیگیری (`DT-...`) دریافت می‌شود
 - [ ] در اپ اصلی (پنل مدیریت)، همان نوبت در تقویم ظاهر می‌شود (تأیید sync زنده)
-- [ ] جست‌وجوی نوبت با شماره تلفن در همان صفحهٔ وب (`/#/book/manage`) کار می‌کند
-- [ ] لغو/جابه‌جایی نوبت از همان صفحه کار می‌کند
+- [ ] جست‌وجوی نوبت فقط با کد پیگیری صادرشده انجام می‌شود
+- [ ] مشتری امکان لغو یا جابه‌جایی نوبت را ندارد و تغییرات از پنل مدیریت انجام می‌شود
 - [ ] (در صورت فعال بودن پیامک) پیامک تأیید نوبت واقعاً به گوشی می‌رسد
 
 اگر هرکدام fail شد، اول Console مرورگر (F12 → Console/Network) را چک کنید؛

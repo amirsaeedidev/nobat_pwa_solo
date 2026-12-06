@@ -52,17 +52,6 @@ class SupabaseSmsRepository implements SmsRepository {
             .toList(growable: false),
       );
 
-  Future<Map<String, dynamic>> _settingsPayload() async {
-    final businessId = await _businessId;
-    final row = await _client
-        .from('business_settings')
-        .select('settings')
-        .eq('business_id', businessId)
-        .maybeSingle();
-    final settings = row?['settings'];
-    return settings is Map ? Map<String, dynamic>.from(settings) : <String, dynamic>{};
-  }
-
   static SmsProviderSettings _providerFrom(Map<String, dynamic> settings) {
     final raw = settings['sms'];
     final data = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};

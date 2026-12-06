@@ -148,8 +148,8 @@ class NotificationSettings {
 class BookingRules {
   const BookingRules({
     this.allowOnlineBooking = true,
-    this.allowCustomerCancel = true,
-    this.allowReschedule = true,
+    this.allowCustomerCancel = false,
+    this.allowReschedule = false,
     this.maxReschedules = 1,
     this.minHoursBeforeChange = 2,
     this.maxAdvanceDays = 30,

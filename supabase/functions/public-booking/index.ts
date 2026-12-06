@@ -699,7 +699,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "lookup") {
       const reference = (url.searchParams.get("reference") ?? "").trim().toUpperCase();
-      if (!/^DT-[A-F0-9]{16}$/.test(reference)) return error("invalid_tracking_code");
+      if (!/^DT-(?:[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference)) return error("invalid_tracking_code");
       const result = await client
         .from("appointments")
         .select("id, reference, starts_at, ends_at, status, price_toman, appointment_services(title_snapshot, duration_minutes)")

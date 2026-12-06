@@ -1,7 +1,7 @@
-import '../../../../data/models/appointment.dart';
-import '../../../../data/models/enums.dart';
-import '../../../../data/models/report_analytics.dart';
-import '../../../../data/models/service.dart';
+import '../../../data/models/appointment.dart';
+import '../../../data/models/enums.dart';
+import '../../../data/models/report_analytics.dart';
+import '../../../data/models/service.dart';
 
 class ReportDelta {
   const ReportDelta(this.current, this.previous);

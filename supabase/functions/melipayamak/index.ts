@@ -174,10 +174,16 @@ Deno.serve(async (req: Request) => {
     return json({ error: "auth_required" }, 401);
   }
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const client = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
+    supabaseUrl,
     Deno.env.get("SUPABASE_ANON_KEY") ?? "",
     { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } },
+  );
+  const secretsClient = createClient(
+    supabaseUrl,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
   let payload: Record<string, unknown>;
@@ -191,14 +197,14 @@ Deno.serve(async (req: Request) => {
   const action = String(payload.action ?? "bodies");
   if (!businessId) return json({ error: "invalid_request" }, 400);
 
-  const settingsRow = await client
-    .from("business_settings")
-    .select("settings")
-    .eq("business_id", businessId)
-    .maybeSingle();
-  if (settingsRow.error || !settingsRow.data) return json({ error: "settings_not_found" }, 404);
-  const settings = (settingsRow.data.settings ?? {}) as Record<string, unknown>;
-  const rawSms = (settings.sms ?? {}) as Record<string, unknown>;
+  const settingsAccess = await client.from("business_settings")
+    .select("business_id").eq("business_id", businessId).maybeSingle();
+  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
+  const secretRow = await secretsClient.from("sms_provider_secrets")
+    .select("provider_name,username,api_key,is_enabled")
+    .eq("business_id", businessId).maybeSingle();
+  if (secretRow.error || !secretRow.data) return json({ error: "credentials_missing" }, 409);
+  const rawSms = secretRow.data as Record<string, unknown>;
   const provider: Provider = {
     providerName: String(rawSms.provider_name ?? ""),
     username: String(rawSms.username ?? ""),

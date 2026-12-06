@@ -27,7 +27,86 @@ class SupabaseDashboardRepository implements DashboardRepository {
   final SupabaseFinanceRepository _finance;
   final String businessId;
 
-  Future<List<Appointment>> _allAppointments() => _appointments.fetchAll();
+  List<Appointment>? _appointmentsCache;
+  DateTime? _appointmentsCachedAt;
+  Future<List<Appointment>>? _appointmentsInFlight;
+  List<AppointmentPayment>? _paymentsCache;
+  DateTime? _paymentsCachedAt;
+  Future<List<AppointmentPayment>>? _paymentsInFlight;
+
+  Future<List<Appointment>> _allAppointments() async {
+    final now = DateTime.now();
+    if (_appointmentsCache != null && _appointmentsCachedAt != null &&
+        now.difference(_appointmentsCachedAt!) < const Duration(seconds: 8)) {
+      return _appointmentsCache!;
+    }
+    final pending = _appointmentsInFlight;
+    if (pending != null) return pending;
+    final request = _appointments.fetchAll();
+    _appointmentsInFlight = request;
+    try {
+      final rows = await request;
+      _appointmentsCache = List.unmodifiable(rows);
+      _appointmentsCachedAt = DateTime.now();
+      return _appointmentsCache!;
+    } finally {
+      _appointmentsInFlight = null;
+    }
+  }
+
+  Future<List<AppointmentPayment>> _allPayments() async {
+    final now = DateTime.now();
+    if (_paymentsCache != null && _paymentsCachedAt != null &&
+        now.difference(_paymentsCachedAt!) < const Duration(seconds: 8)) {
+      return _paymentsCache!;
+    }
+    final pending = _paymentsInFlight;
+    if (pending != null) return pending;
+    final request = _finance.fetchPayments();
+    _paymentsInFlight = request;
+    try {
+      final rows = await request;
+      _paymentsCache = List.unmodifiable(rows);
+      _paymentsCachedAt = DateTime.now();
+      return _paymentsCache!;
+    } finally {
+      _paymentsInFlight = null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchCustomersPaged(String businessId) async {
+    const pageSize = 500;
+    var offset = 0;
+    final result = <Map<String, dynamic>>[];
+    while (true) {
+      final rows = await _client.from('customers')
+          .select('id,full_name,created_at,is_active')
+          .eq('business_id', businessId).eq('is_active', true)
+          .order('created_at', ascending: true).order('id', ascending: true)
+          .range(offset, offset + pageSize - 1);
+      result.addAll(rows.map((row) => Map<String, dynamic>.from(row)));
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
+    return result;
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchExpensesPaged(String businessId) async {
+    const pageSize = 500;
+    var offset = 0;
+    final result = <Map<String, dynamic>>[];
+    while (true) {
+      final rows = await _client.from('business_expenses')
+          .select('id,amount_toman,category,description,source_document_id,status,created_by,created_at,expense_date')
+          .eq('business_id', businessId).eq('status', 'posted')
+          .order('created_at', ascending: true).order('id', ascending: true)
+          .range(offset, offset + pageSize - 1);
+      result.addAll(rows.map((row) => Map<String, dynamic>.from(row)));
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
+    return result;
+  }
 
   bool _inRange(DateTime value, DateTime from, DateTime to) =>
       !value.isBefore(from) && value.isBefore(to);
@@ -64,7 +143,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
     final until = end.toDateTime();
     final appointments = await _allAppointments();
     final inPeriod = appointments.where((a) => _inRange(a.startAt, from, until)).toList();
-    final payments = await _finance.fetchPayments();
+    final payments = await _allPayments();
     final periodRevenue = payments
         .where((p) => _inRange(p.createdAt, from, until))
         .fold<int>(0, (sum, p) => sum + p.signedAmount);
@@ -144,7 +223,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
   @override
   Future<List<RevenuePoint>> fetchRevenueSeries({int months = 6}) async {
     final today = JalaliDate.today();
-    final payments = await _finance.fetchPayments();
+    final payments = await _allPayments();
     final result = <RevenuePoint>[];
     final appointments = await _allAppointments();
     for (var i = months - 1; i >= 0; i--) {
@@ -170,20 +249,9 @@ class SupabaseDashboardRepository implements DashboardRepository {
     ReportAnalyticsFilter filter = const ReportAnalyticsFilter(),
   }) async {
     final allAppointments = await _allAppointments();
-    final customersRaw = await _client
-        .from('customers')
-        .select('id,full_name,created_at,is_active')
-        .eq('business_id', businessId)
-        .eq('is_active', true);
-    final customers = customersRaw
-        .map((row) => Map<String, dynamic>.from(row))
-        .toList(growable: false);
-    final allPayments = await _finance.fetchPayments();
-    final expensesRaw = await _client
-        .from('business_expenses')
-        .select('id,amount_toman,category,description,source_document_id,status,created_by,created_at,expense_date')
-        .eq('business_id', businessId)
-        .eq('status', 'posted');
+    final customers = await _fetchCustomersPaged(businessId);
+    final allPayments = await _allPayments();
+    final expensesRaw = await _fetchExpensesPaged(businessId);
     final allExpenses = expensesRaw.map((raw) {
       final row = Map<String, dynamic>.from(raw);
       final expenseDate = DateTime.tryParse(row['expense_date']?.toString() ?? '');

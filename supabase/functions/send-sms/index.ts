@@ -39,6 +39,25 @@ interface ProviderSettings {
   pattern_mode: boolean;
 }
 
+function trustedProviderEndpoint(providerName: string): string | null {
+  const name = providerName.toLowerCase();
+  if (name.includes("ملی") || name.includes("melipayamak")) {
+    return "https://rest.payamak-panel.com";
+  }
+  if (name.includes("کاوه") || name.includes("kavenegar")) {
+    return "https://api.kavenegar.com/v1";
+  }
+  return null;
+}
+
+function providerFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, {
+    ...init,
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
+}
+
 /** Melipayamak BaseServiceNumber recId/error codes → Persian messages. */
 function melipayamakMessage(code: string): string {
   switch (code.trim()) {
@@ -134,16 +153,16 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     const settings = (settingsRow.data?.settings ?? {}) as Record<string, unknown>;
     const provider = (settings.sms ?? {}) as Record<string, unknown>;
-    const endpoint = String(provider.endpoint ?? "").replace(/\/$/, "");
     const apiKey = String(provider.api_key ?? "");
-    const providerName = String(provider.provider_name ?? "").toLowerCase();
-    if (endpoint.length === 0 || apiKey.length === 0) {
-      return json({ connected: false, error: "sms_provider_not_configured" }, 200);
+    const providerName = String(provider.provider_name ?? "");
+    const endpoint = trustedProviderEndpoint(providerName);
+    if (!endpoint || apiKey.length === 0) {
+      return json({ connected: false, error: "sms_provider_not_configured_or_unsupported" }, 200);
     }
-    const isKavenegar = providerName.includes("کاوه") || providerName.includes("kavenegar") || endpoint.includes("kavenegar");
+    const isKavenegar = providerName.toLowerCase().includes("کاوه") || providerName.toLowerCase().includes("kavenegar");
     try {
       const url = isKavenegar ? `${endpoint}/${apiKey}/account/info.json` : endpoint;
-      const response = await fetch(url, { method: "GET" });
+      const response = await providerFetch(url, { method: "GET" });
       return json({ connected: response.status < 300, status: response.status }, 200);
     } catch (error) {
       return json({ connected: false, error: String(error) }, 200);
@@ -177,7 +196,7 @@ Deno.serve(async (req: Request) => {
     username: String(rawProvider.username ?? ""),
     password: String(rawProvider.password ?? ""),
     sender_number: String(rawProvider.sender_number ?? ""),
-    endpoint: String(rawProvider.endpoint ?? ""),
+    endpoint: trustedProviderEndpoint(String(rawProvider.provider_name ?? "")) ?? "",
     is_enabled: rawProvider.is_enabled === true,
     pattern_mode: rawProvider.pattern_mode !== false,
   };
@@ -210,6 +229,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const providerName = provider.provider_name.toLowerCase();
+  if (!provider.endpoint) {
+    return json({ error: "sms_provider_not_supported" }, 400);
+  }
   const isMelipayamak = providerName.includes("ملی") || providerName.includes("melipayamak") || provider.endpoint.includes("payamak-panel");
   const isKavenegar = providerName.includes("کاوه") || providerName.includes("kavenegar") || provider.endpoint.includes("kavenegar");
   let httpStatus = 0;
@@ -231,7 +253,7 @@ Deno.serve(async (req: Request) => {
           to: phone,
           bodyId: patternCode,
         });
-        const response = await fetch(`${provider.endpoint.replace(/\/$/, "")}/api/SendSMS/BaseServiceNumber`, {
+        const response = await providerFetch(`${provider.endpoint}/api/SendSMS/BaseServiceNumber`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: form.toString(),
@@ -251,7 +273,7 @@ Deno.serve(async (req: Request) => {
       url.searchParams.set("receptor", phone);
       url.searchParams.set("message", content);
       if (provider.sender_number) url.searchParams.set("sender", provider.sender_number);
-      const response = await fetch(url.toString(), { method: "GET" });
+      const response = await providerFetch(url.toString(), { method: "GET" });
       httpStatus = response.status;
       providerResponse = await response.text();
       try {
@@ -266,29 +288,7 @@ Deno.serve(async (req: Request) => {
         if (httpStatus >= 300) providerError = "پاسخ نامعتبر از پنل پیامک";
       }
     } else {
-      const response = await fetch(provider.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          api_key: provider.api_key,
-          username: provider.username,
-          password: provider.password,
-          sender: provider.sender_number,
-          receptor: phone,
-          to: phone,
-          message: content,
-          text: content,
-        }),
-      });
-      httpStatus = response.status;
-      providerResponse = await response.text();
-      if (httpStatus >= 300) providerError = "سرویس‌دهنده پیامک درخواست را رد کرد.";
-      try {
-        const parsed = JSON.parse(providerResponse);
-        providerMessageId = parsed?.message_id ? String(parsed.message_id) : (parsed?.id ? String(parsed.id) : null);
-      } catch (_) {
-        // Plain-text responses are acceptable.
-      }
+      providerError = "سرویس‌دهنده پیامک پشتیبانی نمی‌شود.";
     }
   } catch (error) {
     providerError = `اتصال به سرویس‌دهنده پیامک برقرار نشد: ${String(error)}`;

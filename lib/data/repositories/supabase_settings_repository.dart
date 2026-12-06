@@ -147,8 +147,8 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
 
     return BookingRules(
       allowOnlineBooking: boolean('allow_online_booking', true),
-      allowCustomerCancel: boolean('allow_customer_cancel', true),
-      allowReschedule: boolean('allow_reschedule', true),
+      allowCustomerCancel: false,
+      allowReschedule: false,
       maxReschedules: integer('max_reschedules', 1),
       minHoursBeforeChange: integer('min_hours_before_change', 2),
       maxAdvanceDays: integer('max_advance_days', 30),

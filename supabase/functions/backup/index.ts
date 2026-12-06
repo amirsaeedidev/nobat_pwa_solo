@@ -46,8 +46,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const businessId = String(body.business_id ?? "").trim();
-  const action = String(body.action ?? "create");
   if (!businessId) return json({ error: "invalid_request" }, 400);
+
+  // Full database snapshots are intentionally disabled. Reversible changes
+  // are restored through the audited activity log and its atomic undo RPC.
+  return json({ error: "full_backup_disabled", recovery: "activity_undo" }, 410);
 
   try {
     if (action === "list") {

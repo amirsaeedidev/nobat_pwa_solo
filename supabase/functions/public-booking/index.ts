@@ -105,6 +105,12 @@ function normalizePhone(value: unknown): string {
   return String(value ?? "").replace(/[^0-9+]/g, "");
 }
 
+function createTrackingCode(): string {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return `DT-${Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
 interface BusinessContext {
   businessId: string;
   businessName: string;
@@ -599,7 +605,7 @@ Deno.serve(async (req: Request) => {
       if (!customer?.id) return error("invalid_phone");
 
       const appointmentId = crypto.randomUUID();
-      const reference = `DT-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0")}`;
+      const reference = createTrackingCode();
       const idempotencyKey = `public-${reference}`;
       const receiptPath = receiptImage
         ? `${business.businessId}/${appointmentId}/${crypto.randomUUID()}.${receiptImage.extension}`
@@ -692,126 +698,36 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "lookup") {
-      const phone = normalizePhone(url.searchParams.get("phone") ?? "");
-      const reference = (url.searchParams.get("reference") ?? "").trim();
-      if (!phone && !reference) return error("invalid_request");
-      let query = client
+      const reference = (url.searchParams.get("reference") ?? "").trim().toUpperCase();
+      if (!/^DT-[A-F0-9]{16}$/.test(reference)) return error("invalid_tracking_code");
+      const result = await client
         .from("appointments")
-        .select(
-          "id, reference, customer_id, employee_id, starts_at, ends_at, status, note, price_toman, reschedule_count, cancel_reason, customers!inner(full_name, phone), appointment_services(service_id, title_snapshot, duration_minutes)",
-        )
-        .eq("business_id", business.businessId)
-        .order("starts_at", { ascending: false })
-        .limit(20);
-      if (reference) {
-        query = query.eq("reference", reference);
-      } else {
-        query = query.eq("customers.normalized_phone", phone);
-      }
-      const rows = await query;
-      if (rows.error) {
-        console.error("public-booking lookup failed", rows.error);
-        return error("lookup_failed", 500);
-      }
-      const payloads: AppointmentPayload[] = [];
-      for (const row of rows.data ?? []) {
-        const payload = await loadAppointmentPayload(client, String(row.id));
-        if (payload) payloads.push(payload);
-      }
-      return json({ appointments: payloads });
-    }
-
-    if ((action === "cancel" || action === "reschedule") && req.method === "POST") {
-      const body = (await req.json().catch(() => ({}))) as Json;
-      const reference = String(body.reference ?? "").trim();
-      const phone = normalizePhone(String(body.phone ?? ""));
-      if (!reference || !phone) return error("invalid_request");
-      const rowResult = await client
-        .from("appointments")
-        .select("id, status, starts_at, reschedule_count, customers!inner(phone)")
+        .select("id, reference, starts_at, ends_at, status, price_toman, appointment_services(title_snapshot, duration_minutes)")
         .eq("business_id", business.businessId)
         .eq("reference", reference)
-        .eq("customers.normalized_phone", phone)
-        .limit(1)
         .maybeSingle();
-      if (rowResult.error || !rowResult.data?.id) return error("booking_not_found", 404);
-      const row = rowResult.data;
-      const hoursUntil = (new Date(String(row.starts_at)).getTime() - Date.now()) / 3_600_000;
-      if (hoursUntil < business.rules.min_hours_before_change) {
-        return error(action === "cancel" ? "cancel_not_allowed" : "reschedule_not_allowed", 409);
+      if (result.error) {
+        console.error("public-booking lookup failed", result.error);
+        return error("lookup_failed", 500);
       }
+      if (!result.data) return error("booking_not_found", 404);
+      const row = result.data;
+      const services = (row.appointment_services ?? []) as Json[];
+      return json({
+        appointment: {
+          reference: String(row.reference),
+          starts_at: String(row.starts_at),
+          ends_at: String(row.ends_at),
+          status: String(row.status),
+          price_toman: Number(row.price_toman ?? 0),
+          service_title: services.map((item) => String(item.title_snapshot ?? "")).filter(Boolean).join("، "),
+          duration_minutes: services.reduce((sum, item) => sum + asInt(item.duration_minutes, 0), 0),
+        },
+      });
+    }
 
-      if (action === "cancel") {
-        if (!business.rules.allow_customer_cancel) return error("cancel_not_allowed", 403);
-        const update = await client
-          .from("appointments")
-          .update({
-            status: "cancelled",
-            cancel_reason: String(body.reason ?? "لغو توسط مشتری"),
-            cancelled_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", row.id);
-        if (update.error) {
-          console.error("public-booking cancel failed", update.error);
-          return error("cancel_failed", 500);
-        }
-        const payload = await loadAppointmentPayload(client, String(row.id));
-        return json({ appointment: payload });
-      }
-
-      if (!business.rules.allow_reschedule) return error("reschedule_not_allowed", 403);
-      if (asInt(row.reschedule_count, 0) >= business.rules.max_reschedules) {
-        return error("reschedule_not_allowed", 409);
-      }
-      const newStart = new Date(String(body.starts_at ?? ""));
-      if (Number.isNaN(newStart.getTime())) return error("invalid_request");
-      const dateIso = dateOnlyInTimezone(newStart, business.timezone);
-      const current = await client
-        .from("appointments")
-        .select("starts_at, ends_at")
-        .eq("id", row.id)
-        .single();
-      const currentDurationMs = Math.max(
-        30 * 60_000,
-        new Date(String(current.data?.ends_at ?? newStart)).getTime() -
-          new Date(String(current.data?.starts_at ?? newStart)).getTime(),
-      );
-      const newEnd = new Date(newStart.getTime() + currentDurationMs);
-      if (body.service_id) {
-        const availability = await buildSlots(client, business, String(body.service_id), dateIso);
-        if ("error" in availability) return error(availability.error);
-      } else {
-        const holiday = await holidayInfo(client, business, dateIso);
-        if (holiday.closed) return error("business_closed", 409);
-      }
-      const conflict = await client
-        .from("appointments")
-        .select("id")
-        .eq("business_id", business.businessId)
-        .in("status", ["pending", "confirmed"])
-        .neq("id", row.id)
-        .lt("starts_at", newEnd.toISOString())
-        .gt("ends_at", newStart.toISOString())
-        .limit(1)
-        .maybeSingle();
-      if (conflict.data?.id) return error("slot_conflict", 409);
-      const update = await client
-        .from("appointments")
-        .update({
-          starts_at: newStart.toISOString(),
-          ends_at: newEnd.toISOString(),
-          reschedule_count: asInt(row.reschedule_count, 0) + 1,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", row.id);
-      if (update.error) {
-        if (String(update.error.code) === "23P01") return error("slot_conflict", 409);
-        console.error("public-booking reschedule failed", update.error);
-        return error("reschedule_failed", 500);
-      }
-      const payload = await loadAppointmentPayload(client, String(row.id));
-      return json({ appointment: payload });
+    if (action === "cancel" || action === "reschedule") {
+      return error("customer_changes_disabled", 403);
     }
 
     return error("invalid_request", 404);

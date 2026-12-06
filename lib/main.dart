@@ -27,7 +27,6 @@ import 'data/repositories/sms_repository.dart';
 import 'data/repositories/supabase_activity_repository.dart';
 import 'data/repositories/supabase_finance_repository.dart';
 import 'data/repositories/supabase_dashboard_repository.dart';
-import 'data/repositories/supabase_backup_repository.dart';
 import 'data/repositories/supabase_sms_repository.dart';
 import 'features/activity_logs/presentation/providers/activity_provider.dart';
 import 'features/appointments/presentation/providers/appointments_provider.dart';
@@ -38,7 +37,6 @@ import 'features/reports/presentation/providers/reports_provider.dart';
 import 'features/services/presentation/providers/services_provider.dart';
 import 'features/settings/presentation/providers/settings_provider.dart';
 import 'features/settings/presentation/providers/business_settings_provider.dart';
-import 'features/backup/presentation/providers/backup_provider.dart';
 import 'features/notifications/presentation/providers/notifications_provider.dart';
 import 'features/sms/presentation/providers/sms_provider.dart';
 
@@ -113,7 +111,6 @@ Future<void> main() async {
   final settingsProvider = SettingsProvider(settingsRepository, database);
   final activityRepository = SupabaseActivityRepository(supabaseClient, tenantScope);
   final financeRepository = SupabaseFinanceRepository(supabaseClient, tenantScope);
-  final backupRepository = SupabaseBackupRepository(supabaseClient, tenantScope);
   final cloudSync = CloudSyncService(supabaseClient);
   // پیشخوان فقط از جداول Supabase مجموعه فعال می‌خواند؛ دیتابیس محلی منبع آمار نیست.
   final dashboardRepository = SupabaseDashboardRepository(
@@ -141,7 +138,6 @@ Future<void> main() async {
         Provider<ActivityRepository>.value(value: activityRepository),
         Provider<CloudSyncService>.value(value: cloudSync),
         Provider<SupabaseFinanceRepository>.value(value: financeRepository),
-        Provider<SupabaseBackupRepository>.value(value: backupRepository),
         ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
         ChangeNotifierProvider(create: (_) => BusinessSettingsProvider(settingsRepository)),
         ChangeNotifierProvider(create: (_) => DashboardProvider(dashboardRepository, database, appointmentRepository: appointmentRepository)),
@@ -153,7 +149,6 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => ServicesProvider(serviceRepository, database)),
         ChangeNotifierProvider(create: (_) => SmsProvider(smsRepository, database)),
         ChangeNotifierProvider(create: (_) => NotificationsProvider(database, supabaseClient, tenantScope)),
-        ChangeNotifierProvider(create: (_) => BackupProvider(backupRepository)..load()),
         ChangeNotifierProvider(create: (_) => ReportsProvider(reportsRepository, database)),
         ChangeNotifierProvider(create: (_) => ActivityProvider(activityRepository, database)),
       ],

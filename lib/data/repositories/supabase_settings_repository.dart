@@ -307,18 +307,6 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
                   'shifts': exception.shifts.map((shift) => shift.toJson()).toList(),
                 })
             .toList(),
-        'sms': {
-          'provider_name': settings.smsProvider.providerName,
-          'api_key': settings.smsProvider.apiKey,
-          'username': settings.smsProvider.username,
-          'password': settings.smsProvider.password,
-          'sender_number': settings.smsProvider.senderNumber,
-          'endpoint': settings.smsProvider.endpoint,
-          'is_enabled': settings.smsProvider.isEnabled,
-          'status': settings.smsProvider.status.name,
-          'credit': settings.smsProvider.credit,
-          'last_checked_at': settings.smsProvider.lastCheckedAt?.toIso8601String(),
-        },
         'notifications': {
           'confirmation_enabled': settings.notifications.confirmationEnabled,
           'reminder_enabled': settings.notifications.reminderEnabled,

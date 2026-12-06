@@ -115,10 +115,16 @@ Deno.serve(async (req: Request) => {
     return json({ error: "auth_required" }, 401);
   }
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const client = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
+    supabaseUrl,
     Deno.env.get("SUPABASE_ANON_KEY") ?? "",
     { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } },
+  );
+  const secretsClient = createClient(
+    supabaseUrl,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
   let body: Record<string, unknown>;
@@ -146,13 +152,16 @@ Deno.serve(async (req: Request) => {
   }
 
   if (isTestConnection) {
-    const settingsRow = await client
-      .from("business_settings")
-      .select("settings")
-      .eq("business_id", businessId)
-      .maybeSingle();
-    const settings = (settingsRow.data?.settings ?? {}) as Record<string, unknown>;
-    const provider = (settings.sms ?? {}) as Record<string, unknown>;
+    const access = await client.from("business_settings")
+      .select("business_id").eq("business_id", businessId).maybeSingle();
+    if (access.error || !access.data) return json({ error: "forbidden" }, 403);
+    const secretRow = await secretsClient.from("sms_provider_secrets")
+      .select("provider_name,api_key,username,password,sender_number,is_enabled")
+      .eq("business_id", businessId).maybeSingle();
+    if (secretRow.error || !secretRow.data) {
+      return json({ connected: false, error: "sms_provider_not_configured" }, 200);
+    }
+    const provider = secretRow.data;
     const apiKey = String(provider.api_key ?? "");
     const providerName = String(provider.provider_name ?? "");
     const endpoint = trustedProviderEndpoint(providerName);
@@ -180,16 +189,14 @@ Deno.serve(async (req: Request) => {
     if (existing.data) return json({ message: existing.data, duplicate: true });
   }
 
-  const settingsRow = await client
-    .from("business_settings")
-    .select("settings")
-    .eq("business_id", businessId)
-    .maybeSingle();
-  if (settingsRow.error || !settingsRow.data) {
-    return json({ error: "settings_not_found" }, 404);
-  }
-  const settings = (settingsRow.data.settings ?? {}) as Record<string, unknown>;
-  const rawProvider = (settings.sms ?? {}) as Record<string, unknown>;
+  const settingsAccess = await client.from("business_settings")
+    .select("business_id").eq("business_id", businessId).maybeSingle();
+  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
+  const secretRow = await secretsClient.from("sms_provider_secrets")
+    .select("provider_name,api_key,username,password,sender_number,is_enabled,pattern_mode")
+    .eq("business_id", businessId).maybeSingle();
+  if (secretRow.error || !secretRow.data) return json({ error: "sms_provider_not_configured" }, 409);
+  const rawProvider = secretRow.data as Record<string, unknown>;
   const provider: ProviderSettings = {
     provider_name: String(rawProvider.provider_name ?? ""),
     api_key: String(rawProvider.api_key ?? ""),

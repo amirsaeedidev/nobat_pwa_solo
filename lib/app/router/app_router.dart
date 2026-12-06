@@ -25,7 +25,6 @@ import '../../features/services/presentation/pages/services_page.dart';
 import '../../features/settings/presentation/pages/advanced_settings_page.dart';
 import '../../features/settings/presentation/pages/appearance_settings_page.dart';
 import '../../features/settings/presentation/pages/booking_rules_page.dart';
-import '../../features/backup/presentation/pages/backup_page.dart';
 import '../../features/settings/presentation/pages/business_settings_page.dart';
 import '../../features/settings/presentation/pages/location_settings_page.dart';
 import '../../features/settings/presentation/pages/notifications_page.dart';
@@ -127,7 +126,6 @@ GoRouter buildRouter(AppDatabase database) {
               GoRoute(path: 'location', builder: (context, state) => const LocationSettingsPage()),
               GoRoute(path: 'appearance', builder: (context, state) => const AppearanceSettingsPage()),
               GoRoute(path: 'notifications', builder: (context, state) => const NotificationsPage()),
-              GoRoute(path: 'backup', builder: (context, state) => const BackupPage()),
               GoRoute(path: 'link', builder: (context, state) => const PublicLinkPage()),
             ],
           ),

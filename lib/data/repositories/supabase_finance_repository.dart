@@ -65,22 +65,42 @@ class SupabaseFinanceRepository {
 
   Future<List<AppointmentPayment>> fetchPayments() async {
     final businessId = await _businessId;
-    final rows = await _client
-        .from('appointment_payments')
-        .select('id, appointment_id, customer_id, amount_toman, method, payment_type, description, reverses_payment_id, idempotency_key, created_at')
-        .eq('business_id', businessId)
-        .order('created_at', ascending: true);
-    return rows.map((row) => _mapPayment(Map<String, dynamic>.from(row))).toList(growable: false);
+    const pageSize = 500;
+    var offset = 0;
+    final result = <AppointmentPayment>[];
+    while (true) {
+      final rows = await _client
+          .from('appointment_payments')
+          .select('id, appointment_id, customer_id, amount_toman, method, payment_type, description, reverses_payment_id, idempotency_key, created_at')
+          .eq('business_id', businessId)
+          .order('created_at', ascending: true)
+          .order('id', ascending: true)
+          .range(offset, offset + pageSize - 1);
+      result.addAll(rows.map((row) => _mapPayment(Map<String, dynamic>.from(row))));
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
+    return List.unmodifiable(result);
   }
 
   Future<List<BusinessExpense>> fetchExpenses() async {
     final businessId = await _businessId;
-    final rows = await _client
-        .from('business_expenses')
-        .select('id, amount_toman, category, description, source_document_id, status, created_by, created_at')
-        .eq('business_id', businessId)
-        .order('created_at', ascending: true);
-    return rows.map((row) => _mapExpense(Map<String, dynamic>.from(row))).toList(growable: false);
+    const pageSize = 500;
+    var offset = 0;
+    final result = <BusinessExpense>[];
+    while (true) {
+      final rows = await _client
+          .from('business_expenses')
+          .select('id, amount_toman, category, description, source_document_id, status, created_by, created_at')
+          .eq('business_id', businessId)
+          .order('created_at', ascending: true)
+          .order('id', ascending: true)
+          .range(offset, offset + pageSize - 1);
+      result.addAll(rows.map((row) => _mapExpense(Map<String, dynamic>.from(row))));
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
+    return List.unmodifiable(result);
   }
 
   Future<AppointmentPayment> recordPayment({

@@ -116,6 +116,7 @@ GoRouter buildRouter(AppDatabase database) {
           ),
           GoRoute(path: '/reports', pageBuilder: (context, state) => const NoTransitionPage(child: ReportsPage())),
           GoRoute(path: '/activity', pageBuilder: (context, state) => const NoTransitionPage(child: ActivityLogsPage())),
+          GoRoute(path: '/book', builder: (context, state) => const PublicLinkPage()),
           GoRoute(
             path: '/settings',
             pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage()),

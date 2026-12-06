@@ -212,8 +212,26 @@ class SupabaseSmsRepository implements SmsRepository {
   }
 
   @override
-  Future<SmsProviderSettings> fetchProviderSettings() async =>
-      _providerFrom(await _settingsPayload());
+  Future<SmsProviderSettings> fetchProviderSettings() async {
+    final response = await _client.functions.invoke('sms-secrets', body: {
+      'business_id': await _businessId,
+      'action': 'get',
+    });
+    final data = response.data;
+    final payload = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+    if (response.status >= 400 || payload['error'] != null) {
+      throw StateError('دریافت امن تنظیمات پنل پیامک ممکن نشد.');
+    }
+    final raw = payload['provider'];
+    final provider = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    final result = _providerFrom({'sms': provider});
+    final endpoint = result.providerName.contains('ملی')
+        ? 'https://rest.payamak-panel.com'
+        : result.providerName.contains('کاوه')
+            ? 'https://api.kavenegar.com/v1'
+            : '';
+    return result.copyWith(endpoint: endpoint);
+  }
 
   @override
   Future<void> updateTemplate(SmsTemplate template) async {
@@ -232,7 +250,25 @@ class SupabaseSmsRepository implements SmsRepository {
 
   @override
   Future<void> updateProviderSettings(SmsProviderSettings settings) async {
-    await _saveOperations({'sms': _providerToJson(settings)});
+    final response = await _client.functions.invoke('sms-secrets', body: {
+      'business_id': await _businessId,
+      'action': 'save',
+      'provider_name': settings.providerName,
+      'api_key': settings.apiKey,
+      'username': settings.username,
+      'password': settings.password,
+      'sender_number': settings.senderNumber,
+      'is_enabled': settings.isEnabled,
+      'pattern_mode': settings.patternMode,
+      'status': settings.status.name,
+      'credit': settings.credit,
+      'last_checked_at': settings.lastCheckedAt?.toUtc().toIso8601String(),
+    });
+    final data = response.data;
+    final payload = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+    if (response.status >= 400 || payload['error'] != null) {
+      throw StateError('ذخیره امن اطلاعات پنل پیامک ممکن نشد.');
+    }
   }
 
   @override

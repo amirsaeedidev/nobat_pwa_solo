@@ -1,11 +1,9 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/cloud_sync_service.dart';
-import '../../backup/presentation/providers/backup_provider.dart';
 import '../../../data/mock/app_database.dart';
 import '../../../data/repositories/supabase_auth_repository.dart';
 import '../../activity_logs/presentation/providers/activity_provider.dart';
@@ -107,8 +105,6 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     setState(() => _ready = false);
     try {
       await sync.start(db);
-      // پشتیبان‌گیری خودکار روزانه (در صورت قدیمی بودن آخرین نسخه).
-      unawaited(context.read<BackupProvider>().maybeAutoBackup());
     } catch (error) {
       debugPrint('[DateTime][CloudSync] start failed: $error');
     } finally {

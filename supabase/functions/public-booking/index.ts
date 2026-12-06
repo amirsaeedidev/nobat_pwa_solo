@@ -31,8 +31,8 @@ type Json = Record<string, unknown>;
 
 const DEFAULT_RULES = {
   allow_online_booking: true,
-  allow_customer_cancel: true,
-  allow_reschedule: true,
+  allow_customer_cancel: false,
+  allow_reschedule: false,
   max_reschedules: 1,
   min_hours_before_change: 2,
   max_advance_days: 30,

@@ -14,7 +14,7 @@ import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/business_settings.dart';
 import '../providers/sms_provider.dart';
 
-/// تنظیمات پنل پیامک (بدون اتصال واقعی در این فاز).
+/// تنظیمات امن پنل پیامک.
 class SmsSettingsPage extends StatefulWidget {
   const SmsSettingsPage({super.key});
 
@@ -40,7 +40,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
   int _credit = 0;
   SmsConnectionStatus _status = SmsConnectionStatus.notConfigured;
 
-  static const _providers = ['کاوه‌نگار', 'ملی‌پیامک', 'فراز اس‌ام‌اس', 'پنل اختصاصی (وب‌سرویس)'];
+  static const _providers = ['کاوه‌نگار', 'ملی‌پیامک'];
 
   @override
   void didChangeDependencies() {
@@ -77,7 +77,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
         username: _username.text.trim(),
         password: _password.text.trim(),
         senderNumber: _sender.text.trim(),
-        endpoint: _endpoint.text.trim(),
+        endpoint: _providerName.contains('ملی') ? 'https://rest.payamak-panel.com' : 'https://api.kavenegar.com/v1',
         isEnabled: _enabled,
         status: _status,
         credit: _credit,
@@ -167,9 +167,9 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                     value: _providerName,
                     onChanged: (v) => setState(() {
                       _providerName = v ?? _providerName;
-                      if (_providerName.contains('ملی') && _endpoint.text.trim().isEmpty) {
-                        _endpoint.text = 'https://rest.payamak-panel.com';
-                      }
+                      _endpoint.text = _providerName.contains('ملی')
+                          ? 'https://rest.payamak-panel.com'
+                          : 'https://api.kavenegar.com/v1';
                     }),
                   ),
                   if (_isMelipayamak) ...[
@@ -249,17 +249,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                           validator: (v) => _isMelipayamak ? null : Validators.required(v, label: 'شماره فرستنده'),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: AppTextField(
-                          controller: _endpoint,
-                          label: 'آدرس سرویس (Endpoint)',
-                          hint: 'https://api.example.com/v1',
-                          icon: Icons.link_rounded,
-                          validator: (v) => Validators.required(v, label: 'آدرس سرویس'),
-                        ),
-                      ),
+
                     ],
                   ),
                   const SizedBox(height: 18),
@@ -306,7 +296,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'کلید API و رمز عبور به‌صورت پوشیده نمایش داده می‌شوند. در این فاز هیچ اتصال واقعی برقرار نمی‌شود.',
+                    'اطلاعات دسترسی فقط در فضای امن سرور نگهداری می‌شوند و نشانی سرویس‌دهنده از فهرست مجاز انتخاب می‌شود.',
                     style: TextStyle(fontSize: 10, color: pal.textMuted, height: 1.7),
                   ),
                 ],

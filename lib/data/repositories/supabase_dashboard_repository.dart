@@ -9,6 +9,7 @@ import '../models/report_analytics.dart';
 import 'dashboard_repository.dart';
 import 'supabase_appointment_repository.dart';
 import 'supabase_finance_repository.dart';
+import 'supabase_employee_repository.dart';
 
 /// Dashboard read model. Every displayed metric is fetched from the active
 /// Supabase tenant; AppDatabase is deliberately not consulted.
@@ -17,15 +18,18 @@ class SupabaseDashboardRepository implements DashboardRepository {
     required SupabaseClient client,
     required SupabaseAppointmentRepository appointments,
     required SupabaseFinanceRepository finance,
-    required this.businessId,
+    required SupabaseEmployeeTenantScope scope,
   })  : _client = client,
         _appointments = appointments,
-        _finance = finance;
+        _finance = finance,
+        _scope = scope;
 
   final SupabaseClient _client;
   final SupabaseAppointmentRepository _appointments;
   final SupabaseFinanceRepository _finance;
-  final String businessId;
+  final SupabaseEmployeeTenantScope _scope;
+
+  Future<String> get _businessId => _scope.businessId;
 
   List<Appointment>? _appointmentsCache;
   DateTime? _appointmentsCachedAt;
@@ -112,6 +116,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
       !value.isBefore(from) && value.isBefore(to);
 
   Future<int> _customerCount() async {
+    final businessId = await _businessId;
     final response = await _client
         .from('customers')
         .select('id')
@@ -248,6 +253,7 @@ class SupabaseDashboardRepository implements DashboardRepository {
     required ReportDateRange range,
     ReportAnalyticsFilter filter = const ReportAnalyticsFilter(),
   }) async {
+    final businessId = await _businessId;
     final allAppointments = await _allAppointments();
     final customers = await _fetchCustomersPaged(businessId);
     final allPayments = await _allPayments();

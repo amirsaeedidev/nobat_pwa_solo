@@ -27,7 +27,7 @@ class SettingsPage extends StatelessWidget {
       _SettingEntry('تعویض تم', 'انتخاب تم کلی برنامه و تم مستقل فرم‌ها', Icons.palette_rounded, pal.primaryBright, '/settings/appearance'),
       _SettingEntry('اطلاعات مجموعه', 'نام، تماس، آدرس و شبکه‌های اجتماعی', Icons.storefront_rounded, pal.primaryBright, '/settings/business'),
       _SettingEntry('ساعات کاری و تعطیلات', 'مدیریت شیفت‌ها و روزهای تعطیل', Icons.schedule_rounded, pal.accentGlow, '/settings/hours'),
-      _SettingEntry('قواعد رزرو و لغو', 'محدودیت لغو، جابه‌جایی و تداخل', Icons.rule_rounded, pal.success, '/settings/rules'),
+      _SettingEntry('قواعد رزرو', 'تنظیمات فرم رزرو آنلاین', Icons.rule_rounded, pal.success, '/settings/rules'),
       _SettingEntry('تنظیمات پیامک', 'پنل پیامک، قالب‌ها و یادآوری', Icons.sms_rounded, pal.purple, '/sms/settings'),
       _SettingEntry('اطلاع‌رسانی', 'پیامک‌های خودکار و زمان‌بندی', Icons.notifications_active_outlined, pal.warning, '/settings/notifications'),
       _SettingEntry('موقعیت مکانی', 'نقشه، مختصات و آدرس', Icons.location_on_rounded, pal.danger, '/settings/location'),

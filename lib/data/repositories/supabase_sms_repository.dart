@@ -170,14 +170,14 @@ class SupabaseSmsRepository implements SmsRepository {
           pending++;
       }
     }
-    final settings = await _settingsPayload();
+    final provider = await fetchProviderSettings();
     return SmsStats(
       total: total,
       delivered: delivered,
       sent: sent,
       pending: pending,
       failed: failed,
-      credit: _providerFrom(settings).credit,
+      credit: provider.credit,
     );
   }
 

@@ -88,20 +88,6 @@ class SupabaseSmsRepository implements SmsRepository {
     );
   }
 
-  Map<String, dynamic> _providerToJson(SmsProviderSettings settings) => {
-        'provider_name': settings.providerName,
-        'api_key': settings.apiKey,
-        'username': settings.username,
-        'password': settings.password,
-        'sender_number': settings.senderNumber,
-        'endpoint': settings.endpoint,
-        'is_enabled': settings.isEnabled,
-        'status': settings.status.name,
-        'credit': settings.credit,
-        'last_checked_at': settings.lastCheckedAt?.toIso8601String(),
-        'pattern_mode': settings.patternMode,
-      };
-
   Map<String, dynamic> _notificationsToJson(NotificationSettings settings) => {
         'confirmation_enabled': settings.confirmationEnabled,
         'reminder_enabled': settings.reminderEnabled,

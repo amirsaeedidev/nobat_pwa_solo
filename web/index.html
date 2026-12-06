@@ -27,16 +27,10 @@
       font-family: Tahoma, sans-serif; color: #D0C2E2; direction: rtl;
       transition: opacity .3s ease;
     }
-    #loading .logo { font-size: 30px; font-weight: 800; letter-spacing: 1px; color: #F7F1FF; }
-    #loading .logo span { color: #A45CF0; }
-    #loading .loader-art {
-      display: block; width: min(250px, 76vw); height: auto; aspect-ratio: 6 / 5;
-      object-fit: contain; filter: drop-shadow(0 9px 22px rgba(164,92,240,.16));
-      flex: 0 0 auto;
-    }
     #loading .ring {
-      display: none; width: 30px; height: 30px; border-radius: 50%;
+      width: 34px; height: 34px; border-radius: 50%;
       border: 3px solid rgba(164,92,240,.22); border-top-color: #A45CF0;
+      animation: spin .8s linear infinite;
     }
     #loading .hint { font-size: 12px; }
     #network-status {
@@ -91,17 +85,13 @@
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
-      /* Keep the requested booking artwork visible on devices with reduced motion. */
-      #loading .loader-art { display: block; }
-      #loading .ring { display: none; }
+      #loading .ring { animation: none; border-top-color: #A45CF0; }
       *, *::before, *::after { transition-duration:.01ms!important; }
     }
   </style>
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite">
-    <div class="logo"><span>Date</span>Time</div>
-    <img class="loader-art" src="./assets/booking-loader.svg?v=2" alt="" aria-hidden="true" fetchpriority="high" loading="eager" decoding="sync">
     <div class="ring" aria-hidden="true"></div>
     <div class="hint">در حال بارگذاری سامانه مدیریت نوبت…</div>
   </div>
@@ -140,15 +130,6 @@
     (function () {
       var firstFrame = false;
       var loading = document.getElementById('loading');
-      var loaderArt = document.querySelector('#loading .loader-art');
-      var loaderFallback = document.querySelector('#loading .ring');
-      if (loaderArt && loaderFallback) {
-        loaderArt.addEventListener('error', function () {
-          loaderArt.style.display = 'none';
-          loaderFallback.style.display = 'block';
-          console.warn('Booking loader SVG could not be loaded:', loaderArt.currentSrc || loaderArt.src);
-        }, { once: true });
-      }
       var network = document.getElementById('network-status');
       var offlineStartup = document.getElementById('offline-startup');
       var installPrompt = document.getElementById('install-prompt');

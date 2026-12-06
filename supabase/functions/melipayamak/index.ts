@@ -26,6 +26,19 @@ const corsHeaders = {
 
 const DEFAULT_ENDPOINT = "https://rest.payamak-panel.com";
 
+function providerFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const target = new URL(url);
+  if (target.protocol !== "https:" || target.hostname !== "rest.payamak-panel.com" ||
+      (target.port && target.port !== "443")) {
+    throw new Error("sms_provider_endpoint_not_allowed");
+  }
+  return fetch(url, {
+    ...init,
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
+}
+
 function json(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -190,7 +203,7 @@ Deno.serve(async (req: Request) => {
     providerName: String(rawSms.provider_name ?? ""),
     username: String(rawSms.username ?? ""),
     apiKey: String(rawSms.api_key ?? ""),
-    endpoint: String(rawSms.endpoint ?? DEFAULT_ENDPOINT).replace(/\/$/, "") || DEFAULT_ENDPOINT,
+    endpoint: DEFAULT_ENDPOINT,
     isEnabled: rawSms.is_enabled === true,
   };
 
@@ -205,7 +218,7 @@ Deno.serve(async (req: Request) => {
   }
 
   async function shareService(path: string, body: Record<string, unknown>) {
-    const response = await fetch(`${provider.endpoint}/api/ShareService/${path}`, {
+    const response = await providerFetch(`${provider.endpoint}/api/ShareService/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json" },
       body: JSON.stringify({
@@ -270,7 +283,7 @@ Deno.serve(async (req: Request) => {
           recId,
         });
         try {
-          const response = await fetch(`${provider.endpoint}/api/SendSMS/GetDeliveries2`, {
+          const response = await providerFetch(`${provider.endpoint}/api/SendSMS/GetDeliveries2`, {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: form.toString(),

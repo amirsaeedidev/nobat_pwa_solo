@@ -117,7 +117,7 @@ Future<void> main() async {
     client: supabaseClient,
     appointments: appointmentRepository,
     finance: financeRepository,
-    businessId: await tenantScope.businessId,
+    scope: tenantScope,
   );
   // گزارش‌ها نیز از همان مخزن Supabase و داده‌های اصلی مجموعه استفاده می‌کنند.
   final reportsRepository = dashboardRepository;

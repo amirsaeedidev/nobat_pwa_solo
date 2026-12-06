@@ -33,7 +33,6 @@ class SettingsPage extends StatelessWidget {
       _SettingEntry('موقعیت مکانی', 'نقشه، مختصات و آدرس', Icons.location_on_rounded, pal.danger, '/settings/location'),
       _SettingEntry('مدیریت خدمات', 'خدمات، قیمت و زمان‌بندی', Icons.content_cut_rounded, pal.primaryBright, '/services'),
       _SettingEntry('اتصال فرم Cloudflare', 'شناسه اتصال فرم رزرو خارجی', Icons.cloud_outlined, pal.success, '/settings/link'),
-      _SettingEntry('پشتیبان‌گیری', 'نسخه خودکار روزانه و دانلود پشتیبان', Icons.backup_rounded, pal.info, '/settings/backup'),
       _SettingEntry('گزارش فعالیت‌ها', 'ردگیری رویدادهای سیستم', Icons.history_rounded, pal.textSecondary, '/activity'),
     ];
 

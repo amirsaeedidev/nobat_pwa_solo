@@ -714,7 +714,7 @@ Deno.serve(async (req: Request) => {
       const row = result.data;
       const services = (row.appointment_services ?? []) as Json[];
       return json({
-        appointment: {
+        appointments: [{
           reference: String(row.reference),
           starts_at: String(row.starts_at),
           ends_at: String(row.ends_at),
@@ -722,7 +722,7 @@ Deno.serve(async (req: Request) => {
           price_toman: Number(row.price_toman ?? 0),
           service_title: services.map((item) => String(item.title_snapshot ?? "")).filter(Boolean).join("، "),
           duration_minutes: services.reduce((sum, item) => sum + asInt(item.duration_minutes, 0), 0),
-        },
+        }],
       });
     }
 

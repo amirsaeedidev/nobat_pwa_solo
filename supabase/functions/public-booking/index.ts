@@ -160,13 +160,14 @@ interface BusinessContext {
   timezone: string;
   rules: typeof DEFAULT_RULES;
   settings: Json;
+  bookingForm: Json;
 }
 
 // deno-lint-ignore no-explicit-any
 async function resolveBusiness(client: any, slug: string): Promise<BusinessContext | null> {
   const settingsResult = await client
     .from("business_settings")
-    .select("business_id, settings")
+    .select("business_id, settings, booking_form")
     .eq("settings->profile->>public_slug", slug)
     .limit(1)
     .maybeSingle();
@@ -216,6 +217,7 @@ async function resolveBusiness(client: any, slug: string): Promise<BusinessConte
     timezone: String(businessRow.timezone ?? "Asia/Tehran"),
     rules,
     settings,
+    bookingForm: (settingsRow.booking_form ?? {}) as Json,
   };
 }
 
@@ -653,6 +655,9 @@ Deno.serve(async (req: Request) => {
           },
           gallery,
           payment: publicPayment,
+          form: {
+            theme_id: String(business.bookingForm.theme_id ?? "pastel_pink"),
+          },
         },
         services: (servicesResult.data ?? []).map((service) => ({
           ...service,

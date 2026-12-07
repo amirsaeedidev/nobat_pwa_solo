@@ -40,16 +40,18 @@ class SettingsPage extends StatelessWidget {
     return PageScaffold(
       title: 'تنظیمات',
       subtitle: 'پیکربندی کامل مجموعه',
-      icon: HugeIcons.strokeRoundedSettings01,
       actions: [
         if (context.select<SupabaseAuthRepository?, String?>((p) => p?.currentUser?.id) != null)
-          SoftButton(
-            label: 'خروج از حساب',
-            icon: HugeIcons.strokeRoundedLogout01,
+          GestureDetector(
             onTap: () async {
               await context.read<SupabaseAuthRepository>().signOut();
               if (context.mounted) AppToast.show(context, 'از حساب خارج شدید');
             },
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              HugeIcon(icon: HugeIcons.strokeRoundedLogout01, size: 17, color: pal.textPrimary),
+              const SizedBox(width: 6),
+              Text('خروج از حساب', style: TextStyle(fontSize: 11, color: pal.textPrimary)),
+            ]),
           ),
       ],
       child: Column(
@@ -96,7 +98,7 @@ class SettingsPage extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    CountPill(value: context.select<NotificationsProvider, int>((p) => p.unreadCount), icon: HugeIcons.strokeRoundedNotification01),
+                    CountPill(value: context.select<NotificationsProvider, int>((p) => p.unreadCount)),
                     const SizedBox(height: 6),
                     Text('نسخه ۱٫۰٫۰', style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
                   ],
@@ -122,7 +124,17 @@ class SettingsPage extends StatelessWidget {
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
-                            IconTile(icon: item.icon, color: item.color, size: 38, radius: 12),
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: item.color.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: item.color.withValues(alpha: 0.28)),
+                              ),
+                              alignment: Alignment.center,
+                              child: HugeIcon(icon: item.icon, color: item.color, size: 18),
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(

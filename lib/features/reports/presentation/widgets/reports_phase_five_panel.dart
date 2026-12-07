@@ -16,6 +16,7 @@ import '../providers/reports_provider.dart';
 import '../../utils/report_phase_five.dart';
 import '../../utils/report_executive_pdf_export.dart';
 import '../../utils/saved_report_store.dart';
+import 'report_selection_chip.dart';
 
 class ReportsPhaseFivePanel extends StatefulWidget {
   const ReportsPhaseFivePanel({super.key, required this.database, required this.provider, this.exportOnly = false});
@@ -41,17 +42,16 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
   bool _loadingStore = true;
   bool _exporting = false;
 
-  IconData _columnIcon(String column) => switch (column) {
-    'درآمد ناخالص' || 'درآمد' || 'وصول‌شده' => Icons.payments_outlined,
-    'تخفیف' => Icons.discount_outlined,
-    'هزینه' || 'هزینه عمومی' => Icons.account_balance_wallet_outlined,
-    'سود خالص' || 'سهم مجموعه' => Icons.trending_up_rounded,
-    'مطالبات' => Icons.pending_actions_rounded,
-    'نوبت' || 'تکمیل‌شده' || 'لغوشده' || 'عدم مراجعه' => Icons.event_available_outlined,
-    'مشتری یکتا' || 'نرخ بازگشت' => Icons.people_alt_outlined,
-    'میانگین مدت نوبت' => Icons.schedule_rounded,
-    _ => Icons.analytics_outlined,
-  };
+  List<List<dynamic>> _columnIcon(String column) => switch (column) {
+    'درآمد ناخالص' || 'درآمد' || 'وصول‌شده' || 'تخفیف' => HugeIcons.strokeRoundedCash02,
+    'هزینه' || 'هزینه عمومی' => HugeIcons.strokeRoundedWallet01,
+    'سود خالص' || 'سهم مجموعه' => HugeIcons.strokeRoundedChartLineData01,
+    'مطالبات' => HugeIcons.strokeRoundedAppointment01,
+    'نوبت' || 'تکمیل‌شده' || 'لغوشده' || 'عدم مراجعه' => HugeIcons.strokeRoundedAppointment01,
+    'مشتری یکتا' || 'نرخ بازگشت' => HugeIcons.strokeRoundedUser,
+    'میانگین مدت نوبت' => HugeIcons.strokeRoundedCalendar03,
+    _ => HugeIcons.strokeRoundedChartLineData01,
+  };;
 
   @override
   void initState() {
@@ -209,11 +209,16 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
         const SizedBox(height: 8),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final column in _allColumns)
-            FilterChip(
-              avatar: Icon(_columnIcon(column), size: 16),
-              label: Text(column), selected: _columns.contains(column),
-              onSelected: (selected) => setState(() {
-                if (selected) { _columns.add(column); } else if (_columns.length > 1) { _columns.remove(column); }
+            ReportSelectionChip(
+              label: column,
+              icon: _columnIcon(column),
+              selected: _columns.contains(column),
+              onTap: () => setState(() {
+                if (_columns.contains(column)) {
+                  if (_columns.length > 1) _columns.remove(column);
+                } else {
+                  _columns.add(column);
+                }
               }),
             ),
         ]),
@@ -228,7 +233,7 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
                     width: 19, height: 19,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.picture_as_pdf_rounded, size: 23),
+                : const HugeIcon(icon: HugeIcons.strokeRoundedChartLineData01, size: 23),
             label: Text(
               _exporting ? 'در حال آماده‌سازی PDF...' : 'دریافت فایل PDF',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
@@ -349,10 +354,16 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
         const SizedBox(height: 6),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final column in _allColumns)
-            FilterChip(
-              label: Text(column), selected: _columns.contains(column),
-              onSelected: (selected) => setState(() {
-                if (selected) { _columns.add(column); } else if (_columns.length > 1) { _columns.remove(column); }
+            ReportSelectionChip(
+              label: column,
+              icon: _columnIcon(column),
+              selected: _columns.contains(column),
+              onTap: () => setState(() {
+                if (_columns.contains(column)) {
+                  if (_columns.length > 1) _columns.remove(column);
+                } else {
+                  _columns.add(column);
+                }
               }),
             ),
         ]),

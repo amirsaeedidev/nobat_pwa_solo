@@ -172,6 +172,13 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
     final data = _asMap(row?['settings']);
     final profile = _asMap(data['profile']);
     final location = _asMap(data['location']);
+    final payment = _asMap(data['payment']);
+    final gallery = (data['gallery'] as List? ?? const [])
+        .whereType<String>()
+        .map((value) => value.trim())
+        .where((value) => value.startsWith('https://'))
+        .take(12)
+        .toList(growable: false);
 
     // All business identity fields come from the server. Other settings
     // categories are intentionally not loaded or defaulted from demo data.
@@ -193,6 +200,13 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       whatsapp: _string(profile['whatsapp']),
       website: _string(profile['website']),
       publicSlug: _string(profile['public_slug']),
+      galleryUrls: gallery,
+      paymentEnabled: payment['enabled'] == true,
+      bankName: _string(payment['bank_name']),
+      accountHolder: _string(payment['account_holder']),
+      cardNumber: _string(payment['card_number']),
+      sheba: _string(payment['sheba']),
+      paymentInstructions: _string(payment['instructions']),
       currency: _string(profile['currency']).isEmpty
           ? 'تومان'
           : _string(profile['currency']),
@@ -286,6 +300,15 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'latitude': settings.latitude,
           'longitude': settings.longitude,
           'image_url': settings.locationImageUrl,
+        },
+        'gallery': settings.galleryUrls,
+        'payment': {
+          'enabled': settings.paymentEnabled,
+          'bank_name': settings.bankName,
+          'account_holder': settings.accountHolder,
+          'card_number': settings.cardNumber,
+          'sheba': settings.sheba,
+          'instructions': settings.paymentInstructions,
         },
       },
     });

@@ -5,6 +5,7 @@ class Service {
     required this.title,
     this.description = '',
     required this.price,
+    this.depositToman = 0,
     required this.durationMinutes,
     this.bufferMinutes = 5,
     this.prepMinutes = 0,
@@ -27,6 +28,8 @@ class Service {
   final String title;
   final String description;
   final num price;
+  /// بیعانه‌ای که مشتری هنگام رزرو آنلاین باید پرداخت کند.
+  final num depositToman;
   /// هزینه مستقیم هر بار ارائه خدمت؛ null یعنی هزینه ثبت نشده است.
   final num? directCost;
   final int durationMinutes;
@@ -64,6 +67,7 @@ class Service {
     String? title,
     String? description,
     num? price,
+    num? depositToman,
     num? directCost,
     bool clearDirectCost = false,
     int? durationMinutes,
@@ -91,6 +95,7 @@ class Service {
       title: title ?? this.title,
       description: description ?? this.description,
       price: price ?? this.price,
+      depositToman: depositToman ?? this.depositToman,
       directCost: clearDirectCost ? null : (directCost ?? this.directCost),
       durationMinutes: durationMinutes ?? this.durationMinutes,
       bufferMinutes: bufferMinutes ?? this.bufferMinutes,
@@ -115,6 +120,7 @@ class Service {
         'title': title,
         'description': description,
         'price': price,
+        'deposit_toman': depositToman,
         'direct_cost': directCost,
         'duration_minutes': durationMinutes,
         'buffer_minutes': bufferMinutes,
@@ -138,6 +144,7 @@ class Service {
         title: json['title'] as String? ?? '',
         description: json['description'] as String? ?? '',
         price: json['price'] as num? ?? 0,
+        depositToman: json['deposit_toman'] as num? ?? 0,
         directCost: json['direct_cost'] as num?,
         durationMinutes: (json['duration_minutes'] as num?)?.toInt() ?? 30,
         bufferMinutes: (json['buffer_minutes'] as num?)?.toInt() ?? 5,

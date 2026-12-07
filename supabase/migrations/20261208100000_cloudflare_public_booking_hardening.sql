@@ -211,3 +211,79 @@ grant execute on function public.create_public_booking(
 
 create index if not exists public_booking_rate_limits_updated_idx
   on public.public_booking_rate_limits(updated_at);
+
+
+-- Extend the existing profile RPC without dropping its invoker/RLS behavior.
+create or replace function public.save_business_profile(
+  p_business_id uuid,
+  p_name text,
+  p_settings jsonb
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+declare
+  v_profile jsonb;
+  v_location jsonb;
+  v_gallery jsonb;
+  v_payment jsonb;
+  v_payload jsonb;
+begin
+  if p_business_id is null
+     or p_name is null
+     or length(btrim(p_name)) not between 1 and 160
+     or p_settings is null
+     or jsonb_typeof(p_settings) <> 'object' then
+    raise exception 'Invalid business profile payload';
+  end if;
+
+  v_profile := coalesce(p_settings->'profile', '{}'::jsonb);
+  v_location := coalesce(p_settings->'location', '{}'::jsonb);
+  v_gallery := coalesce(p_settings->'gallery', '[]'::jsonb);
+  v_payment := coalesce(p_settings->'payment', '{}'::jsonb);
+
+  if jsonb_typeof(v_profile) <> 'object'
+     or jsonb_typeof(v_location) <> 'object'
+     or jsonb_typeof(v_gallery) <> 'array'
+     or jsonb_array_length(v_gallery) > 12
+     or jsonb_typeof(v_payment) <> 'object' then
+    raise exception 'Invalid public booking profile sections';
+  end if;
+
+  update public.businesses
+     set name = btrim(p_name),
+         updated_at = now()
+   where id = p_business_id;
+
+  if not found then
+    raise exception 'Business not found or update is not permitted';
+  end if;
+
+  v_payload := jsonb_build_object(
+    'profile', v_profile,
+    'location', v_location,
+    'gallery', v_gallery,
+    'payment', v_payment
+  );
+
+  insert into public.business_settings (
+    business_id, settings, created_by, updated_by, created_at, updated_at
+  ) values (
+    p_business_id,
+    v_payload,
+    (select auth.uid()),
+    (select auth.uid()),
+    now(),
+    now()
+  )
+  on conflict (business_id) do update
+    set settings = public.business_settings.settings || excluded.settings,
+        updated_by = (select auth.uid()),
+        updated_at = now();
+end;
+$function$;
+
+revoke all on function public.save_business_profile(uuid, text, jsonb) from public, anon;
+grant execute on function public.save_business_profile(uuid, text, jsonb) to authenticated;

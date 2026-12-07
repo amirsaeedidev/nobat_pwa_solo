@@ -30,7 +30,7 @@ declare
   v_count integer;
   v_now timestamptz := now();
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
     raise exception 'SERVICE_ROLE_REQUIRED' using errcode = '42501';
   end if;
   if p_key_hash !~ '^[a-f0-9]{64}$'
@@ -99,7 +99,7 @@ as $function$
 declare
   v_existing_conflict boolean;
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
     raise exception 'SERVICE_ROLE_REQUIRED' using errcode = '42501';
   end if;
 

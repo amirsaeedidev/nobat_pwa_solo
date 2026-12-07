@@ -1,0 +1,31 @@
+name: Public booking Edge Function check
+
+on:
+  push:
+    branches:
+      - cloudflare-form-integration
+    paths:
+      - "supabase/functions/public-booking/**"
+      - ".github/workflows/public-booking-check.yml"
+  pull_request:
+    branches:
+      - cloudflare-form-integration
+    paths:
+      - "supabase/functions/public-booking/**"
+      - ".github/workflows/public-booking-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check public booking function
+        run: deno check supabase/functions/public-booking/index.ts

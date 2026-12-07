@@ -348,3 +348,6 @@ revoke all on function public.save_service_catalog_item_with_deposit(uuid,uuid,j
   from public, anon;
 grant execute on function public.save_service_catalog_item_with_deposit(uuid,uuid,jsonb,jsonb)
   to authenticated;
+
+
+notify pgrst, 'reload schema';

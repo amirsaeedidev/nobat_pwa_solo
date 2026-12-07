@@ -775,17 +775,18 @@ Deno.serve(async (req: Request) => {
         return error("booking_failed", 500);
       }
 
-      const receiptId = receiptImage ? await client
-        .from("appointment_receipts")
-        .select("id")
-        .eq("business_id", business.businessId)
-        .eq("appointment_id", appointmentId)
-        .maybeSingle() : { data: null, error: null };
-      const payload = await loadAppointmentPayload(client, appointmentId);
       return json({
-        appointment: payload,
-        receipt: receiptId?.data?.id ? { id: String(receiptId.data.id), status: "pending" } : null,
-        requires_receipt_review: Boolean(receiptId?.data?.id),
+        appointment: {
+          reference,
+          starts_at: match.starts_at,
+          ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
+          status: bookingStatus,
+          price_toman: availability.price_toman,
+          service_title: String(service.title ?? ""),
+          duration_minutes: availability.duration_minutes,
+        },
+        receipt: receiptImage ? { status: "pending" } : null,
+        requires_receipt_review: Boolean(receiptImage),
         deposit_toman: depositToman,
       });
     }

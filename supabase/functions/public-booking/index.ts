@@ -713,7 +713,8 @@ Deno.serve(async (req: Request) => {
       if (!service) return error("service_not_found");
       const depositToman = Math.max(0, Number(availability.deposit_toman ?? 0));
       const payment = (business.settings.payment ?? (business.settings.profile as Json | undefined)?.payment ?? {}) as Json;
-      if (depositToman > 0 && (payment.enabled !== true || !receiptImage)) {
+      const paymentConfigured = Boolean(String(payment.card_number ?? "").trim() || String(payment.sheba ?? "").trim());
+      if (depositToman > 0 && (payment.enabled !== true || !paymentConfigured || !receiptImage)) {
         return error("deposit_receipt_required", 422);
       }
 

@@ -712,6 +712,9 @@ Deno.serve(async (req: Request) => {
       const service = await serviceRow(client, business, serviceId);
       if (!service) return error("service_not_found");
       const depositToman = Math.max(0, Number(availability.deposit_toman ?? 0));
+      if (depositToman > Number(availability.price_toman ?? 0)) {
+        return error("deposit_exceeds_service_price", 422);
+      }
       const payment = (business.settings.payment ?? (business.settings.profile as Json | undefined)?.payment ?? {}) as Json;
       const cardDigits = String(payment.card_number ?? "").replace(/\D/g, "");
       const normalizedSheba = String(payment.sheba ?? "").replace(/\s/g, "").toUpperCase();

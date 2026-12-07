@@ -40,6 +40,7 @@ class SettingsPage extends StatelessWidget {
     return PageScaffold(
       title: 'تنظیمات',
       subtitle: 'پیکربندی کامل مجموعه',
+      bottomContentPadding: 104,
       actions: [
         if (context.select<SupabaseAuthRepository?, String?>((p) => p?.currentUser?.id) != null)
           GestureDetector(

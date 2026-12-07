@@ -736,7 +736,8 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      const bookingStatus = receiptImage || business.rules.require_confirmation ? "pending" : "confirmed";
+      const bookingStatus = receiptImage || business.rules.require_confirmation ||
+        asBool(service.requires_confirmation, false) ? "pending" : "confirmed";
       const rpcResult = await client.rpc("create_public_booking", {
         p_business_id: business.businessId,
         p_customer_id: customer.id,
@@ -754,7 +755,7 @@ Deno.serve(async (req: Request) => {
         p_service_category: String(service.category ?? ""),
         p_service_description: String(service.description ?? ""),
         p_service_duration: availability.duration_minutes,
-        p_service_price_toman: availability.price_toman,
+        p_service_price_toman: Number(service.price_toman ?? availability.price_toman),
         p_receipt_path: receiptPath,
         p_receipt_mime_type: receiptImage?.mimeType ?? null,
         p_receipt_size: receiptImage?.bytes.length ?? null,

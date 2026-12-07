@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -24,27 +25,27 @@ class SettingsPage extends StatelessWidget {
     final business = settings.settings;
 
     final items = <_SettingEntry>[
-      _SettingEntry('تعویض تم', 'انتخاب تم کلی برنامه و تم مستقل فرم‌ها', Icons.palette_rounded, pal.primaryBright, '/settings/appearance'),
-      _SettingEntry('اطلاعات مجموعه', 'نام، تماس، آدرس و شبکه‌های اجتماعی', Icons.storefront_rounded, pal.primaryBright, '/settings/business'),
-      _SettingEntry('ساعات کاری و تعطیلات', 'مدیریت شیفت‌ها و روزهای تعطیل', Icons.schedule_rounded, pal.accentGlow, '/settings/hours'),
-      _SettingEntry('قواعد رزرو', 'تنظیمات فرم رزرو آنلاین', Icons.rule_rounded, pal.success, '/settings/rules'),
-      _SettingEntry('تنظیمات پیامک', 'پنل پیامک، قالب‌ها و یادآوری', Icons.sms_rounded, pal.purple, '/sms/settings'),
-      _SettingEntry('اطلاع‌رسانی', 'پیامک‌های خودکار و زمان‌بندی', Icons.notifications_active_outlined, pal.warning, '/settings/notifications'),
-      _SettingEntry('موقعیت مکانی', 'نقشه، مختصات و آدرس', Icons.location_on_rounded, pal.danger, '/settings/location'),
-      _SettingEntry('مدیریت خدمات', 'خدمات، قیمت و زمان‌بندی', Icons.content_cut_rounded, pal.primaryBright, '/services'),
-      _SettingEntry('اتصال فرم Cloudflare', 'شناسه اتصال فرم رزرو خارجی', Icons.cloud_outlined, pal.success, '/settings/link'),
-      _SettingEntry('گزارش فعالیت‌ها', 'ردگیری رویدادهای سیستم', Icons.history_rounded, pal.textSecondary, '/activity'),
+      _SettingEntry('تعویض تم', 'انتخاب تم کلی برنامه و تم مستقل فرم‌ها', HugeIcons.strokeRoundedPaintBrush01, pal.primaryBright, '/settings/appearance'),
+      _SettingEntry('اطلاعات مجموعه', 'نام، تماس، آدرس و شبکه‌های اجتماعی', HugeIcons.strokeRoundedStore01, pal.primaryBright, '/settings/business'),
+      _SettingEntry('ساعات کاری و تعطیلات', 'مدیریت شیفت‌ها و روزهای تعطیل', HugeIcons.strokeRoundedClock01, pal.accentGlow, '/settings/hours'),
+      _SettingEntry('قواعد رزرو', 'تنظیمات فرم رزرو آنلاین', HugeIcons.strokeRoundedSettings02, pal.success, '/settings/rules'),
+      _SettingEntry('تنظیمات پیامک', 'پنل پیامک، قالب‌ها و یادآوری', HugeIcons.strokeRoundedMessage01, pal.purple, '/sms/settings'),
+      _SettingEntry('اطلاع‌رسانی', 'پیامک‌های خودکار و زمان‌بندی', HugeIcons.strokeRoundedNotification01, pal.warning, '/settings/notifications'),
+      _SettingEntry('موقعیت مکانی', 'نقشه، مختصات و آدرس', HugeIcons.strokeRoundedLocation01, pal.danger, '/settings/location'),
+      _SettingEntry('مدیریت خدمات', 'خدمات، قیمت و زمان‌بندی', HugeIcons.strokeRoundedScissor, pal.primaryBright, '/services'),
+      _SettingEntry('اتصال فرم Cloudflare', 'شناسه اتصال فرم رزرو خارجی', HugeIcons.strokeRoundedCloud, pal.success, '/settings/link'),
+      _SettingEntry('گزارش فعالیت‌ها', 'ردگیری رویدادهای سیستم', HugeIcons.strokeRoundedActivity01, pal.textSecondary, '/activity'),
     ];
 
     return PageScaffold(
       title: 'تنظیمات',
       subtitle: 'پیکربندی کامل مجموعه',
-      icon: Icons.settings_rounded,
+      icon: HugeIcons.strokeRoundedSettings01,
       actions: [
         if (context.select<SupabaseAuthRepository?, String?>((p) => p?.currentUser?.id) != null)
           SoftButton(
             label: 'خروج از حساب',
-            icon: Icons.logout_rounded,
+            icon: HugeIcons.strokeRoundedLogout01,
             onTap: () async {
               await context.read<SupabaseAuthRepository>().signOut();
               if (context.mounted) AppToast.show(context, 'از حساب خارج شدید');
@@ -79,7 +80,7 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          Icon(Icons.verified_rounded, size: 12, color: pal.success),
+                          HugeIcon(icon: HugeIcons.strokeRoundedCheckmarkCircle02, size: 12, color: pal.success),
                           const SizedBox(width: 4),
                           Expanded(child: Text(
                             'پنل پیامک: ${settings.smsProvider.status.label}',
@@ -95,7 +96,7 @@ class SettingsPage extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    CountPill(value: context.select<NotificationsProvider, int>((p) => p.unreadCount), icon: Icons.notifications_none_rounded),
+                    CountPill(value: context.select<NotificationsProvider, int>((p) => p.unreadCount), icon: HugeIcons.strokeRoundedNotification01),
                     const SizedBox(height: 6),
                     Text('نسخه ۱٫۰٫۰', style: TextStyle(fontSize: 9.5, color: pal.textMuted)),
                   ],
@@ -144,7 +145,7 @@ class SettingsPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            Icon(Icons.chevron_left_rounded, size: 18, color: pal.textMuted),
+                            HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, size: 18, color: pal.textMuted),
                           ],
                         ),
                       ),
@@ -164,7 +165,7 @@ class _SettingEntry {
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final Color color;
   final String route;
 }

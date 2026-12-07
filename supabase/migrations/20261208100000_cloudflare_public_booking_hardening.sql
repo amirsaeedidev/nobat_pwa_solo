@@ -297,21 +297,37 @@ revoke all on function public.save_business_profile(uuid, text, jsonb) from publ
 grant execute on function public.save_business_profile(uuid, text, jsonb) to authenticated;
 
 
--- Keep service deposits editable through the same atomic catalog workflow.
-do $constraint$
+-- Enforce deposit <= price at transaction commit. The service catalog RPC
+-- updates price and deposit in separate statements inside one transaction.
+create or replace function public.check_service_deposit_within_price()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+declare
+  v_price bigint;
+  v_deposit bigint;
 begin
-  if not exists (
-    select 1 from pg_constraint
-    where conrelid = 'public.services'::regclass
-      and conname = 'services_deposit_not_above_price_check'
-  ) then
-    alter table public.services
-      add constraint services_deposit_not_above_price_check
-      check (deposit_toman <= price_toman);
-  end if;
-end;
-$constraint$;
+  select s.price_toman, s.deposit_toman
+    into v_price, v_deposit
+    from public.services s
+   where s.id = new.id and s.business_id = new.business_id;
 
+  if found and v_deposit > v_price then
+    raise exception 'SERVICE_DEPOSIT_OUT_OF_RANGE' using errcode = '23514';
+  end if;
+  return null;
+end;
+$function$;
+
+drop trigger if exists services_deposit_within_price on public.services;
+create constraint trigger services_deposit_within_price
+after insert or update of price_toman, deposit_toman on public.services
+deferrable initially deferred
+for each row execute function public.check_service_deposit_within_price();
+
+-- Keep service deposits editable through the same atomic catalog workflow.
 create or replace function public.save_service_catalog_item_with_deposit(
   p_business_id uuid,
   p_service_id uuid,
@@ -358,7 +374,6 @@ grant execute on function public.save_service_catalog_item_with_deposit(uuid,uui
   to authenticated;
 
 
-notify pgrst, 'reload schema';
 
 
 -- Keep the public booking theme on an explicit allowlist.
@@ -400,3 +415,6 @@ $function$;
 
 revoke all on function public.save_business_booking_form(uuid, jsonb) from public, anon;
 grant execute on function public.save_business_booking_form(uuid, jsonb) to authenticated;
+
+
+notify pgrst, 'reload schema';

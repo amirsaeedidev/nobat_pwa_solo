@@ -51,7 +51,7 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
     'مشتری یکتا' || 'نرخ بازگشت' => HugeIcons.strokeRoundedUser,
     'میانگین مدت نوبت' => HugeIcons.strokeRoundedCalendar03,
     _ => HugeIcons.strokeRoundedChartLineData01,
-  };;
+  };
 
   @override
   void initState() {

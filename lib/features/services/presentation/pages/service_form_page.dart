@@ -32,6 +32,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _price = TextEditingController();
+  final _depositToman = TextEditingController(text: '0');
   final _directCost = TextEditingController();
   final _imageUrl = TextEditingController();
   final _discountPrice = TextEditingController();
@@ -64,6 +65,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
         _title.text = service.title;
         _description.text = service.description;
         _price.text = service.price.toString();
+        _depositToman.text = service.depositToman.toString();
         _directCost.text = service.directCost?.toString() ?? '';
         _imageUrl.text = service.imageUrl ?? '';
         _discountPrice.text = service.discountPrice?.toString() ?? '';
@@ -86,6 +88,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     _title.dispose();
     _description.dispose();
     _price.dispose();
+    _depositToman.dispose();
     _directCost.dispose();
     _imageUrl.dispose();
     _discountPrice.dispose();
@@ -151,6 +154,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       title: _title.text.trim(),
       description: _description.text.trim(),
       price: num.tryParse(FaNum.toLatin(_price.text)) ?? 0,
+      depositToman: num.tryParse(FaNum.toLatin(_depositToman.text)) ?? 0,
       directCost: _directCost.text.trim().isEmpty ? null : num.tryParse(FaNum.toLatin(_directCost.text)),
       clearDirectCost: _directCost.text.trim().isEmpty,
       imageUrl: _imageUrl.text.trim().isEmpty ? null : _imageUrl.text.trim(),
@@ -256,6 +260,23 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 12),
+                      AppTextField(
+                        controller: _depositToman,
+                        label: 'بیعانه رزرو آنلاین (تومان)',
+                        hint: '۰ یعنی بدون بیعانه',
+                        icon: Icons.payments_outlined,
+                        keyboardType: TextInputType.number,
+                        numericFa: true,
+                        helper: 'اگر بیشتر از صفر باشد، مشتری باید پیش از ثبت نهایی نوبت رسید پرداخت بارگذاری کند.',
+                        validator: (value) {
+                          final amount = num.tryParse(FaNum.toLatin(value ?? '0'));
+                          if (amount == null || amount < 0 || amount > (num.tryParse(FaNum.toLatin(_price.text)) ?? 0)) {
+                            return 'بیعانه باید بین صفر و قیمت خدمت باشد.';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 12),
                       Row(

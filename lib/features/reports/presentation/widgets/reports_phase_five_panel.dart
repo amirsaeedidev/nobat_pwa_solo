@@ -43,13 +43,14 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
   bool _exporting = false;
 
   List<List<dynamic>> _columnIcon(String column) => switch (column) {
-    'درآمد ناخالص' || 'درآمد' || 'وصول‌شده' || 'تخفیف' => HugeIcons.strokeRoundedCash02,
+    'درآمد ناخالص' || 'درآمد' || 'وصول‌شده' => HugeIcons.strokeRoundedCash02,
+    'تخفیف' => HugeIcons.strokeRoundedDiscount,
     'هزینه' || 'هزینه عمومی' => HugeIcons.strokeRoundedWallet01,
     'سود خالص' || 'سهم مجموعه' => HugeIcons.strokeRoundedChartLineData01,
     'مطالبات' => HugeIcons.strokeRoundedAppointment01,
     'نوبت' || 'تکمیل‌شده' || 'لغوشده' || 'عدم مراجعه' => HugeIcons.strokeRoundedAppointment01,
     'مشتری یکتا' || 'نرخ بازگشت' => HugeIcons.strokeRoundedUser,
-    'میانگین مدت نوبت' => HugeIcons.strokeRoundedCalendar03,
+    'میانگین مدت نوبت' => HugeIcons.strokeRoundedClock01,
     _ => HugeIcons.strokeRoundedChartLineData01,
   };
 

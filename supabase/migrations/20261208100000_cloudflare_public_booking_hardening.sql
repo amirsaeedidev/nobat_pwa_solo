@@ -107,7 +107,7 @@ begin
      or p_appointment_id is null or p_created_by is null or p_service_id is null
      or p_starts_at is null or p_ends_at is null or p_starts_at >= p_ends_at
      or p_status not in ('pending','confirmed')
-     or p_price_toman < 0 or p_service_price_toman < 0
+     or p_price_toman < 0 or p_service_price_toman < p_price_toman
      or p_service_duration < 1 or p_service_duration > 1440
      or length(trim(coalesce(p_reference,''))) not between 1 and 64 then
     raise exception 'INVALID_PUBLIC_BOOKING_PAYLOAD' using errcode = '22023';
@@ -184,8 +184,9 @@ begin
     commission_rate_bps_snapshot,fixed_commission_amount_toman_snapshot
   ) values (
     p_business_id,p_appointment_id,p_service_id,coalesce(p_service_title,''),
-    p_service_duration,p_service_price_toman,0,coalesce(p_service_category,''),
-    coalesce(p_service_description,''),p_service_price_toman,0,0,0
+    p_service_duration,p_price_toman,0,coalesce(p_service_category,''),
+    coalesce(p_service_description,''),p_service_price_toman,
+    greatest(p_service_price_toman-p_price_toman,0),0,0
   );
 
   if p_receipt_path is not null then

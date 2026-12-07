@@ -42,6 +42,7 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
       title: row['title'] as String? ?? '',
       description: row['description'] as String? ?? '',
       price: row['price_toman'] as num? ?? 0,
+      depositToman: row['deposit_toman'] as num? ?? 0,
       directCost: row['direct_cost_toman'] as num?,
       durationMinutes: (row['duration_minutes'] as num? ?? 30).toInt(),
       bufferMinutes: (row['buffer_minutes'] as num? ?? 0).toInt(),
@@ -69,7 +70,7 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
     var request = client
         .from('services')
         .select(
-          'id,title,category,description,duration_minutes,price_toman,is_active,'
+          'id,title,category,description,duration_minutes,price_toman,deposit_toman,is_active,'
           'sort_order,direct_cost_toman,image_url,discount_price_toman,'
           'discount_starts_on,discount_ends_on,prep_minutes,buffer_minutes,'
           'max_per_day,advance_days,requires_confirmation,archived_at,'
@@ -95,7 +96,7 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
     final row = await client
         .from('services')
         .select(
-          'id,title,category,description,duration_minutes,price_toman,is_active,'
+          'id,title,category,description,duration_minutes,price_toman,deposit_toman,is_active,'
           'sort_order,direct_cost_toman,image_url,discount_price_toman,'
           'discount_starts_on,discount_ends_on,prep_minutes,buffer_minutes,'
           'max_per_day,advance_days,requires_confirmation,archived_at,'
@@ -113,6 +114,7 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
         'description': service.description.trim(),
         'duration_minutes': service.durationMinutes,
         'price_toman': service.price.round(),
+        'deposit_toman': service.depositToman.round(),
         'is_active': service.isActive,
         'sort_order': service.order,
         'direct_cost_toman': service.directCost?.round(),
@@ -145,7 +147,7 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
   }) async {
     final businessId = await _businessId;
     final result = await client.rpc(
-      'save_service_catalog_item',
+      'save_service_catalog_item_with_deposit',
       params: {
         'p_business_id': businessId,
         'p_service_id': serviceId,

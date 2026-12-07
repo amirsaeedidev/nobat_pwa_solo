@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
+import '../../../../core/utils/fa_num.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -235,8 +236,8 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                       AppToast.show(context, 'گالری باید حداکثر ۱۲ آدرس معتبر HTTPS داشته باشد.', success: false);
                       return;
                     }
-                    final normalizedCard = _cardNumber.text.replaceAll(RegExp(r'\D'), '');
-                    final normalizedSheba = _sheba.text.replaceAll(RegExp(r'\s'), '').toUpperCase();
+                    final normalizedCard = FaNum.toLatin(_cardNumber.text).replaceAll(RegExp(r'\D'), '');
+                    final normalizedSheba = FaNum.toLatin(_sheba.text).replaceAll(RegExp(r'\s'), '').toUpperCase();
                     final validCard = normalizedCard.length == 16;
                     final validSheba = RegExp(r'^IR\d{24}                      AppToast.show(context, 'برای فعال‌سازی پرداخت، نام صاحب حساب و شماره کارت ۱۶ رقمی یا شبای معتبر وارد کن.', success: false);
                       return;
@@ -249,8 +250,8 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                           paymentEnabled: _paymentEnabled,
                           bankName: _bankName.text.trim(),
                           accountHolder: _accountHolder.text.trim(),
-                          cardNumber: _cardNumber.text.replaceAll(RegExp(r'\s'), ''),
-                          sheba: _sheba.text.replaceAll(RegExp(r'\s'), '').toUpperCase(),
+                          cardNumber: FaNum.toLatin(_cardNumber.text).replaceAll(RegExp(r'\s'), ''),
+                          sheba: FaNum.toLatin(_sheba.text).replaceAll(RegExp(r'\s'), '').toUpperCase(),
                           paymentInstructions: _paymentInstructions.text.trim(),
                         ),
                         logTitle: 'به‌روزرسانی فرم رزرو Cloudflare',

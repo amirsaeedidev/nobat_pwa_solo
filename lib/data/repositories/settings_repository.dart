@@ -8,6 +8,8 @@ abstract class SettingsRepository {
 
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription});
 
+  Future<void> saveBookingFormTheme(String themeId);
+
   Future<String> uploadLocationImage(Uint8List bytes, String extension);
 
   Future<String> uploadGalleryImage(Uint8List bytes, String extension);
@@ -23,6 +25,9 @@ class MockSettingsRepository implements SettingsRepository {
     await _db.delay(120);
     return _db.settings;
   }
+
+  @override
+  Future<void> saveBookingFormTheme(String themeId) async {}
 
   @override
   Future<String> uploadLocationImage(Uint8List bytes, String extension) async => '';

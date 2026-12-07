@@ -62,6 +62,7 @@ class _BookingRulesPageState extends State<BookingRulesPage> {
       subtitle: 'تنظیمات فرم رزرو مشتری',
       icon: Icons.rule_rounded,
       showBackButton: true,
+      bottomContentPadding: 104,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

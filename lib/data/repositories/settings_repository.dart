@@ -9,6 +9,8 @@ abstract class SettingsRepository {
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription});
 
   Future<String> uploadLocationImage(Uint8List bytes, String extension);
+
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension);
 }
 
 class MockSettingsRepository implements SettingsRepository {
@@ -24,6 +26,9 @@ class MockSettingsRepository implements SettingsRepository {
 
   @override
   Future<String> uploadLocationImage(Uint8List bytes, String extension) async => '';
+
+  @override
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension) async => '';
 
   @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {

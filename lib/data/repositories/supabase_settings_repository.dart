@@ -271,6 +271,31 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
   }
 
   @override
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension) async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (!['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw ArgumentError('فرمت تصویر گالری باید PNG، JPG یا WEBP باشد.');
+    }
+    if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
+      throw ArgumentError('حجم تصویر گالری باید حداکثر ۵ مگابایت باشد.');
+    }
+    final contentType = switch (ext) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'image/webp',
+    };
+    final objectPath = '$businessId/gallery/${DateTime.now().microsecondsSinceEpoch}.$ext';
+    await _client.storage.from('business-logos').uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
+    );
+    return _client.storage.from('business-logos').getPublicUrl(objectPath);
+  }
+
+  @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     final business = await _activeBusiness();
     await _client.rpc('save_business_profile', params: {

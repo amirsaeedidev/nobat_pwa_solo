@@ -165,11 +165,12 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
     final businessId = business['id'] as String;
     final row = await _client
         .from('business_settings')
-        .select('settings')
+        .select('settings,booking_form')
         .eq('business_id', businessId)
         .maybeSingle();
 
     final data = _asMap(row?['settings']);
+    final bookingForm = _asMap(row?['booking_form']);
     final profile = _asMap(data['profile']);
     final location = _asMap(data['location']);
     final payment = _asMap(data['payment']);
@@ -200,6 +201,9 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       whatsapp: _string(profile['whatsapp']),
       website: _string(profile['website']),
       publicSlug: _string(profile['public_slug']),
+      bookingFormThemeId: _string(bookingForm['theme_id']).isEmpty
+          ? 'pastel_pink'
+          : _string(bookingForm['theme_id']),
       galleryUrls: gallery,
       paymentEnabled: payment['enabled'] == true,
       bankName: _string(payment['bank_name']),
@@ -268,6 +272,19 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       fileOptions: FileOptions(contentType: contentType, upsert: true),
     );
     return _client.storage.from('business-logos').getPublicUrl(objectPath);
+  }
+
+  @override
+  Future<void> saveBookingFormTheme(String themeId) async {
+    const allowed = {'pastel_pink', 'cream_brown', 'white'};
+    if (!allowed.contains(themeId)) {
+      throw ArgumentError('تم فرم انتخاب‌شده معتبر نیست.');
+    }
+    final business = await _activeBusiness();
+    await _client.rpc('save_business_booking_form', params: {
+      'p_business_id': business['id'],
+      'p_booking_form': {'theme_id': themeId},
+    });
   }
 
   @override

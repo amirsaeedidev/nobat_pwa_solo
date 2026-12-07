@@ -41,17 +41,55 @@ const DEFAULT_RULES = {
   slot_interval_minutes: 15,
 };
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + 60_000 });
+async function consumeRateLimit(client: any, ip: string, slug: string, action: string): Promise<boolean> {
+  const limits: Record<string, number> = { catalog: 60, slots: 90, book: 5, lookup: 8 };
+  const keyHash = await sha256Hex(`${slug}:${action}:${ip || "unknown"}`);
+  const result = await client.rpc("consume_public_booking_rate_limit", {
+    p_key_hash: keyHash,
+    p_limit: limits[action] ?? 30,
+    p_window_seconds: 60,
+  });
+  if (result.error) {
+    console.error("public-booking rate limit check failed", result.error);
+    return false; // Fail closed when abuse protection is unavailable.
+  }
+  return result.data === true;
+}
+
+async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? "";
+  if (!secret || !token || token.length > 2048) return false;
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    if (remoteIp && remoteIp !== "unknown") body.set("remoteip", remoteIp);
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    if (!response.ok) return false;
+    const result = await response.json();
+    return result.success === true;
+  } catch (verificationError) {
+    console.error("Turnstile verification unavailable", verificationError);
     return false;
   }
-  bucket.count += 1;
-  return bucket.count > 60;
+}
+
+function safeHttpsUrl(value: unknown): string | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 function json(body: Json, status = 200): Response {
@@ -240,7 +278,7 @@ async function serviceRow(client: any, business: BusinessContext, serviceId: str
   const result = await client
     .from("services")
     .select(
-      "id, title, description, category, duration_minutes, price_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, direct_cost_toman",
+      "id, title, description, category, duration_minutes, price_toman, discount_price_toman, discount_starts_on, discount_ends_on, deposit_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, direct_cost_toman",
     )
     .eq("business_id", business.businessId)
     .eq("id", serviceId)
@@ -358,9 +396,17 @@ async function buildSlots(client: any, business: BusinessContext, serviceId: str
   }
   slots.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 
+  const date = dateIso;
+  const discountStart = service.discount_starts_on ? String(service.discount_starts_on) : null;
+  const discountEnd = service.discount_ends_on ? String(service.discount_ends_on) : null;
+  const hasDiscount = service.discount_price_toman !== null &&
+    service.discount_price_toman !== undefined &&
+    (!discountStart || date >= discountStart) &&
+    (!discountEnd || date <= discountEnd);
   return {
     duration_minutes: duration,
-    price_toman: Number(service.price_toman ?? 0),
+    price_toman: Number(hasDiscount ? service.discount_price_toman : service.price_toman ?? 0),
+    deposit_toman: Math.max(0, Number(service.deposit_toman ?? 0)),
     slot_interval_minutes: interval,
     slots,
     holiday_title: null,
@@ -517,13 +563,13 @@ Deno.serve(async (req: Request) => {
   const contentLength = Number(req.headers.get("content-length") ?? 0);
   if (req.method === "POST" && contentLength > 8_000_000) return error("request_too_large", 413);
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) return error("rate_limit_exceeded", 429);
-
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    req.headers.get("cf-connecting-ip")?.trim() ?? "unknown";
   const url = new URL(req.url);
   const action = url.searchParams.get("action") ?? "";
   const slug = (url.searchParams.get("slug") ?? "").trim();
   if (!slug) return error("public_booking_not_found", 404);
+  if (!["catalog", "slots", "book", "lookup"].includes(action)) return error("invalid_request", 404);
 
   const client = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -532,6 +578,19 @@ Deno.serve(async (req: Request) => {
   );
 
   try {
+    if (!await consumeRateLimit(client, ip, slug, action)) return error("rate_limit_exceeded", 429);
+
+    let requestBody: Json = {};
+    if (action === "book" && req.method === "POST") {
+      requestBody = (await req.json().catch(() => ({}))) as Json;
+      const token = String(requestBody.turnstile_token ?? "");
+      if (!await verifyTurnstile(token, ip)) return error("human_verification_failed", 403);
+    }
+    if (action === "lookup") {
+      const token = url.searchParams.get("turnstile_token") ?? "";
+      if (!await verifyTurnstile(token, ip)) return error("human_verification_failed", 403);
+    }
+
     const business = await resolveBusiness(client, slug);
     if (!business) return error("public_booking_not_found", 404);
 
@@ -540,7 +599,7 @@ Deno.serve(async (req: Request) => {
       const servicesResult = await client
         .from("services")
         .select(
-          "id, title, description, category, duration_minutes, price_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, sort_order",
+          "id, title, description, category, duration_minutes, price_toman, discount_price_toman, discount_starts_on, discount_ends_on, deposit_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, sort_order",
         )
         .eq("business_id", business.businessId)
         .eq("is_active", true)
@@ -550,9 +609,45 @@ Deno.serve(async (req: Request) => {
         console.error("public-booking catalog failed", servicesResult.error);
         return error("catalog_failed", 500);
       }
+      const profile = (business.settings.profile ?? {}) as Json;
+      const location = (business.settings.location ?? {}) as Json;
+      const payment = (business.settings.payment ?? profile.payment ?? {}) as Json;
+      const galleryRaw = Array.isArray(business.settings.gallery)
+        ? business.settings.gallery
+        : Array.isArray(profile.gallery) ? profile.gallery : [];
+      const gallery = galleryRaw
+        .map((item) => safeHttpsUrl(typeof item === "string" ? item : (item as Json).url))
+        .filter((item): item is string => Boolean(item))
+        .slice(0, 12);
+      const publicPayment = {
+        enabled: payment.enabled === true,
+        bank_name: String(payment.bank_name ?? ""),
+        account_holder: String(payment.account_holder ?? ""),
+        card_number: String(payment.card_number ?? ""),
+        sheba: String(payment.sheba ?? ""),
+        instructions: String(payment.instructions ?? ""),
+      };
       return json({
-        business: { name: business.businessName },
-        services: servicesResult.data ?? [],
+        business: {
+          name: business.businessName,
+          phone: String(profile.mobile ?? profile.phone ?? ""),
+          address: String(location.address ?? ""),
+          city: String(location.city ?? ""),
+          instagram_url: safeHttpsUrl(profile.instagram),
+          logo_url: safeHttpsUrl(profile.logo_url),
+          location: {
+            latitude: Number(location.latitude ?? 0),
+            longitude: Number(location.longitude ?? 0),
+            image_url: safeHttpsUrl(location.image_url),
+          },
+          gallery,
+          payment: publicPayment,
+        },
+        services: (servicesResult.data ?? []).map((service) => ({
+          ...service,
+          price_toman: Number(service.price_toman ?? 0),
+          deposit_toman: Math.max(0, Number(service.deposit_toman ?? 0)),
+        })),
         slot_interval_minutes: business.rules.slot_interval_minutes,
         max_advance_days: business.rules.max_advance_days,
       });
@@ -570,7 +665,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "book" && req.method === "POST") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
-      const body = (await req.json().catch(() => ({}))) as Json;
+      const body = requestBody;
       let receiptImage: ReceiptImage | null;
       try {
         receiptImage = parseReceiptImage(body);
@@ -600,6 +695,11 @@ Deno.serve(async (req: Request) => {
 
       const service = await serviceRow(client, business, serviceId);
       if (!service) return error("service_not_found");
+      const depositToman = Math.max(0, Number(availability.deposit_toman ?? 0));
+      const payment = (business.settings.payment ?? (business.settings.profile as Json | undefined)?.payment ?? {}) as Json;
+      if (depositToman > 0 && (payment.enabled !== true || !receiptImage)) {
+        return error("deposit_receipt_required", 422);
+      }
 
       const customer = await upsertCustomer(client, business, name, phone);
       if (!customer?.id) return error("invalid_phone");
@@ -625,75 +725,51 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      const insert = await client
-        .from("appointments")
-        .insert({
-          id: appointmentId,
-          business_id: business.businessId,
-          reference,
-          customer_id: customer.id,
-          employee_id: business.ownerId,
-          starts_at: match.starts_at,
-          ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
-          status: receiptImage || business.rules.require_confirmation ? "pending" : "confirmed",
-          booking_source: "public_form",
-          note,
-          price_toman: availability.price_toman,
-          idempotency_key: idempotencyKey,
-          created_by: business.ownerUserId,
-        })
-        .select("id")
-        .single();
-      if (insert.error) {
-        if (receiptPath) {
-          await client.storage.from("appointment-receipts").remove([receiptPath]);
+      const bookingStatus = receiptImage || business.rules.require_confirmation ? "pending" : "confirmed";
+      const rpcResult = await client.rpc("create_public_booking", {
+        p_business_id: business.businessId,
+        p_customer_id: customer.id,
+        p_employee_id: business.ownerId,
+        p_appointment_id: appointmentId,
+        p_reference: reference,
+        p_starts_at: match.starts_at,
+        p_ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
+        p_status: bookingStatus,
+        p_note: note,
+        p_price_toman: availability.price_toman,
+        p_created_by: business.ownerUserId,
+        p_service_id: serviceId,
+        p_service_title: String(service.title ?? ""),
+        p_service_category: String(service.category ?? ""),
+        p_service_description: String(service.description ?? ""),
+        p_service_duration: availability.duration_minutes,
+        p_service_price_toman: availability.price_toman,
+        p_receipt_path: receiptPath,
+        p_receipt_mime_type: receiptImage?.mimeType ?? null,
+        p_receipt_size: receiptImage?.bytes.length ?? null,
+      });
+      if (rpcResult.error) {
+        if (receiptPath) await client.storage.from("appointment-receipts").remove([receiptPath]);
+        const code = String(rpcResult.error.code ?? "");
+        if (code === "23P01" || String(rpcResult.error.message ?? "").includes("APPOINTMENT_TIME_CONFLICT")) {
+          return error("slot_conflict", 409);
         }
-        if (String(insert.error.code) === "23P01") return error("slot_conflict", 409);
-        console.error("public-booking insert failed", insert.error);
+        console.error("public-booking atomic transaction failed", rpcResult.error);
         return error("booking_failed", 500);
       }
 
-      const serviceInsert = await client.from("appointment_services").insert({
-        business_id: business.businessId,
-        appointment_id: appointmentId,
-        service_id: serviceId,
-        title_snapshot: String(service.title ?? ""),
-        duration_minutes: asInt(service.duration_minutes, 30),
-        price_toman: asInt(service.price_toman, 0),
-        sort_order: 0,
-      });
-      if (serviceInsert.error) {
-        console.error("public-booking service snapshot failed", serviceInsert.error);
-      }
-
-      let receiptId: string | null = null;
-      if (receiptImage && receiptPath) {
-        const receiptInsert = await client.from("appointment_receipts").insert({
-          business_id: business.businessId,
-          appointment_id: appointmentId,
-          storage_path: receiptPath,
-          mime_type: receiptImage.mimeType,
-          file_size_bytes: receiptImage.bytes.length,
-          status: "pending",
-        }).select("id").single();
-
-        if (receiptInsert.error) {
-          console.error("public-booking receipt record failed", receiptInsert.error);
-          await client.storage.from("appointment-receipts").remove([receiptPath]);
-          await client.from("appointments").update({
-            status: "rejected",
-            cancel_reason: "ثبت رسید پرداخت ناموفق بود",
-          }).eq("id", appointmentId).eq("business_id", business.businessId);
-          return error("receipt_save_failed", 500);
-        }
-        receiptId = String(receiptInsert.data.id);
-      }
-
+      const receiptId = receiptImage ? await client
+        .from("appointment_receipts")
+        .select("id")
+        .eq("business_id", business.businessId)
+        .eq("appointment_id", appointmentId)
+        .maybeSingle() : { data: null, error: null };
       const payload = await loadAppointmentPayload(client, appointmentId);
       return json({
         appointment: payload,
-        receipt: receiptId ? { id: receiptId, status: "pending" } : null,
-        requires_receipt_review: Boolean(receiptId),
+        receipt: receiptId?.data?.id ? { id: String(receiptId.data.id), status: "pending" } : null,
+        requires_receipt_review: Boolean(receiptId?.data?.id),
+        deposit_toman: depositToman,
       });
     }
 

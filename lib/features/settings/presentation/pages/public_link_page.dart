@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -27,6 +28,39 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
   final _paymentInstructions = TextEditingController();
   bool _paymentEnabled = false;
   bool _prefilled = false;
+
+  Future<void> _pickGalleryImage() async {
+    final current = _gallery.text
+        .split(RegExp(r'\\r?\\n'))
+        .where((value) => value.trim().isNotEmpty)
+        .length;
+    if (current >= 12) {
+      AppToast.show(context, 'حداکثر ۱۲ تصویر برای گالری مجاز است.', success: false);
+      return;
+    }
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1800,
+      imageQuality: 84,
+    );
+    if (picked == null || !mounted) return;
+    try {
+      final name = picked.name.trim();
+      final dot = name.lastIndexOf('.');
+      final extension = dot > 0 ? name.substring(dot + 1).toLowerCase() : 'jpg';
+      final url = await context.read<SettingsProvider>().uploadGalleryImage(
+            await picked.readAsBytes(),
+            extension,
+          );
+      if (!mounted) return;
+      final lines = _gallery.text.trim().isEmpty ? <String>[] : _gallery.text.trim().split(RegExp(r'\\r?\\n'));
+      lines.add(url);
+      setState(() => _gallery.text = lines.join('\\n'));
+      AppToast.show(context, 'تصویر در Supabase Storage بارگذاری شد.');
+    } catch (error) {
+      if (mounted) AppToast.show(context, 'بارگذاری تصویر ناموفق بود: $error', success: false);
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -109,8 +143,16 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                   controller: _gallery,
                   label: 'آدرس تصاویر (هر آدرس در یک خط)',
                   icon: Icons.photo_library_outlined,
-                  helper: 'فعلاً لینک مستقیم HTTPS تصاویر؛ حداکثر ۱۲ تصویر',
+                  helper: 'می‌توانی تصویر را از دستگاه انتخاب کنی یا آدرس HTTPS وارد کنی؛ حداکثر ۱۲ تصویر',
                   maxLines: 5,
+                ),
+                const SizedBox(height: 10),
+                SolidButton(
+                  label: 'بارگذاری تصویر در Supabase',
+                  icon: Icons.cloud_upload_outlined,
+                  outlined: true,
+                  height: 44,
+                  onPressed: _pickGalleryImage,
                 ),
               ],
             ),

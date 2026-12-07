@@ -58,6 +58,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
       title: 'گزارش فعالیت‌ها',
       subtitle: 'ردگیری همه رویدادهای سیستم',
       icon: Icons.history_rounded,
+      bottomContentPadding: 104,
       actions: [
         SoftButton(label: 'بازآوری', icon: Icons.refresh_rounded, onTap: provider.load),
       ],

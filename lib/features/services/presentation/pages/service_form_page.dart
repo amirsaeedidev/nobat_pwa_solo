@@ -272,8 +272,13 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                         helper: 'اگر بیشتر از صفر باشد، مشتری باید پیش از ثبت نهایی نوبت رسید پرداخت بارگذاری کند.',
                         validator: (value) {
                           final amount = num.tryParse(FaNum.toLatin(value ?? '0'));
-                          if (amount == null || amount < 0 || amount > (num.tryParse(FaNum.toLatin(_price.text)) ?? 0)) {
-                            return 'بیعانه باید بین صفر و قیمت خدمت باشد.';
+                          final basePrice = num.tryParse(FaNum.toLatin(_price.text)) ?? 0;
+                          final discountPrice = num.tryParse(FaNum.toLatin(_discountPrice.text));
+                          final maximumPrice = discountPrice != null && discountPrice > 0 && discountPrice < basePrice
+                              ? discountPrice
+                              : basePrice;
+                          if (amount == null || amount < 0 || amount > maximumPrice) {
+                            return 'بیعانه باید بین صفر و کمترین قیمت خدمت باشد.';
                           }
                           return null;
                         },

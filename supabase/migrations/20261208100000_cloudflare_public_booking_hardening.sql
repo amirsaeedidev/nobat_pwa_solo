@@ -125,6 +125,13 @@ begin
     raise exception 'INVALID_RECEIPT_METADATA' using errcode = '22023';
   end if;
 
+  if not exists (
+    select 1 from public.businesses b
+    where b.id = p_business_id and b.created_by = p_created_by
+  ) then
+    raise exception 'BUSINESS_OWNER_MISMATCH' using errcode = '42501';
+  end if;
+
   -- Populate auth.uid() for existing audit triggers using the verified salon owner.
   perform set_config('request.jwt.claim.sub', p_created_by::text, true);
 

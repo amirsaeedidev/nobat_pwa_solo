@@ -283,7 +283,7 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
             TextButton(onPressed: _chooseComparisonRange, child: const Text('انتخاب بازه مقایسه')),
             if (p.hasCustomComparison)
               IconButton(tooltip: 'بازگشت به مقایسه خودکار', onPressed: p.clearComparisonRange,
-                icon: const HugeIcon(icon: HugeIcons.strokeRoundedChartLineData01, size: 17)),
+                icon: const HugeIcon(icon: HugeIcons.strokeRoundedFilterReset, size: 17)),
           ]);
           if (constraints.maxWidth < 370) {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -404,7 +404,7 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
                   icon: const HugeIcon(icon: HugeIcons.strokeRoundedChartLineData01, size: 17)),
                 IconButton(tooltip: 'حذف گزارش', onPressed: () async {
                   await _store.deleteView(view.id); await _loadStore();
-                }, icon: const HugeIcon(icon: HugeIcons.strokeRoundedChartLineData01, size: 17)),
+                }, icon: const HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 17)),
               ]),
             ),
       ])),

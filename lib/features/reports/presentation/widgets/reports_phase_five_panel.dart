@@ -202,7 +202,11 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
 
     if (widget.exportOnly) {
       return AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('خروجی PDF گزارش', style: TextStyle(fontWeight: FontWeight.w800)),
+        const Row(children: [
+          HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 19),
+          SizedBox(width: 7),
+          Expanded(child: Text('خروجی PDF گزارش', style: TextStyle(fontWeight: FontWeight.w800))),
+        ]),
         const SizedBox(height: 6),
         Text('ستون‌های موردنیاز را انتخاب و گزارش را به‌صورت PDF ذخیره کنید.',
           style: TextStyle(fontSize: 10, color: pal.textMuted)),
@@ -233,7 +237,7 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
                     width: 19, height: 19,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const HugeIcon(icon: HugeIcons.strokeRoundedChartLineData01, size: 23),
+                : const HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 23),
             label: Text(
               _exporting ? 'در حال آماده‌سازی PDF...' : 'دریافت فایل PDF',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
@@ -347,6 +351,8 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
       const SizedBox(height: 10),
       if (!widget.exportOnly) AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
+          const HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 19),
+          const SizedBox(width: 7),
           const Expanded(child: Text('گزارش سفارشی و خروجی حرفه‌ای', style: TextStyle(fontWeight: FontWeight.w800))),
           TextButton(onPressed: _saveCurrentView, child: const Text('ذخیره فیلترها')),
         ]),
@@ -369,7 +375,11 @@ class _ReportsPhaseFivePanelState extends State<ReportsPhaseFivePanel> {
         ]),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          OutlinedButton(onPressed: _exporting ? null : _export, child: const Text('خروجی PDF')),
+          OutlinedButton.icon(
+            onPressed: _exporting ? null : _export,
+            icon: const HugeIcon(icon: HugeIcons.strokeRoundedPdf01, size: 18),
+            label: const Text('خروجی PDF'),
+          ),
           if (_exporting) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
         ]),
       ])),

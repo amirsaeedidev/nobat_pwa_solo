@@ -589,7 +589,7 @@ Deno.serve(async (req: Request) => {
       if (!await verifyTurnstile(token, ip)) return error("human_verification_failed", 403);
     }
     if (action === "lookup") {
-      const token = url.searchParams.get("turnstile_token") ?? "";
+      const token = req.headers.get("x-turnstile-token") ?? "";
       if (!await verifyTurnstile(token, ip)) return error("human_verification_failed", 403);
     }
 

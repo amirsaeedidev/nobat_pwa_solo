@@ -29,6 +29,21 @@ import '../providers/reports_provider.dart';
 import '../widgets/revenue_chart.dart';
 import '../widgets/operational_reports_sections.dart';
 import '../widgets/reports_phase_five_panel.dart';
+import '../widgets/report_selection_chip.dart';
+
+List<List<dynamic>> _periodIcon(ReportPeriod period) => switch (period) {
+  ReportPeriod.today || ReportPeriod.yesterday => HugeIcons.strokeRoundedCalendar03,
+  ReportPeriod.thisWeek || ReportPeriod.lastWeek => HugeIcons.strokeRoundedChartLineData01,
+  ReportPeriod.thisMonth || ReportPeriod.lastMonth || ReportPeriod.thisYear || ReportPeriod.custom =>
+    HugeIcons.strokeRoundedCalendar03,
+};
+
+List<List<dynamic>> _appointmentStatusIcon(AppointmentStatus status) => switch (status) {
+  AppointmentStatus.pending => HugeIcons.strokeRoundedAppointment01,
+  AppointmentStatus.confirmed || AppointmentStatus.completed => HugeIcons.strokeRoundedCheckmarkCircle01,
+  AppointmentStatus.cancelled || AppointmentStatus.rejected => HugeIcons.strokeRoundedAppointment01,
+  AppointmentStatus.noShow => HugeIcons.strokeRoundedUser,
+};
 
 class ReportsPage extends StatelessWidget {
   const ReportsPage({super.key});
@@ -145,7 +160,11 @@ class ReportsPage extends StatelessWidget {
                               for (final item in dayItems)
                                 Material(color: Colors.transparent, child: ListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  leading: Icon(item.status.icon, color: item.status.color),
+                                  leading: HugeIcon(
+                                    icon: _appointmentStatusIcon(item.status),
+                                    color: item.status.color,
+                                    size: 20,
+                                  ),
                                   title: Text(item.customerName),
                                   subtitle: Text('${item.serviceName} · ${item.startAt.hour.toString().padLeft(2, '0')}:${item.startAt.minute.toString().padLeft(2, '0')}'),
                                   trailing: StatusBadge.appointment(item.status, dense: true),
@@ -162,22 +181,11 @@ class ReportsPage extends StatelessWidget {
                       const SizedBox(height: 10),
                       Wrap(spacing: 7, runSpacing: 7, children: [
                         for (final period in ReportPeriod.values.where((item) => item != ReportPeriod.custom))
-                          ChoiceChip(
-                            avatar: Icon(
-                              switch (period) {
-                                ReportPeriod.today => Icons.today_rounded,
-                                ReportPeriod.yesterday => Icons.history_rounded,
-                                ReportPeriod.thisWeek || ReportPeriod.lastWeek => Icons.view_week_rounded,
-                                ReportPeriod.thisMonth || ReportPeriod.lastMonth => Icons.calendar_month_rounded,
-                                ReportPeriod.thisYear => Icons.date_range_rounded,
-                                ReportPeriod.custom => Icons.edit_calendar_rounded,
-                              },
-                              size: 15,
-                            ),
-                            label: Text(period.label),
+                          ReportSelectionChip(
+                            label: period.label,
+                            icon: _periodIcon(period),
                             selected: provider.period == period,
-                            onSelected: (_) => provider.setPeriod(period),
-                            visualDensity: VisualDensity.compact,
+                            onTap: () => provider.setPeriod(period),
                           ),
                         SizedBox(
                           height: 48,

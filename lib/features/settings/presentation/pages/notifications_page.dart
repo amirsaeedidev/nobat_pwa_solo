@@ -25,6 +25,7 @@ class NotificationsPage extends StatelessWidget {
       subtitle: 'پیامک‌های خودکار و یادآوری‌ها',
       icon: Icons.notifications_active_rounded,
       showBackButton: true,
+      bottomContentPadding: 104,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

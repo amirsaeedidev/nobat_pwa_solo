@@ -47,6 +47,7 @@ async function sha256Hex(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// deno-lint-ignore no-explicit-any
 async function consumeRateLimit(client: any, ip: string, slug: string, action: string): Promise<boolean> {
   const limits: Record<string, number> = { catalog: 60, slots: 90, book: 5, lookup: 8 };
   const keyHash = await sha256Hex(`${slug}:${action}:${ip || "unknown"}`);

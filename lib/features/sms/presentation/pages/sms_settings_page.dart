@@ -103,6 +103,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
       subtitle: 'پیکربندی ارائه‌دهنده و اعتبارسنجی اتصال',
       icon: Icons.settings_suggest_rounded,
       showBackButton: true,
+      bottomContentPadding: 104,
       actions: [
         SoftButton(label: 'قالب پیامک‌ها', icon: Icons.article_outlined, onTap: () => context.push('/sms/templates')),
       ],

@@ -88,6 +88,9 @@ class SettingsProvider extends DbBoundProvider {
   Future<String> uploadLocationImage(Uint8List bytes, String extension) =>
       _repository.uploadLocationImage(bytes, extension);
 
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension) =>
+      _repository.uploadGalleryImage(bytes, extension);
+
   Future<void> saveBusiness(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     _saving = true;
     notifyListeners();

@@ -622,7 +622,8 @@ Deno.serve(async (req: Request) => {
       const publicPayment = {
         enabled: payment.enabled === true,
         bank_name: String(payment.bank_name ?? ""),
-        account_holder: String(payment.account_holder ?? ""),
+        account_holder: String(payment.account_holder ?? payment.card_holder ?? ""),
+        card_holder: String(payment.card_holder ?? payment.account_holder ?? ""),
         card_number: String(payment.card_number ?? ""),
         sheba: String(payment.sheba ?? ""),
         instructions: String(payment.instructions ?? ""),
@@ -636,6 +637,9 @@ Deno.serve(async (req: Request) => {
           instagram_url: safeHttpsUrl(profile.instagram),
           logo_url: safeHttpsUrl(profile.logo_url),
           location: {
+            address: String(location.address ?? ""),
+            city: String(location.city ?? ""),
+            province: String(location.province ?? ""),
             latitude: Number(location.latitude ?? 0),
             longitude: Number(location.longitude ?? 0),
             image_url: safeHttpsUrl(location.image_url),

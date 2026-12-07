@@ -31,7 +31,7 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
 
   Future<void> _pickGalleryImage() async {
     final current = _gallery.text
-        .split(RegExp(r'\\r?\\n'))
+        .split(RegExp(r'\r?\n'))
         .where((value) => value.trim().isNotEmpty)
         .length;
     if (current >= 12) {
@@ -53,9 +53,9 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
             extension,
           );
       if (!mounted) return;
-      final lines = _gallery.text.trim().isEmpty ? <String>[] : _gallery.text.trim().split(RegExp(r'\\r?\\n'));
+      final lines = _gallery.text.trim().isEmpty ? <String>[] : _gallery.text.trim().split(RegExp(r'\r?\n'));
       lines.add(url);
-      setState(() => _gallery.text = lines.join('\\n'));
+      setState(() => _gallery.text = lines.join('\n'));
       AppToast.show(context, 'تصویر در Supabase Storage بارگذاری شد.');
     } catch (error) {
       if (mounted) AppToast.show(context, 'بارگذاری تصویر ناموفق بود: $error', success: false);

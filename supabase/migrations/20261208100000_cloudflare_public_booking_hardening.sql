@@ -287,3 +287,64 @@ $function$;
 
 revoke all on function public.save_business_profile(uuid, text, jsonb) from public, anon;
 grant execute on function public.save_business_profile(uuid, text, jsonb) to authenticated;
+
+
+-- Keep service deposits editable through the same atomic catalog workflow.
+do $constraint$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.services'::regclass
+      and conname = 'services_deposit_not_above_price_check'
+  ) then
+    alter table public.services
+      add constraint services_deposit_not_above_price_check
+      check (deposit_toman <= price_toman);
+  end if;
+end;
+$constraint$;
+
+create or replace function public.save_service_catalog_item_with_deposit(
+  p_business_id uuid,
+  p_service_id uuid,
+  p_service jsonb,
+  p_employee_configs jsonb
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+declare
+  v_service_id uuid;
+  v_deposit bigint;
+begin
+  if p_service is null or jsonb_typeof(p_service) <> 'object' then
+    raise exception 'INVALID_SERVICE_PAYLOAD' using errcode = '22023';
+  end if;
+
+  v_deposit := coalesce(nullif(p_service->>'deposit_toman','')::bigint,0);
+  if v_deposit < 0
+     or v_deposit > coalesce(nullif(p_service->>'price_toman','')::bigint,0) then
+    raise exception 'SERVICE_DEPOSIT_OUT_OF_RANGE' using errcode = '22023';
+  end if;
+
+  v_service_id := public.save_service_catalog_item(
+    p_business_id,p_service_id,p_service,p_employee_configs
+  );
+
+  update public.services
+     set deposit_toman = v_deposit
+   where business_id = p_business_id and id = v_service_id;
+
+  if not found then
+    raise exception 'SERVICE_NOT_FOUND_OR_FORBIDDEN' using errcode = '42501';
+  end if;
+  return v_service_id;
+end;
+$function$;
+
+revoke all on function public.save_service_catalog_item_with_deposit(uuid,uuid,jsonb,jsonb)
+  from public, anon;
+grant execute on function public.save_service_catalog_item_with_deposit(uuid,uuid,jsonb,jsonb)
+  to authenticated;

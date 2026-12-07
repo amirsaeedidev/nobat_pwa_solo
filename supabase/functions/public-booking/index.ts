@@ -20,8 +20,9 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
+// This endpoint is called server-to-server by Cloudflare Pages Functions.
+// No browser Origin is authorized to call Supabase directly.
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -616,7 +617,12 @@ Deno.serve(async (req: Request) => {
         ? business.settings.gallery
         : Array.isArray(profile.gallery) ? profile.gallery : [];
       const gallery = galleryRaw
-        .map((item) => safeHttpsUrl(typeof item === "string" ? item : (item as Json).url))
+        .map((item) => {
+          const candidate = typeof item === "string"
+            ? item
+            : item && typeof item === "object" ? (item as Json).url : "";
+          return safeHttpsUrl(candidate);
+        })
         .filter((item): item is string => Boolean(item))
         .slice(0, 12);
       const publicPayment = {

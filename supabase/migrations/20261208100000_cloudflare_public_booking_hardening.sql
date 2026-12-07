@@ -352,3 +352,44 @@ grant execute on function public.save_service_catalog_item_with_deposit(uuid,uui
 
 
 notify pgrst, 'reload schema';
+
+
+-- Keep the public booking theme on an explicit allowlist.
+create or replace function public.save_business_booking_form(
+  p_business_id uuid,
+  p_booking_form jsonb
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+declare
+  v_theme_id text;
+begin
+  if p_business_id is null
+     or p_booking_form is null
+     or jsonb_typeof(p_booking_form) <> 'object' then
+    raise exception 'Invalid booking form settings payload';
+  end if;
+
+  v_theme_id := coalesce(p_booking_form->>'theme_id','pastel_pink');
+  if v_theme_id not in ('pastel_pink','cream_brown','white') then
+    raise exception 'Unsupported booking form theme' using errcode = '22023';
+  end if;
+
+  insert into public.business_settings (
+    business_id, settings, booking_form, created_by, updated_by, created_at, updated_at
+  ) values (
+    p_business_id, '{}'::jsonb, jsonb_build_object('theme_id',v_theme_id),
+    (select auth.uid()), (select auth.uid()), now(), now()
+  )
+  on conflict (business_id) do update
+    set booking_form = jsonb_build_object('theme_id',v_theme_id),
+        updated_by = (select auth.uid()),
+        updated_at = now();
+end;
+$function$;
+
+revoke all on function public.save_business_booking_form(uuid, jsonb) from public, anon;
+grant execute on function public.save_business_booking_form(uuid, jsonb) to authenticated;

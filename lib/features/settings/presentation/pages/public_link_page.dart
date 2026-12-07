@@ -235,10 +235,57 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                       AppToast.show(context, 'گالری باید حداکثر ۱۲ آدرس معتبر HTTPS داشته باشد.', success: false);
                       return;
                     }
+                    final normalizedCard = _cardNumber.text.replaceAll(RegExp(r'\D'), '');
+                    final normalizedSheba = _sheba.text.replaceAll(RegExp(r'\s'), '').toUpperCase();
+                    final validCard = normalizedCard.length == 16;
+                    final validSheba = RegExp(r'^IR\d{24}                      AppToast.show(context, 'برای فعال‌سازی پرداخت، نام صاحب حساب و شماره کارت ۱۶ رقمی یا شبای معتبر وارد کن.', success: false);
+                      return;
+                    }
+                    try {
+                      await settings.saveBusiness(
+                        business.copyWith(
+                          publicSlug: slug,
+                          galleryUrls: gallery,
+                          paymentEnabled: _paymentEnabled,
+                          bankName: _bankName.text.trim(),
+                          accountHolder: _accountHolder.text.trim(),
+                          cardNumber: _cardNumber.text.replaceAll(RegExp(r'\s'), ''),
+                          sheba: _sheba.text.replaceAll(RegExp(r'\s'), '').toUpperCase(),
+                          paymentInstructions: _paymentInstructions.text.trim(),
+                        ),
+                        logTitle: 'به‌روزرسانی فرم رزرو Cloudflare',
+                        logDescription: 'شناسه عمومی، گالری و اطلاعات پرداخت فرم رزرو به‌روزرسانی شد.',
+                      );
+                      if (context.mounted) AppToast.show(context, 'تنظیمات فرم رزرو ذخیره شد');
+                    } catch (error) {
+                      if (context.mounted) AppToast.show(context, 'ذخیره تنظیمات ناموفق بود: $error', success: false);
+                    }
+                  },
+          ),
+          const SizedBox(height: 12),
+          AppCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.shield_outlined, color: pal.primaryBright, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'ثبت رزرو و رسید از طریق Edge Function انجام می‌شود. کلید service_role در Flutter و Cloudflare قرار نمی‌گیرد. اطلاعات پرداخت بالا عمومی است و فقط برای نمایش به مشتری استفاده می‌شود.',
+                    style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.9),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+).hasMatch(normalizedSheba);
                     if (_paymentEnabled &&
-                        (_accountHolder.text.trim().isEmpty ||
-                            (_cardNumber.text.replaceAll(RegExp(r'\D'), '').length != 16 &&
-                                !_sheba.text.replaceAll(RegExp(r'\s'), '').toUpperCase().startsWith('IR')))) {
+                        (_accountHolder.text.trim().isEmpty || (!validCard && !validSheba))) {
                       AppToast.show(context, 'برای فعال‌سازی پرداخت، نام صاحب حساب و شماره کارت ۱۶ رقمی یا شبای معتبر وارد کن.', success: false);
                       return;
                     }

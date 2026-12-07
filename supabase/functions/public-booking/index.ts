@@ -713,9 +713,9 @@ Deno.serve(async (req: Request) => {
       if (!service) return error("service_not_found");
       const depositToman = Math.max(0, Number(availability.deposit_toman ?? 0));
       const payment = (business.settings.payment ?? (business.settings.profile as Json | undefined)?.payment ?? {}) as Json;
-      const cardDigits = String(payment.card_number ?? "").replace(/\\D/g, "");
-      const normalizedSheba = String(payment.sheba ?? "").replace(/\\s/g, "").toUpperCase();
-      const paymentConfigured = cardDigits.length === 16 || /^IR\\d{24}$/.test(normalizedSheba);
+      const cardDigits = String(payment.card_number ?? "").replace(/\D/g, "");
+      const normalizedSheba = String(payment.sheba ?? "").replace(/\s/g, "").toUpperCase();
+      const paymentConfigured = cardDigits.length === 16 || /^IR\d{24}$/.test(normalizedSheba);
       if (depositToman > 0 && (payment.enabled !== true || !paymentConfigured || !receiptImage)) {
         return error("deposit_receipt_required", 422);
       }

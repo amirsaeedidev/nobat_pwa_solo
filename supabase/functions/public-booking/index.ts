@@ -49,7 +49,7 @@ async function sha256Hex(value: string): Promise<string> {
 
 // deno-lint-ignore no-explicit-any
 async function consumeRateLimit(client: any, ip: string, slug: string, action: string): Promise<boolean> {
-  const limits: Record<string, number> = { catalog: 60, slots: 90, book: 5, lookup: 8 };
+  const limits: Record<string, number> = { catalog: 60, calendar: 30, slots: 90, book: 5, lookup: 8 };
   const keyHash = await sha256Hex(`${slug}:${action}:${ip || "unknown"}`);
   const result = await client.rpc("consume_public_booking_rate_limit", {
     p_key_hash: keyHash,
@@ -417,6 +417,148 @@ async function buildSlots(client: any, business: BusinessContext, serviceId: str
   };
 }
 
+
+// Build a compact availability calendar in one bounded set of Supabase queries.
+// This lets the public form mark weekly/specific holidays and fully booked days
+// without issuing one network request per date.
+async function buildCalendar(
+  client: any,
+  business: BusinessContext,
+  serviceId: string,
+  startDate: string,
+  requestedDays: number,
+) {
+  const service = await serviceRow(client, business, serviceId);
+  if (!service) return { error: "service_not_found" as const };
+
+  const todayIso = dateOnlyInTimezone(new Date(), business.timezone);
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate) || startDate < todayIso) {
+    return { error: "date_out_of_booking_range" as const };
+  }
+  const maxAdvance = Math.max(
+    Math.min(
+      asInt(service.advance_days, business.rules.max_advance_days),
+      business.rules.max_advance_days,
+    ),
+    0,
+  );
+  const maxDate = new Date(`${todayIso}T00:00:00Z`);
+  maxDate.setUTCDate(maxDate.getUTCDate() + maxAdvance);
+  const maxDateIso = maxDate.toISOString().slice(0, 10);
+  const dayCount = Math.max(1, Math.min(requestedDays, 60, maxAdvance + 1));
+  const dates: string[] = [];
+  for (let i = 0; i < dayCount; i++) {
+    const date = new Date(`${startDate}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + i);
+    const iso = date.toISOString().slice(0, 10);
+    if (iso > maxDateIso) break;
+    dates.push(iso);
+  }
+  if (!dates.length) return { error: "date_out_of_booking_range" as const };
+
+  const first = new Date(`${dates[0]}T00:00:00Z`);
+  first.setUTCDate(first.getUTCDate() - 2);
+  const last = new Date(`${dates[dates.length - 1]}T00:00:00Z`);
+  last.setUTCDate(last.getUTCDate() + 2);
+
+  const [holidaysResult, hoursResult, appointmentsResult] = await Promise.all([
+    client.from("business_holidays")
+      .select("holiday_date,title")
+      .eq("business_id", business.businessId)
+      .gte("holiday_date", dates[0])
+      .lte("holiday_date", dates[dates.length - 1]),
+    client.from("employee_working_hours")
+      .select("weekday,starts_at,ends_at,break_starts_at,break_ends_at,valid_from,valid_until")
+      .eq("business_id", business.businessId)
+      .eq("employee_id", business.ownerId)
+      .eq("is_active", true),
+    client.from("appointments")
+      .select("starts_at,ends_at,status")
+      .eq("business_id", business.businessId)
+      .in("status", ["pending", "confirmed"])
+      .gte("starts_at", first.toISOString())
+      .lt("starts_at", last.toISOString()),
+  ]);
+  if (holidaysResult.error || hoursResult.error || appointmentsResult.error) {
+    console.error("public-booking calendar query failed", holidaysResult.error, hoursResult.error, appointmentsResult.error);
+    return { error: "calendar_unavailable" as const };
+  }
+
+  const specificHolidays = new Map<string, string>();
+  for (const row of (holidaysResult.data ?? []) as Json[]) {
+    specificHolidays.set(String(row.holiday_date), String(row.title ?? "تعطیل"));
+  }
+  const weeklyHolidays = Array.isArray(business.settings.holidays)
+    ? business.settings.holidays.map((value: unknown) => String(value))
+    : [];
+  const hours = (hoursResult.data ?? []) as Json[];
+  const appointments = (appointmentsResult.data ?? []) as Json[];
+  const duration = asInt(service.duration_minutes, 30) +
+    asInt(service.buffer_minutes, 0) +
+    asInt(service.prep_minutes, 0);
+  const interval = Math.max(5, asInt(business.rules.slot_interval_minutes, 15));
+  const maxPerDay = Math.max(0, asInt(service.max_per_day, 0));
+
+  const result = dates.map((dateIso) => {
+    const weekday = appWeekday(dateIso);
+    const holidayTitle = specificHolidays.get(dateIso);
+    if (holidayTitle || weeklyHolidays.includes(String(weekday))) {
+      return { date: dateIso, is_available: false, reason: holidayTitle || "تعطیلی هفتگی", is_closed: true };
+    }
+
+    const shifts = hours.filter((shift) => {
+      if (asInt(shift.weekday, -1) !== pgWeekday(dateIso)) return false;
+      const validFrom = shift.valid_from ? String(shift.valid_from) : null;
+      const validUntil = shift.valid_until ? String(shift.valid_until) : null;
+      return (!validFrom || validFrom <= dateIso) && (!validUntil || validUntil >= dateIso);
+    });
+    if (!shifts.length) {
+      return { date: dateIso, is_available: false, reason: "خارج از ساعات کاری", is_closed: true };
+    }
+
+    const dayAppointments = appointments.filter((row) =>
+      dateOnlyInTimezone(new Date(String(row.starts_at)), business.timezone) === dateIso
+    );
+    if (maxPerDay > 0 && dayAppointments.length >= maxPerDay) {
+      return { date: dateIso, is_available: false, reason: "ظرفیت روز تکمیل", is_closed: false };
+    }
+    const busy = dayAppointments.map((row) => ({
+      start: new Date(String(row.starts_at)).getTime(),
+      end: new Date(String(row.ends_at)).getTime(),
+    }));
+
+    let hasFutureSlot = false;
+    const now = Date.now();
+    for (const shift of shifts) {
+      const shiftStart = toMinutes(shift.starts_at);
+      const shiftEnd = toMinutes(shift.ends_at);
+      const breakStart = shift.break_starts_at ? toMinutes(shift.break_starts_at) : null;
+      const breakEnd = shift.break_ends_at ? toMinutes(shift.break_ends_at) : null;
+      for (let minute = shiftStart; minute + duration <= shiftEnd; minute += interval) {
+        const slotEnd = minute + duration;
+        const startsAt = localToUtcIso(dateIso, minute, business.timezone);
+        const endsAt = new Date(new Date(startsAt).getTime() + duration * 60_000).toISOString();
+        const startMs = new Date(startsAt).getTime();
+        const endMs = new Date(endsAt).getTime();
+        if (startMs <= now) continue;
+        if (breakStart !== null && breakEnd !== null && breakStart < slotEnd && breakEnd > minute) continue;
+        if (busy.some((item) => item.start < endMs && startMs < item.end)) continue;
+        hasFutureSlot = true;
+        break;
+      }
+      if (hasFutureSlot) break;
+    }
+    return {
+      date: dateIso,
+      is_available: hasFutureSlot,
+      reason: hasFutureSlot ? null : "ظرفیت این روز تکمیل است",
+      is_closed: false,
+    };
+  });
+
+  return { max_advance_days: maxAdvance, dates: result };
+}
+
 // deno-lint-ignore no-explicit-any
 async function upsertCustomer(client: any, business: BusinessContext, name: string, phone: string) {
   const normalized = normalizePhone(phone);
@@ -573,7 +715,7 @@ Deno.serve(async (req: Request) => {
   const action = url.searchParams.get("action") ?? "";
   const slug = (url.searchParams.get("slug") ?? "").trim();
   if (!slug) return error("public_booking_not_found", 404);
-  if (!["catalog", "slots", "book", "lookup"].includes(action)) return error("invalid_request", 404);
+  if (!["catalog", "calendar", "slots", "book", "lookup"].includes(action)) return error("invalid_request", 404);
 
   const client = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -667,6 +809,17 @@ Deno.serve(async (req: Request) => {
         slot_interval_minutes: business.rules.slot_interval_minutes,
         max_advance_days: business.rules.max_advance_days,
       });
+    }
+
+    if (action === "calendar") {
+      if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
+      const serviceId = url.searchParams.get("service_id") ?? "";
+      const startDate = url.searchParams.get("start_date") ?? "";
+      const days = Math.min(60, Math.max(1, asInt(url.searchParams.get("days"), 30)));
+      if (!serviceId || !/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)) return error("invalid_request");
+      const result = await buildCalendar(client, business, serviceId, startDate, days);
+      if ("error" in result && result.error) return error(result.error, 503);
+      return json(result);
     }
 
     if (action === "slots") {

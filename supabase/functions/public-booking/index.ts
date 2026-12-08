@@ -266,6 +266,7 @@ async function holidayInfo(client: any, business: BusinessContext, dateIso: stri
     .eq("business_id", business.businessId)
     .eq("holiday_date", dateIso)
     .maybeSingle();
+  if (specific.error) throw new Error("HOLIDAY_LOOKUP_FAILED");
   if (specific.data) {
     return { closed: true, title: specific.data.title ? String(specific.data.title) : null };
   }
@@ -338,6 +339,10 @@ async function buildSlots(client: any, business: BusinessContext, serviceId: str
     .eq("employee_id", business.ownerId)
     .eq("weekday", pgWeekday(dateIso))
     .eq("is_active", true);
+  if (hoursResult.error) {
+    console.error("public-booking working-hours query failed", hoursResult.error);
+    return { error: "availability_unavailable" as const };
+  }
   const workingHours = ((hoursResult.data ?? []) as Json[]);
   if (workingHours.length === 0) {
     return {
@@ -360,7 +365,16 @@ async function buildSlots(client: any, business: BusinessContext, serviceId: str
     .in("status", ["pending", "confirmed"])
     .gte("starts_at", dayStart.toISOString())
     .lt("starts_at", dayEnd.toISOString());
-  const busy = ((appointmentsResult.data ?? []) as Json[]).map((row) => ({
+  if (appointmentsResult.error) {
+    console.error("public-booking appointments query failed", appointmentsResult.error);
+    return { error: "availability_unavailable" as const };
+  }
+  const appointmentRows = (appointmentsResult.data ?? []) as Json[];
+  const maxPerDay = Math.max(0, asInt(service.max_per_day, 0));
+  const appointmentsForDate = appointmentRows.filter((row) =>
+    dateOnlyInTimezone(new Date(String(row.starts_at)), business.timezone) === dateIso
+  );
+  const busy = appointmentRows.map((row) => ({
     start: new Date(String(row.starts_at)).getTime(),
     end: new Date(String(row.ends_at)).getTime(),
   }));
@@ -388,6 +402,9 @@ async function buildSlots(client: any, business: BusinessContext, serviceId: str
       let reason: string | null = null;
       if (!available) {
         reason = "گذشته";
+      } else if (maxPerDay > 0 && appointmentsForDate.length >= maxPerDay) {
+        available = false;
+        reason = "ظرفیت روز تکمیل";
       } else if (breakStart !== null && breakEnd !== null && breakStart < slotEnd && breakEnd > minute) {
         available = false;
         reason = "زمان استراحت";

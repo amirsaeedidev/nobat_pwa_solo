@@ -799,6 +799,7 @@ Deno.serve(async (req: Request) => {
       return json({
         business: {
           name: business.businessName,
+          timezone: business.timezone,
           phone: String(profile.mobile ?? profile.phone ?? ""),
           address: String(location.address ?? ""),
           city: String(location.city ?? ""),
@@ -845,7 +846,7 @@ Deno.serve(async (req: Request) => {
       const date = url.searchParams.get("date") ?? "";
       if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return error("invalid_request");
       const result = await buildSlots(client, business, serviceId, date);
-      if ("error" in result && result.error) return error(result.error);
+      if ("error" in result && result.error) return error(result.error, result.error === "availability_unavailable" ? 503 : 400);
       return json(result);
     }
 

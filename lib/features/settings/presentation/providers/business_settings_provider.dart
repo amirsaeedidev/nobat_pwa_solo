@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/models/app_failure.dart';
+
 import '../../../../data/models/business_settings.dart';
 import '../../../../data/repositories/business_settings_repository.dart';
 
@@ -40,7 +42,7 @@ class BusinessSettingsProvider extends ChangeNotifier {
     } catch (error, stackTrace) {
       if (generation != _generation) return;
       _settings = null;
-      _loadError = error.toString();
+      _loadError = FaError.message(error, fallback: 'دریافت اطلاعات مجموعه ناموفق بود. دوباره تلاش کنید.');
       debugPrint('[DateTime][BusinessSettings] Remote load failed: $error');
       debugPrintStack(stackTrace: stackTrace);
     } finally {
@@ -62,7 +64,7 @@ class BusinessSettingsProvider extends ChangeNotifier {
       await _repository.saveSettings(settings);
       _settings = await _repository.fetchSettings();
     } catch (error, stackTrace) {
-      _loadError = error.toString();
+      _loadError = FaError.message(error, fallback: 'ذخیره اطلاعات مجموعه ناموفق بود. دوباره تلاش کنید.');
       debugPrint('[DateTime][BusinessSettings] Remote save failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       rethrow;

@@ -45,6 +45,9 @@ class AppFailure implements Exception {
 
   factory AppFailure.from(Object error, {AppErrorKind fallback = AppErrorKind.unknown}) {
     if (error is AppFailure) return error;
+    if (error is PostgrestException) {
+      return AppFailure(fallback, message: FaError.message(error), cause: error, retryable: false);
+    }
     final value = error.toString().toLowerCase();
     if (value.contains('socket') || value.contains('network') || value.contains('connection') || value.contains('offline')) {
       return AppFailure(AppErrorKind.connection, cause: error);

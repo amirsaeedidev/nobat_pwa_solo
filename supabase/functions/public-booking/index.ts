@@ -18,7 +18,7 @@
 //   POST ?action=cancel      body: { reference, phone, reason }
 //   POST ?action=reschedule  body: { reference, phone, starts_at }
 
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { withSupabase } from "npm:@supabase/server@1";
 
 // This endpoint is called server-to-server by Cloudflare Pages Functions.
 // No browser Origin is authorized to call Supabase directly.
@@ -718,7 +718,7 @@ function parseReceiptImage(body: Json): ReceiptImage | null {
   };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withSupabase({ auth: "none" }, async (req: Request, ctx) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -734,11 +734,7 @@ Deno.serve(async (req: Request) => {
   if (!slug) return error("public_booking_not_found", 404);
   if (!["catalog", "calendar", "slots", "book", "lookup"].includes(action)) return error("invalid_request", 404);
 
-  const client = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
+  const client = ctx.supabaseAdmin;
 
   try {
     if (!await consumeRateLimit(client, ip, slug, action)) return error("rate_limit_exceeded", 429);
@@ -1006,4 +1002,4 @@ Deno.serve(async (req: Request) => {
     console.error("public-booking unexpected failure", err);
     return error("booking_failed", 500);
   }
-});
+}));

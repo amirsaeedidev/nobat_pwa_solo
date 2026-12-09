@@ -312,7 +312,8 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
     final provider = context.read<AppointmentsProvider>();
     final start = _date.toDateTime().add(Duration(hours: _time!.hour, minutes: _time!.minute));
 
-    final conflict = await provider.checkConflict(
+    try {
+      final conflict = await provider.checkConflict(
       employeeId: employee.id,
       startAt: start,
       durationMinutes: _totalDuration,
@@ -416,6 +417,15 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
       context.pop();
     } else {
       context.go('/appointments');
+    }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.showError(
+        context,
+        error,
+        fallback: 'ثبت یا ویرایش نوبت انجام نشد؛ زمان انتخاب‌شده یا اطلاعات نوبت را بررسی کنید.',
+      );
     }
   }
 

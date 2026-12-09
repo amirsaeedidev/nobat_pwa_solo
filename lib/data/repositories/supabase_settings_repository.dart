@@ -289,6 +289,13 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
         },
       },
     });
+  }
+
+  /// Persists operational settings without touching profile or location JSON.
+  /// This prevents stale schedule state from overwriting business identity data.
+  @override
+  Future<void> saveOperations(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
+    final business = await _activeBusiness();
     await _client.rpc('save_business_operations', params: {
       'p_business_id': business['id'],
       'p_settings': {

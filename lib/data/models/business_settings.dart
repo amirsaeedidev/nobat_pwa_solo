@@ -217,6 +217,14 @@ class BusinessSettings {
     this.whatsapp = 'https://wa.me/989121234567',
     this.website = 'https://datetime.app',
     this.publicSlug = 'datetime-salon',
+    this.bookingFormThemeId = 'pastel_pink',
+    this.galleryUrls = const [],
+    this.paymentEnabled = false,
+    this.bankName = '',
+    this.accountHolder = '',
+    this.cardNumber = '',
+    this.sheba = '',
+    this.paymentInstructions = '',
     this.currency = 'تومان',
     this.logoText = 'DT',
     this.logoUrl = '',
@@ -247,6 +255,14 @@ class BusinessSettings {
   final String whatsapp;
   final String website;
   final String publicSlug;
+  final String bookingFormThemeId;
+  final List<String> galleryUrls;
+  final bool paymentEnabled;
+  final String bankName;
+  final String accountHolder;
+  final String cardNumber;
+  final String sheba;
+  final String paymentInstructions;
   final String currency;
   final String logoText;
   final String logoUrl;
@@ -289,6 +305,14 @@ class BusinessSettings {
     String? whatsapp,
     String? website,
     String? publicSlug,
+    String? bookingFormThemeId,
+    List<String>? galleryUrls,
+    bool? paymentEnabled,
+    String? bankName,
+    String? accountHolder,
+    String? cardNumber,
+    String? sheba,
+    String? paymentInstructions,
     String? currency,
     String? logoText,
     String? logoUrl,
@@ -319,6 +343,14 @@ class BusinessSettings {
       whatsapp: whatsapp ?? this.whatsapp,
       website: website ?? this.website,
       publicSlug: publicSlug ?? this.publicSlug,
+      bookingFormThemeId: bookingFormThemeId ?? this.bookingFormThemeId,
+      galleryUrls: galleryUrls ?? this.galleryUrls,
+      paymentEnabled: paymentEnabled ?? this.paymentEnabled,
+      bankName: bankName ?? this.bankName,
+      accountHolder: accountHolder ?? this.accountHolder,
+      cardNumber: cardNumber ?? this.cardNumber,
+      sheba: sheba ?? this.sheba,
+      paymentInstructions: paymentInstructions ?? this.paymentInstructions,
       currency: currency ?? this.currency,
       logoText: logoText ?? this.logoText,
       logoUrl: logoUrl ?? this.logoUrl,

@@ -165,13 +165,21 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
     final businessId = business['id'] as String;
     final row = await _client
         .from('business_settings')
-        .select('settings')
+        .select('settings,booking_form')
         .eq('business_id', businessId)
         .maybeSingle();
 
     final data = _asMap(row?['settings']);
+    final bookingForm = _asMap(row?['booking_form']);
     final profile = _asMap(data['profile']);
     final location = _asMap(data['location']);
+    final payment = _asMap(data['payment']);
+    final gallery = (data['gallery'] as List? ?? const [])
+        .whereType<String>()
+        .map((value) => value.trim())
+        .where((value) => value.startsWith('https://'))
+        .take(12)
+        .toList(growable: false);
 
     // All business identity fields come from the server. Other settings
     // categories are intentionally not loaded or defaulted from demo data.
@@ -193,6 +201,16 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       whatsapp: _string(profile['whatsapp']),
       website: _string(profile['website']),
       publicSlug: _string(profile['public_slug']),
+      bookingFormThemeId: _string(bookingForm['theme_id']).isEmpty
+          ? 'pastel_pink'
+          : _string(bookingForm['theme_id']),
+      galleryUrls: gallery,
+      paymentEnabled: payment['enabled'] == true,
+      bankName: _string(payment['bank_name']),
+      accountHolder: _string(payment['account_holder']),
+      cardNumber: _string(payment['card_number']),
+      sheba: _string(payment['sheba']),
+      paymentInstructions: _string(payment['instructions']),
       currency: _string(profile['currency']).isEmpty
           ? 'تومان'
           : _string(profile['currency']),
@@ -257,6 +275,44 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
   }
 
   @override
+  Future<void> saveBookingFormTheme(String themeId) async {
+    const allowed = {'pastel_pink', 'cream_brown', 'white'};
+    if (!allowed.contains(themeId)) {
+      throw ArgumentError('تم فرم انتخاب‌شده معتبر نیست.');
+    }
+    final business = await _activeBusiness();
+    await _client.rpc('save_business_booking_form', params: {
+      'p_business_id': business['id'],
+      'p_booking_form': {'theme_id': themeId},
+    });
+  }
+
+  @override
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension) async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (!['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw ArgumentError('فرمت تصویر گالری باید PNG، JPG یا WEBP باشد.');
+    }
+    if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
+      throw ArgumentError('حجم تصویر گالری باید حداکثر ۵ مگابایت باشد.');
+    }
+    final contentType = switch (ext) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'image/webp',
+    };
+    final objectPath = '$businessId/gallery/${DateTime.now().microsecondsSinceEpoch}.$ext';
+    await _client.storage.from('business-logos').uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
+    );
+    return _client.storage.from('business-logos').getPublicUrl(objectPath);
+  }
+
+  @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     final business = await _activeBusiness();
     await _client.rpc('save_business_profile', params: {
@@ -286,6 +342,15 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'latitude': settings.latitude,
           'longitude': settings.longitude,
           'image_url': settings.locationImageUrl,
+        },
+        'gallery': settings.galleryUrls,
+        'payment': {
+          'enabled': settings.paymentEnabled,
+          'bank_name': settings.bankName,
+          'account_holder': settings.accountHolder,
+          'card_number': settings.cardNumber,
+          'sheba': settings.sheba,
+          'instructions': settings.paymentInstructions,
         },
       },
     });

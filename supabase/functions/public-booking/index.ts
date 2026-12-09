@@ -18,7 +18,7 @@
 //   POST ?action=cancel      body: { reference, phone, reason }
 //   POST ?action=reschedule  body: { reference, phone, starts_at }
 
-import { withSupabase } from "npm:@supabase/server@1";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
 // This endpoint is called server-to-server by Cloudflare Pages Functions.
 // No browser Origin is authorized to call Supabase directly.
@@ -718,7 +718,7 @@ function parseReceiptImage(body: Json): ReceiptImage | null {
   };
 }
 
-Deno.serve(withSupabase({ auth: "none" }, async (req: Request, ctx) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -734,7 +734,21 @@ Deno.serve(withSupabase({ auth: "none" }, async (req: Request, ctx) => {
   if (!slug) return error("public_booking_not_found", 404);
   if (!["catalog", "calendar", "slots", "book", "lookup"].includes(action)) return error("invalid_request", 404);
 
-  const client = ctx.supabaseAdmin;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error("public-booking server credentials are missing");
+    return error("server_configuration_error", 500);
+  }
+  // Use the legacy service_role JWT here because the database RPCs deliberately
+  // verify the JWT role claim. Do not replace this with a publishable/secret key.
+  const client = createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
 
   try {
     if (!await consumeRateLimit(client, ip, slug, action)) return error("rate_limit_exceeded", 429);
@@ -1002,4 +1016,4 @@ Deno.serve(withSupabase({ auth: "none" }, async (req: Request, ctx) => {
     console.error("public-booking unexpected failure", err);
     return error("booking_failed", 500);
   }
-}));
+});

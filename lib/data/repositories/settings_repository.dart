@@ -8,6 +8,9 @@ abstract class SettingsRepository {
 
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription});
 
+  /// Saves hours, holidays and booking/notification rules without changing profile data.
+  Future<void> saveOperations(BusinessSettings settings, {String? logTitle, String? logDescription});
+
   Future<String> uploadLocationImage(Uint8List bytes, String extension);
 }
 
@@ -20,6 +23,12 @@ class MockSettingsRepository implements SettingsRepository {
   Future<BusinessSettings> fetchSettings() async {
     await _db.delay(120);
     return _db.settings;
+  }
+
+  @override
+  Future<void> saveOperations(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
+    await _db.delay(240);
+    _db.updateSettings(settings, logTitle: logTitle, logDescription: logDescription);
   }
 
   @override

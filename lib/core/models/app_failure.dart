@@ -49,7 +49,7 @@ class AppFailure implements Exception {
     if (value.contains('socket') || value.contains('network') || value.contains('connection') || value.contains('offline')) {
       return AppFailure(AppErrorKind.connection, cause: error);
     }
-    if (value.contains('permission') || value.contains('unauthorized') || value.contains('forbidden')) {
+    if (value.contains('permission') || value.contains('unauthorized') || value.contains('forbidden') || value.contains('row-level security')) {
       return AppFailure(AppErrorKind.access, cause: error, retryable: false);
     }
     if (value.contains('validation') || value.contains('invalid')) {
@@ -103,7 +103,7 @@ class FaError {
     if (lower.contains('jwt') || lower.contains('session') || lower.contains('refresh token')) {
       return 'نشست شما منقضی شده است؛ دوباره وارد شوید.';
     }
-    if (lower.contains('unauthorized') || lower.contains('forbidden') || lower.contains('42501')) {
+    if (lower.contains('unauthorized') || lower.contains('forbidden') || lower.contains('42501') || lower.contains('row-level security')) {
       return 'شما اجازه انجام این عملیات را ندارید.';
     }
 
@@ -122,6 +122,9 @@ class FaError {
       '23503' => 'رکورد مرتبط پیدا نشد؛ ابتدا اطلاعات وابسته را کامل کنید.',
       '23514' || '22023' => 'اطلاعات واردشده با قوانین سامانه سازگار نیست.',
       '23P01' => 'این زمان هم‌اکنون رزرو شده است؛ زمان دیگری انتخاب کنید.',
+      'P0001' => text.contains('overlap') || text.contains('conflict') || text.contains('appointment_time_conflict') || text.contains('slot_conflict')
+          ? 'این ساعت با نوبت دیگری تداخل دارد؛ لطفاً زمان دیگری انتخاب کنید.'
+          : 'امکان انجام عملیات وجود ندارد؛ اطلاعات واردشده را بررسی کنید.',
       'P0002' => 'رکورد موردنظر پیدا نشد.',
       _ => text.contains('no rows') || text.contains('0 rows')
           ? 'رکورد موردنظر پیدا نشد.'
@@ -169,6 +172,8 @@ class FaError {
   static const Map<String, String> _domainMessages = {
     'AUTH_REQUIRED': 'برای انجام این عملیات باید وارد حساب شوید.',
     'APPOINTMENT_TIME_CONFLICT': 'این زمان هم‌اکنون رزرو شده است؛ زمان دیگری انتخاب کنید.',
+    'APPOINTMENT_OVERLAP': 'این ساعت با نوبت دیگری تداخل دارد؛ لطفاً زمان دیگری انتخاب کنید.',
+    'appointment_time_conflict': 'این زمان هم‌اکنون رزرو شده است؛ زمان دیگری انتخاب کنید.',
     'slot_conflict': 'این زمان هم‌اکنون رزرو شده است؛ زمان دیگری انتخاب کنید.',
     'slot_unavailable': 'این زمان دیگر قابل رزرو نیست؛ زمان دیگری انتخاب کنید.',
     'OUTSIDE_EMPLOYEE_WORKING_HOURS': 'این زمان خارج از ساعات کاری آرایشگاه است.',

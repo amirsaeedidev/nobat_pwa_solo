@@ -172,6 +172,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
     final data = _asMap(row?['settings']);
     final profile = _asMap(data['profile']);
     final location = _asMap(data['location']);
+    final payment = _asMap(data['payment']);
 
     // All business identity fields come from the server. Other settings
     // categories are intentionally not loaded or defaulted from demo data.
@@ -186,6 +187,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       city: _string(location['city']),
       address: _string(location['address']),
       postalCode: _string(location['postal_code']),
+      bankCardNumber: _string(payment['card_number']),
       latitude: (location['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (location['longitude'] as num?)?.toDouble() ?? 0,
       instagram: _string(profile['instagram']),
@@ -286,6 +288,9 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'latitude': settings.latitude,
           'longitude': settings.longitude,
           'image_url': settings.locationImageUrl,
+        },
+        'payment': {
+          'card_number': settings.bankCardNumber.trim(),
         },
       },
     });

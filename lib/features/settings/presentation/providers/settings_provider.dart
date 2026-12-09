@@ -103,7 +103,7 @@ class SettingsProvider extends DbBoundProvider {
   Future<void> updateRules(BookingRules rules) async {
     final current = _settings;
     if (current == null) return;
-    await _repository.saveSettings(
+    await _repository.saveOperations(
       current.copyWith(bookingRules: rules),
       logTitle: 'تغییر قواعد رزرو',
       logDescription: 'قواعد لغو و جابه‌جایی نوبت به‌روزرسانی شد.',
@@ -115,7 +115,7 @@ class SettingsProvider extends DbBoundProvider {
   Future<void> updateNotifications(NotificationSettings notifications) async {
     final current = _settings;
     if (current == null) return;
-    await _repository.saveSettings(
+    await _repository.saveOperations(
       current.copyWith(notifications: notifications),
       logTitle: 'تغییر تنظیمات اطلاع‌رسانی',
       logDescription: 'تنظیمات پیامک‌های خودکار به‌روزرسانی شد.',
@@ -160,7 +160,7 @@ class SettingsProvider extends DbBoundProvider {
       throw ArgumentError('روز تعطیل انتخاب‌شده معتبر نیست.');
     }
 
-    await _repository.saveSettings(
+    await _repository.saveOperations(
       current.copyWith(
         workingHours: hours,
         workSchedules: hours,
@@ -191,7 +191,7 @@ class SettingsProvider extends DbBoundProvider {
   Future<void> updateScheduleExceptions(List<ScheduleException> exceptions) async {
     final current = _settings;
     if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
-    await _repository.saveSettings(current.copyWith(scheduleExceptions: List.unmodifiable(exceptions)), logTitle: 'تغییر محدودیت‌های تقویم', logDescription: 'تعطیلات و ساعات ویژه تاریخ‌دار به‌روزرسانی شد.');
+    await _repository.saveOperations(current.copyWith(scheduleExceptions: List.unmodifiable(exceptions)), logTitle: 'تغییر محدودیت‌های تقویم', logDescription: 'تعطیلات و ساعات ویژه تاریخ‌دار به‌روزرسانی شد.');
     _settings = await _repository.fetchSettings();
     notifyListeners();
   }
@@ -199,7 +199,7 @@ class SettingsProvider extends DbBoundProvider {
   Future<void> updateProvider(SmsProviderSettings provider, {String? logTitle, String? logDescription}) async {
     final current = _settings;
     if (current == null) return;
-    await _repository.saveSettings(
+    await _repository.saveOperations(
       current.copyWith(smsProvider: provider),
       logTitle: logTitle ?? 'به‌روزرسانی پنل پیامک',
       logDescription: logDescription ?? 'تنظیمات پنل پیامک ذخیره شد.',

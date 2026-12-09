@@ -210,6 +210,7 @@ class BusinessSettings {
     this.city = 'تهران',
     this.address = 'خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۴، طبقه ۳',
     this.postalCode = '1968913751',
+    this.bankCardNumber = '',
     this.latitude = 35.7448,
     this.longitude = 51.4099,
     this.instagram = 'https://instagram.com/datetime.salon',
@@ -240,6 +241,7 @@ class BusinessSettings {
   final String city;
   final String address;
   final String postalCode;
+  final String bankCardNumber;
   final double latitude;
   final double longitude;
   final String instagram;
@@ -282,6 +284,7 @@ class BusinessSettings {
     String? city,
     String? address,
     String? postalCode,
+    String? bankCardNumber,
     double? latitude,
     double? longitude,
     String? instagram,
@@ -312,6 +315,7 @@ class BusinessSettings {
       city: city ?? this.city,
       address: address ?? this.address,
       postalCode: postalCode ?? this.postalCode,
+      bankCardNumber: bankCardNumber ?? this.bankCardNumber,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       instagram: instagram ?? this.instagram,

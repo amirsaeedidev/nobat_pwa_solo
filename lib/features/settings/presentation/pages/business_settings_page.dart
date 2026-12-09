@@ -24,6 +24,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   final _name = TextEditingController();
   final _slogan = TextEditingController();
   final _phone = TextEditingController();
+  final _bankCardNumber = TextEditingController();
   final _address = TextEditingController();
   final _instagram = TextEditingController();
 
@@ -43,6 +44,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _name.text = settings.name;
     _slogan.text = settings.slogan;
     _phone.text = settings.phone;
+    _bankCardNumber.text = settings.bankCardNumber;
     _address.text = settings.address;
     _instagram.text = settings.instagram;
     _logoUrl = settings.logoUrl;
@@ -53,6 +55,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _name.dispose();
     _slogan.dispose();
     _phone.dispose();
+    _bankCardNumber.dispose();
     _address.dispose();
     _instagram.dispose();
     super.dispose();
@@ -103,6 +106,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         name: _name.text.trim(),
         slogan: _slogan.text.trim(),
         phone: _phone.text.trim(),
+        bankCardNumber: _bankCardNumber.text.trim(),
         address: _address.text.trim(),
         instagram: _instagram.text.trim(),
         logoUrl: _logoUrl,
@@ -199,6 +203,14 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   icon: Icons.call_outlined,
                   numericFa: true,
                   validator: (v) => Validators.required(v, label: 'شماره تلفن'),
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: _bankCardNumber,
+                  label: 'شماره کارت بانکی',
+                  icon: Icons.credit_card_rounded,
+                  numericFa: true,
+                  keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 12),
                 AppTextField(controller: _address, label: 'آدرس', icon: Icons.location_on_outlined, maxLines: 3),

@@ -259,6 +259,31 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
   }
 
   @override
+  Future<String> fetchBookingFormTheme() async {
+    final business = await _activeBusiness();
+    final row = await _client
+        .from('business_settings')
+        .select('booking_form')
+        .eq('business_id', business['id'])
+        .maybeSingle();
+    final form = _asMap(row?['booking_form']);
+    return _string(form['theme_id']).isEmpty ? 'pastel_pink' : _string(form['theme_id']);
+  }
+
+  @override
+  Future<void> saveBookingFormTheme(String themeId) async {
+    const allowed = {'pastel_pink', 'cream_brown', 'purple', 'white', 'black'};
+    if (!allowed.contains(themeId)) {
+      throw ArgumentError('تم انتخاب‌شده معتبر نیست.');
+    }
+    final business = await _activeBusiness();
+    await _client.rpc('save_business_booking_form', params: {
+      'p_business_id': business['id'],
+      'p_booking_form': {'theme_id': themeId},
+    });
+  }
+
+  @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     final business = await _activeBusiness();
     await _client.rpc('save_business_profile', params: {

@@ -555,9 +555,11 @@ Deno.serve(async (req: Request) => {
       const profile = (business.settings.profile ?? {}) as Json;
       const location = (business.settings.location ?? {}) as Json;
       const payment = (business.settings.payment ?? {}) as Json;
-      const gallery = Array.isArray(business.settings.gallery)
-        ? business.settings.gallery
-        : Array.isArray(profile.gallery) ? profile.gallery : [];
+      const gallery = Array.isArray(business.bookingForm.gallery)
+        ? business.bookingForm.gallery
+        : Array.isArray(business.settings.gallery)
+          ? business.settings.gallery
+          : Array.isArray(profile.gallery) ? profile.gallery : [];
       return json({
         business: {
           name: business.businessName,

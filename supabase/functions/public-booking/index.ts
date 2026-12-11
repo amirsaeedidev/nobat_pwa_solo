@@ -120,13 +120,14 @@ interface BusinessContext {
   timezone: string;
   rules: typeof DEFAULT_RULES;
   settings: Json;
+  bookingForm: Json;
 }
 
 // deno-lint-ignore no-explicit-any
 async function resolveBusiness(client: any, slug: string): Promise<BusinessContext | null> {
   const settingsResult = await client
     .from("business_settings")
-    .select("business_id, settings")
+    .select("business_id, settings, booking_form")
     .eq("settings->profile->>public_slug", slug)
     .limit(1)
     .maybeSingle();
@@ -176,6 +177,7 @@ async function resolveBusiness(client: any, slug: string): Promise<BusinessConte
     timezone: String(businessRow.timezone ?? "Asia/Tehran"),
     rules,
     settings,
+    bookingForm: (settingsRow.booking_form ?? { theme_id: "pastel_pink" }) as Json,
   };
 }
 
@@ -550,8 +552,34 @@ Deno.serve(async (req: Request) => {
         console.error("public-booking catalog failed", servicesResult.error);
         return error("catalog_failed", 500);
       }
+      const profile = (business.settings.profile ?? {}) as Json;
+      const location = (business.settings.location ?? {}) as Json;
+      const payment = (business.settings.payment ?? {}) as Json;
+      const gallery = Array.isArray(business.settings.gallery)
+        ? business.settings.gallery
+        : Array.isArray(profile.gallery) ? profile.gallery : [];
       return json({
-        business: { name: business.businessName },
+        business: {
+          name: business.businessName,
+          logo_url: String(profile.logo_url ?? ""),
+          instagram_url: String(profile.instagram ?? ""),
+          form: business.bookingForm,
+          location: {
+            address: String(location.address ?? ""),
+            latitude: Number(location.latitude ?? 0),
+            longitude: Number(location.longitude ?? 0),
+            image_url: String(location.image_url ?? ""),
+          },
+          gallery,
+          payment: {
+            enabled: Boolean(payment.enabled ?? payment.card_number ?? payment.sheba),
+            bank_name: String(payment.bank_name ?? ""),
+            card_number: String(payment.card_number ?? ""),
+            card_holder: String(payment.card_holder ?? ""),
+            sheba: String(payment.sheba ?? ""),
+            instructions: String(payment.instructions ?? ""),
+          },
+        },
         services: servicesResult.data ?? [],
         slot_interval_minutes: business.rules.slot_interval_minutes,
         max_advance_days: business.rules.max_advance_days,

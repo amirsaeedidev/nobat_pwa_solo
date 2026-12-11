@@ -9,7 +9,7 @@ import 'settings_repository.dart';
 
 /// Supabase persistence for business identity, contact/location profile and
 /// solo-salon operations (working hours, holidays, booking rules).
-/// Visual themes stay on the device and are not written here.
+/// Business settings and public booking-form appearance are stored in Supabase.
 class SupabaseSettingsRepository implements BusinessSettingsRepository, SettingsRepository {
   SupabaseSettingsRepository(this._client);
 
@@ -277,9 +277,16 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       throw ArgumentError('تم انتخاب‌شده معتبر نیست.');
     }
     final business = await _activeBusiness();
+    final existingRow = await _client
+        .from('business_settings')
+        .select('booking_form')
+        .eq('business_id', business['id'])
+        .maybeSingle();
+    final bookingForm = _asMap(existingRow?['booking_form']);
+    bookingForm['theme_id'] = themeId;
     await _client.rpc('save_business_booking_form', params: {
       'p_business_id': business['id'],
-      'p_booking_form': {'theme_id': themeId},
+      'p_booking_form': bookingForm,
     });
   }
 

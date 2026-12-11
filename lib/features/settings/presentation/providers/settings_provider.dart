@@ -54,8 +54,8 @@ class SettingsProvider extends DbBoundProvider {
     try {
       final prefs = await SharedPreferences.getInstance();
       _paletteId = AppPalette.byId(prefs.getString('datetime_palette') ?? 'purple').id;
-      _formThemeId = AppFormTheme.byId(prefs.getString('datetime_form_theme') ?? 'purple').id;
       _settings = await _repository.fetchSettings();
+      _formThemeId = AppFormTheme.byId(await _repository.fetchBookingFormTheme()).id;
     } catch (error, stackTrace) {
       debugPrint('Supabase settings load failed: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -79,10 +79,17 @@ class SettingsProvider extends DbBoundProvider {
   }
 
   Future<void> setFormTheme(String id) async {
-    _formThemeId = AppFormTheme.byId(id).id;
+    final previous = _formThemeId;
+    final next = AppFormTheme.byId(id).id;
+    _formThemeId = next;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('datetime_form_theme', _formThemeId);
+    try {
+      await _repository.saveBookingFormTheme(next);
+    } catch (_) {
+      _formThemeId = previous;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<String> uploadLocationImage(Uint8List bytes, String extension) =>

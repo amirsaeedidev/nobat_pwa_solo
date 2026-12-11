@@ -167,7 +167,9 @@ class AppFormTheme {
     description: 'خاکستری و آبی ملایم', accent: Color(0xFF52657D), soft: Color(0xFFF1F5F9));
   static const purple = AppFormTheme(id: 'purple', label: 'بنفش',
     description: 'بنفش شاخص و روشن', accent: Color(0xFF8632E6), soft: Color(0xFFF1E7FF));
-  static const List<AppFormTheme> all = [pastelPink, creamBrown, white, purple];
+  static const black = AppFormTheme(id: 'black', label: 'مشکی و سفید',
+    description: 'پس‌زمینه تیره با جزئیات سفید', accent: Color(0xFFD5D5D5), soft: Color(0xFF252629));
+  static const List<AppFormTheme> all = [pastelPink, creamBrown, white, purple, black];
   static AppFormTheme byId(String id) =>
       all.firstWhere((theme) => theme.id == id, orElse: () => purple);
 }

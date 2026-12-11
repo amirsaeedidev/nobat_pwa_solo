@@ -12,12 +12,17 @@ abstract class SettingsRepository {
   Future<void> saveOperations(BusinessSettings settings, {String? logTitle, String? logDescription});
 
   Future<String> uploadLocationImage(Uint8List bytes, String extension);
+
+  Future<String> fetchBookingFormTheme();
+
+  Future<void> saveBookingFormTheme(String themeId);
 }
 
 class MockSettingsRepository implements SettingsRepository {
   MockSettingsRepository(this._db);
 
   final AppDatabase _db;
+  String _bookingFormThemeId = 'pastel_pink';
 
   @override
   Future<BusinessSettings> fetchSettings() async {
@@ -33,6 +38,12 @@ class MockSettingsRepository implements SettingsRepository {
 
   @override
   Future<String> uploadLocationImage(Uint8List bytes, String extension) async => '';
+
+  @override
+  Future<String> fetchBookingFormTheme() async => _bookingFormThemeId;
+
+  @override
+  Future<void> saveBookingFormTheme(String themeId) async { _bookingFormThemeId = themeId; }
 
   @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {

@@ -56,6 +56,9 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
       if (image == null || !mounted) return;
       setState(() => _uploadingImage = true);
       final bytes = await image.readAsBytes();
+      if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
+        throw StateError('حجم تصویر باید حداکثر ۵ مگابایت باشد.');
+      }
       final extension = image.name.contains('.')
           ? image.name.split('.').last.toLowerCase()
           : 'jpg';
@@ -173,14 +176,18 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
                 controller: _latitude,
                 label: 'عرض جغرافیایی (Latitude)',
                 icon: Icons.north_rounded,
-                numericFa: true,
+                numericFa: false,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                helper: 'مثال: 35.7219',
               ),
               const SizedBox(height: 12),
               AppTextField(
                 controller: _longitude,
                 label: 'طول جغرافیایی (Longitude)',
                 icon: Icons.east_rounded,
-                numericFa: true,
+                numericFa: false,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                helper: 'مثال: 51.3347',
               ),
             ],
           )),

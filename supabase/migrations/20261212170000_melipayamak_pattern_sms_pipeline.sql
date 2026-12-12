@@ -67,6 +67,16 @@ begin
     raise exception 'SERVICE_ROLE_REQUIRED' using errcode = '42501';
   end if;
 
+  -- Do not silently strand jobs after an Edge Function timeout. They are
+  -- moved to failed for operator review rather than automatically re-sent,
+  -- because the provider may already have accepted the previous request.
+  update public.sms_outbox
+     set status = 'failed',
+         last_error = 'worker_interrupted_before_completion',
+         processed_at = now()
+   where status = 'processing'
+     and locked_at < now() - interval '10 minutes';
+
   return query
   with picked as (
     select o.id
@@ -191,8 +201,8 @@ cross join (values
    '{0} عزیز، یادآوری: نوبت شما برای {1} در تاریخ {2} ساعت {3}، {4} دیگر آغاز می‌شود. {5} https://YOUR-DOMAIN/booking',
    true, null::integer, 3, '["customer_name","service_name","appointment_date","appointment_time","reminder_period","business_name"]'::jsonb),
   ('cancellation','لغو نوبت',
-   '{0} عزیز، نوبت شما برای {1} در تاریخ {2} ساعت {3} لغو شد. برای اطلاعات بیشتر با {4} تماس بگیرید. https://YOUR-DOMAIN/booking',
-   true, null::integer, 4, '["customer_name","service_name","appointment_date","appointment_time","business_phone"]'::jsonb),
+   '{0} عزیز، نوبت شما برای {1} در تاریخ {2} ساعت {3} لغو شد. برای رزرو مجدد از لینک زیر استفاده کنید: https://YOUR-DOMAIN/booking',
+   true, null::integer, 4, '["customer_name","service_name","appointment_date","appointment_time"]'::jsonb),
   ('reschedule','جابه‌جایی نوبت',
    '{0} عزیز، نوبت {1} شما از {2} ساعت {3} به {4} ساعت {5} منتقل شد. {6} https://YOUR-DOMAIN/booking',
    true, null::integer, 5, '["customer_name","service_name","old_date","old_time","new_date","new_time","business_name"]'::jsonb),

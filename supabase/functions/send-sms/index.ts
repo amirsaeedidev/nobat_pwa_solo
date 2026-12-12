@@ -322,13 +322,23 @@ Deno.serve(async (req: Request) => {
                 body: form.toString(),
               });
               httpStatus = response.status;
-              const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+              const raw = (await response.text()).trim();
               providerResponse = raw;
-              const numeric = /^[0-9]+$/.test(raw);
-              if (httpStatus < 300 && numeric && raw.length > 15) {
-                providerMessageId = raw;
+              let parsed: Record<string, unknown> | null = null;
+              try {
+                parsed = JSON.parse(raw) as Record<string, unknown>;
+              } catch {
+                // Keep compatibility with gateways that return only a numeric recId.
+              }
+              const retStatus = Number(parsed?.RetStatus ?? (httpStatus < 300 ? 1 : 0));
+              const returnedId = String(parsed?.Value ?? raw.replace(/^"|"$/g, "")).trim();
+              const numeric = /^[0-9]{16,}$/.test(returnedId);
+              if (httpStatus < 300 && retStatus === 1 && numeric) {
+                providerMessageId = returnedId;
               } else {
-                providerError = melipayamakMessage(raw.length > 0 ? raw : String(httpStatus));
+                const code = String(parsed?.RetStatus ?? returnedId ?? httpStatus);
+                const providerText = String(parsed?.StrRetStatus ?? "");
+                providerError = providerText || melipayamakMessage(code);
               }
             }
           }

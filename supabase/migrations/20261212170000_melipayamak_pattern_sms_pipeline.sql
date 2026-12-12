@@ -213,19 +213,4 @@ cross join (values
    '{0} عزیز، {1}. {2} https://YOUR-DOMAIN/booking',
    false, null::integer, 99, '["customer_name","custom_text","business_name"]'::jsonb)
 ) as t(template_key,label,body,is_enabled,hours_before,sort_order,pattern_variables)
-on conflict (business_id, template_key) do update
-set label = excluded.label,
-    body = excluded.body,
-    pattern_variables = excluded.pattern_variables
-where public.sms_templates.pattern_code is null
-  and public.sms_templates.pattern_variables = '[]'::jsonb;
-
--- Existing reminder defaults are normalized to the centralized reminder
--- scheduler. The UI controls its hours in business_settings.settings.notifications.
-update public.sms_templates
-   set hours_before = null,
-       pattern_variables = '["customer_name","service_name","appointment_date","appointment_time","reminder_period","business_name"]'::jsonb,
-       body = '{0} عزیز، یادآوری: نوبت شما برای {1} در تاریخ {2} ساعت {3}، {4} دیگر آغاز می‌شود. {5} https://YOUR-DOMAIN/booking'
- where template_key in ('reminder','reminder-2h')
-   and pattern_code is null
-   and pattern_variables = '[]'::jsonb;
+on conflict (business_id, template_key) do nothing;

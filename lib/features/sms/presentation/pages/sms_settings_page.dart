@@ -36,6 +36,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
   bool _patternMode = true;
   bool _maskKey = true;
   bool _maskPassword = true;
+  bool _hasSavedApiKey = false;
   bool _prefilled = false;
   int _credit = 0;
   SmsConnectionStatus _status = SmsConnectionStatus.notConfigured;
@@ -50,6 +51,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
     final settings = context.read<SmsProvider>().provider;
     _providerName = settings.providerName;
     _apiKey.text = settings.apiKey;
+    _hasSavedApiKey = settings.hasApiKey;
     _username.text = settings.username;
     _password.text = settings.password;
     _sender.text = settings.senderNumber;
@@ -82,6 +84,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
         status: _status,
         credit: _credit,
         patternMode: _patternMode,
+        hasApiKey: _hasSavedApiKey || _apiKey.text.trim().isNotEmpty,
       );
 
   bool get _isMelipayamak => _providerName.contains('ملی');
@@ -167,7 +170,12 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                     items: _providers,
                     value: _providerName,
                     onChanged: (v) => setState(() {
-                      _providerName = v ?? _providerName;
+                      final nextProvider = v ?? _providerName;
+                      if (nextProvider != _providerName) {
+                        _hasSavedApiKey = false;
+                        _apiKey.clear();
+                      }
+                      _providerName = nextProvider;
                       _endpoint.text = _providerName.contains('ملی')
                           ? 'https://rest.payamak-panel.com'
                           : 'https://api.kavenegar.com/v1';
@@ -183,7 +191,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                         border: Border.all(color: pal.primary.withValues(alpha: 0.25)),
                       ),
                       child: Text(
-                        'ملی‌پیامک: نام کاربری پنل + API Key الزامی است. برای ارسال خدماتی، «حالت پترن» را فعال کنید و در صفحه قالب‌ها، الگوی هر پیامک (BodyID) را انتخاب کنید.',
+                        'ملی‌پیامک: نام کاربری پنل + API Key الزامی است. در این حالت API Key به‌عنوان رمز وب‌سرویس ارسال می‌شود و شماره فرستنده لازم نیست. برای ارسال خدماتی، «حالت پترن» را فعال کنید و در صفحه قالب‌ها، الگوی هر پیامک (BodyID) را انتخاب کنید.',
                         style: TextStyle(fontSize: 10.5, color: pal.textSecondary, height: 1.8),
                       ),
                     ),
@@ -200,10 +208,12 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                   AppTextField(
                     controller: _apiKey,
                     label: 'کلید API',
-                    hint: 'کلید دسترسی پنل',
+                    hint: _hasSavedApiKey ? 'کلید ذخیره شده است؛ برای تعویض، کلید جدید وارد کنید' : 'کلید API پنل ملی پیامک',
                     icon: Icons.vpn_key_outlined,
                     obscure: _maskKey,
-                    validator: (v) => Validators.required(v, label: 'کلید API'),
+                    validator: (v) => (v == null || v.trim().isEmpty) && _hasSavedApiKey
+                        ? null
+                        : Validators.required(v, label: 'کلید API'),
                     suffix: IconButton(
                       icon: Icon(_maskKey ? Icons.visibility_rounded : Icons.visibility_off_rounded,
                           size: 17, color: pal.textMuted),
@@ -216,43 +226,48 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                       Expanded(
                         child: AppTextField(
                           controller: _username,
-                          label: 'نام کاربری',
+                          label: 'نام کاربری پنل',
                           icon: Icons.person_outline_rounded,
-                          validator: (v) => Validators.username(v),
+                          validator: (v) => _isMelipayamak
+                              ? Validators.required(v, label: 'نام کاربری')
+                              : Validators.username(v),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: AppTextField(
-                          controller: _password,
-                          label: 'رمز عبور',
-                          icon: Icons.lock_outline_rounded,
-                          obscure: _maskPassword,
-                          suffix: IconButton(
-                            icon: Icon(_maskPassword ? Icons.visibility_rounded : Icons.visibility_off_rounded,
-                                size: 17, color: pal.textMuted),
-                            onPressed: () => setState(() => _maskPassword = !_maskPassword),
+                      if (!_isMelipayamak) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: AppTextField(
+                            controller: _password,
+                            label: 'رمز عبور',
+                            icon: Icons.lock_outline_rounded,
+                            obscure: _maskPassword,
+                            suffix: IconButton(
+                              icon: Icon(_maskPassword ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                                  size: 17, color: pal.textMuted),
+                              onPressed: () => setState(() => _maskPassword = !_maskPassword),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppTextField(
-                          controller: _sender,
-                          label: 'شماره فرستنده',
-                          hint: '10004341',
-                          icon: Icons.numbers_rounded,
-                          numericFa: true,
-                          validator: (v) => _isMelipayamak ? null : Validators.required(v, label: 'شماره فرستنده'),
+                  if (!_isMelipayamak) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppTextField(
+                            controller: _sender,
+                            label: 'شماره فرستنده',
+                            hint: '10004341',
+                            icon: Icons.numbers_rounded,
+                            numericFa: true,
+                            validator: (v) => Validators.required(v, label: 'شماره فرستنده'),
+                          ),
                         ),
-                      ),
-
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   Wrap(
                     spacing: 8,

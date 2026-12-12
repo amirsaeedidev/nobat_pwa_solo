@@ -49,7 +49,7 @@ class SmsProviderSettings {
 
   bool get isConfigured => isMelipayamak
       ? username.trim().isNotEmpty && (apiKey.trim().isNotEmpty || hasApiKey)
-      : apiKey.trim().isNotEmpty && senderNumber.trim().isNotEmpty;
+      : (apiKey.trim().isNotEmpty || hasApiKey) && senderNumber.trim().isNotEmpty;
 
   SmsProviderSettings copyWith({
     String? providerName,

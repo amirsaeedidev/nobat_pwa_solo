@@ -329,9 +329,9 @@ Deno.serve(async (req: Request) => {
       const statuses: Record<string, unknown>[] = [];
       for (const recId of recIds) {
         const form = new URLSearchParams({
-          username: provider.username,
-          password: provider.apiKey,
-          recId,
+          UserName: provider.username,
+          PassWord: provider.apiKey,
+          recID: recId,
         });
         try {
           const response = await providerFetch(`${provider.endpoint}/api/SendSMS/GetDeliveries2`, {
@@ -339,8 +339,25 @@ Deno.serve(async (req: Request) => {
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: form.toString(),
           });
-          const raw = (await response.text()).trim().replace(/^"|"$/g, "");
-          statuses.push(deliveryStatus(recId, raw));
+          const raw = (await response.text()).trim();
+          let parsed: Record<string, unknown> | null = null;
+          try {
+            parsed = JSON.parse(raw) as Record<string, unknown>;
+          } catch {
+            // Some gateways return the delivery code as a plain string.
+          }
+          const envelopeStatus = Number(parsed?.RetStatus ?? (response.ok ? 1 : 0));
+          const value = String(parsed?.Value ?? raw.replace(/^"|"$/g, ""));
+          if (!response.ok || envelopeStatus !== 1) {
+            statuses.push({
+              rec_id: recId,
+              code: String(parsed?.RetStatus ?? response.status),
+              status: "unknown",
+              message: String(parsed?.StrRetStatus ?? "دریافت وضعیت تحویل ناموفق بود."),
+            });
+          } else {
+            statuses.push(deliveryStatus(recId, value));
+          }
         } catch (error) {
           statuses.push({ rec_id: recId, code: "network", status: "unknown", message: String(error) });
         }

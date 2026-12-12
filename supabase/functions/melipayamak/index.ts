@@ -165,6 +165,36 @@ function baseMessage(status: number): string | null {
   }
 }
 
+async function fetchCredit(provider: Provider): Promise<{ credit: number | null; raw: string }> {
+  const form = new URLSearchParams({
+    UserName: provider.username,
+    PassWord: provider.apiKey,
+  });
+  const response = await providerFetch(`${provider.endpoint}/api/SendSMS/GetCredit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString(),
+  });
+  const raw = (await response.text()).trim();
+  if (!response.ok) return { credit: null, raw };
+  let parsed: Record<string, unknown> | null = null;
+  try {
+    parsed = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    // Older panel gateways may return a plain numeric value.
+  }
+  if (parsed) {
+    const retStatus = Number(parsed.RetStatus ?? 0);
+    const value = Number(parsed.Value ?? NaN);
+    return {
+      credit: retStatus === 1 && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null,
+      raw: String(parsed.StrRetStatus ?? parsed.Value ?? raw),
+    };
+  }
+  const numeric = Number(raw.replace(/^"|"$/g, ""));
+  return { credit: Number.isFinite(numeric) && numeric >= 0 ? Math.floor(numeric) : null, raw };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -197,9 +227,10 @@ Deno.serve(async (req: Request) => {
   const action = String(payload.action ?? "bodies");
   if (!businessId) return json({ error: "invalid_request" }, 400);
 
-  const settingsAccess = await client.from("business_settings")
-    .select("business_id").eq("business_id", businessId).maybeSingle();
-  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
+  const permission = await client.rpc("can_manage_sms_settings", {
+    p_business_id: businessId,
+  });
+  if (permission.error || permission.data !== true) return json({ error: "forbidden" }, 403);
   const secretRow = await secretsClient.from("sms_provider_secrets")
     .select("provider_name,username,api_key,is_enabled")
     .eq("business_id", businessId).maybeSingle();
@@ -272,7 +303,21 @@ Deno.serve(async (req: Request) => {
           insert_date: item.InsertDate ? String(item.InsertDate) : null,
         };
       });
-      if (action === "test") return json({ connected: true, bodies_count: bodies.length });
+      if (action === "test") {
+        let credit: number | null = null;
+        try {
+          const balance = await fetchCredit(provider);
+          credit = balance.credit;
+          if (credit !== null) {
+            await secretsClient.from("sms_provider_secrets")
+              .update({ credit, status: "connected", last_checked_at: new Date().toISOString() })
+              .eq("business_id", businessId);
+          }
+        } catch (creditError) {
+          console.warn("MeliPayamak credit lookup failed", String(creditError));
+        }
+        return json({ connected: true, bodies_count: bodies.length, credit });
+      }
       return json({ bodies });
     }
 
@@ -284,9 +329,9 @@ Deno.serve(async (req: Request) => {
       const statuses: Record<string, unknown>[] = [];
       for (const recId of recIds) {
         const form = new URLSearchParams({
-          username: provider.username,
-          password: provider.apiKey,
-          recId,
+          UserName: provider.username,
+          PassWord: provider.apiKey,
+          recID: recId,
         });
         try {
           const response = await providerFetch(`${provider.endpoint}/api/SendSMS/GetDeliveries2`, {
@@ -294,8 +339,25 @@ Deno.serve(async (req: Request) => {
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: form.toString(),
           });
-          const raw = (await response.text()).trim().replace(/^"|"$/g, "");
-          statuses.push(deliveryStatus(recId, raw));
+          const raw = (await response.text()).trim();
+          let parsed: Record<string, unknown> | null = null;
+          try {
+            parsed = JSON.parse(raw) as Record<string, unknown>;
+          } catch {
+            // Some gateways return the delivery code as a plain string.
+          }
+          const envelopeStatus = Number(parsed?.RetStatus ?? (response.ok ? 1 : 0));
+          const value = String(parsed?.Value ?? raw.replace(/^"|"$/g, ""));
+          if (!response.ok || envelopeStatus !== 1) {
+            statuses.push({
+              rec_id: recId,
+              code: String(parsed?.RetStatus ?? response.status),
+              status: "unknown",
+              message: String(parsed?.StrRetStatus ?? "دریافت وضعیت تحویل ناموفق بود."),
+            });
+          } else {
+            statuses.push(deliveryStatus(recId, value));
+          }
         } catch (error) {
           statuses.push({ rec_id: recId, code: "network", status: "unknown", message: String(error) });
         }

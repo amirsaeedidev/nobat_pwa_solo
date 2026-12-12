@@ -195,7 +195,7 @@ class SmsTemplatesPage extends StatelessWidget {
   Future<void> _editTemplate(BuildContext context, SmsTemplate template) async {
     final bodyController = TextEditingController(text: template.body);
     final codeController = TextEditingController(text: template.patternCode ?? '');
-    final variablesController = TextEditingController(text: template.patternVariables.join(', '));
+    final variablesController = TextEditingController(text: template.patternVariables.map(SmsTemplate.variableLabel).join(', '));
     final sms = context.read<SmsProvider>();
     final pal = context.pal;
     final result = await showAppSheet<bool>(
@@ -240,7 +240,7 @@ class SmsTemplatesPage extends StatelessWidget {
                   onTap: () async {
                     await sms.loadProviderBodies();
                     if (!sheetContext.mounted) return;
-                    final selected = await _pickBody(sheetContext, sms, codeController, variablesController);
+                    final selected = await _pickBody(sheetContext, sms, bodyController, codeController, variablesController);
                     if (selected != null) setSheetState(() {});
                   },
                 ),
@@ -261,7 +261,7 @@ class SmsTemplatesPage extends StatelessWidget {
               label: 'متغیرهای الگو به ترتیب',
               hint: '{نام مشتری}, {تاریخ نوبت}, {ساعت نوبت}',
               icon: Icons.list_alt_rounded,
-              helper: 'ترتیب با {0}، {1} و … در متن الگو مطابقت دارد؛ با کاما جدا کنید.',
+              helper: 'نام متغیرها را دقیقاً به ترتیب {0}، {1} و … در متن پترن وارد کنید؛ با کاما جدا کنید. ترتیب اشتباه باعث رد ارسال می‌شود.',
             ),
             const SizedBox(height: 12),
             SoftButton(
@@ -277,7 +277,7 @@ class SmsTemplatesPage extends StatelessWidget {
       final code = codeController.text.trim();
       final variables = variablesController.text
           .split(RegExp(r'[,،]'))
-          .map((value) => value.trim())
+          .map((value) => SmsTemplate.variableKeyFromLabel(value.trim()))
           .where((value) => value.isNotEmpty)
           .toList(growable: false);
       await sms.saveTemplate(template.copyWith(
@@ -298,12 +298,14 @@ class SmsTemplatesPage extends StatelessWidget {
   Future<MelipayamakBody?> _pickBody(
     BuildContext context,
     SmsProvider sms,
+    TextEditingController bodyController,
     TextEditingController codeController,
     TextEditingController variablesController,
   ) async {
     if (!context.mounted) return null;
-    if (sms.bodies.isEmpty) {
-      AppToast.show(context, 'الگویی در پنل یافت نشد؛ ابتدا از پنل ملی‌پیامک الگو ثبت و تأیید کنید.', success: false);
+    final approvedBodies = sms.bodies.where((body) => body.isApproved).toList(growable: false);
+    if (approvedBodies.isEmpty) {
+      AppToast.show(context, 'الگوی تأییدشده‌ای در پنل وجود ندارد؛ ابتدا الگو را ثبت و تأیید کنید.', success: false);
       return null;
     }
     return showModalBottomSheet<MelipayamakBody>(
@@ -318,7 +320,7 @@ class SmsTemplatesPage extends StatelessWidget {
             children: [
               const Text('انتخاب الگوی ملی‌پیامک', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              for (final body in sms.bodies)
+              for (final body in approvedBodies)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
@@ -329,15 +331,66 @@ class SmsTemplatesPage extends StatelessWidget {
                   subtitle: Text('${body.statusLabel}\n${body.body}', style: const TextStyle(fontSize: 10.5)),
                   isThreeLine: true,
                   onTap: () {
-                    codeController.text = body.bodyId.toString();
-                    if (variablesController.text.trim().isEmpty) {
-                      final count = RegExp(r'\{(\d+)\}')
-                          .allMatches(body.body)
-                          .map((match) => int.parse(match.group(1)!))
-                          .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
-                      variablesController.text =
-                          SmsTemplate.placeholders.take(count).join(', ');
+                    final indexes = RegExp(r'\{(\d+)\}')
+                        .allMatches(body.body)
+                        .map((match) => int.parse(match.group(1)!))
+                        .toSet()
+                        .toList()
+                      ..sort();
+                    if (indexes.isEmpty ||
+                        indexes.length > SmsTemplate.patternVariableLabels.length ||
+                        indexes.asMap().entries.any((entry) => entry.key != entry.value)) {
+                      AppToast.show(
+                        context,
+                        'شماره متغیرهای پترن باید از {0} شروع شود و بدون فاصله ادامه پیدا کند؛ حداکثر ۱۴ متغیر پشتیبانی می‌شود.',
+                        success: false,
+                      );
+                      return;
                     }
+                    final suggestedByTemplate = <String, List<String>>{
+                      'confirmation': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'tracking_code', 'business_name',
+                      ],
+                      'pending_review': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'tracking_code', 'business_name',
+                      ],
+                      'reminder': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'reminder_period', 'business_name',
+                      ],
+                      'cancellation': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time',
+                      ],
+                      'reschedule': const [
+                        'customer_name', 'service_name', 'old_date', 'old_time',
+                        'new_date', 'new_time', 'business_name',
+                      ],
+                      'rejection': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'reason', 'business_name',
+                      ],
+                      'custom': const [
+                        'customer_name', 'custom_text', 'business_name',
+                      ],
+                    };
+                    final suggested =
+                        suggestedByTemplate[template.key] ??
+                        const ['customer_name', 'custom_text', 'business_name'];
+                    if (indexes.length > suggested.length) {
+                      AppToast.show(
+                        context,
+                        'این الگو برای این رویداد متغیرهای بیشتری دارد؛ ترتیب متغیرها را دستی وارد کنید.',
+                        success: false,
+                      );
+                      return;
+                    }
+                    bodyController.text = body.body;
+                    codeController.text = body.bodyId.toString();
+                    variablesController.text =
+                        suggested.take(indexes.length).map(SmsTemplate.variableLabel).join(', ');
                     Navigator.pop(sheetContext, body);
                   },
                 ),
@@ -369,7 +422,7 @@ class SmsTemplatesPage extends StatelessWidget {
             label: 'متن الگو',
             hint: 'مشتری گرامی، نوبت شما در {0} ساعت {1} ثبت شد.',
             maxLines: 4,
-            helper: 'فقط متغیرهای لاتین {0} تا {19} مجاز است.',
+            helper: 'فقط شماره‌های لاتین و پیوسته {0} تا {19} مجاز است. لینک ثابت سایت باید انتهای متن باشد.',
           ),
         ],
       ),
@@ -478,10 +531,24 @@ class _NotificationToggles extends StatelessWidget {
           icon: Icons.alarm_outlined,
         ),
         AppSwitchRow(
+          title: 'پیامک دریافت درخواست در انتظار بررسی',
+          description: 'برای رزروهایی که رسید یا تأیید مدیر لازم دارند.',
+          value: settings.pendingEnabled,
+          onChanged: (v) => provider.saveNotifications(settings.copyWith(pendingEnabled: v)),
+          icon: Icons.hourglass_top_rounded,
+        ),
+        AppSwitchRow(
           title: 'پیامک لغو نوبت',
           value: settings.cancellationEnabled,
           onChanged: (v) => provider.saveNotifications(settings.copyWith(cancellationEnabled: v)),
           icon: Icons.event_busy_outlined,
+        ),
+        AppSwitchRow(
+          title: 'پیامک عدم تأیید رزرو',
+          description: 'وقتی درخواست نوبت توسط مجموعه رد می‌شود.',
+          value: settings.rejectionEnabled,
+          onChanged: (v) => provider.saveNotifications(settings.copyWith(rejectionEnabled: v)),
+          icon: Icons.event_busy_rounded,
         ),
         AppSwitchRow(
           title: 'پیامک جابه‌جایی',

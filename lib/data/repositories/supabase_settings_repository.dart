@@ -103,7 +103,8 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
     };
     return SmsProviderSettings(
       providerName: text('provider_name'),
-      apiKey: text('api_key'),
+      apiKey: '',
+      hasApiKey: data['has_api_key'] == true,
       username: text('username'),
       password: text('password'),
       senderNumber: text('sender_number'),
@@ -112,6 +113,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       status: status,
       credit: (data['credit'] as num?)?.toInt() ?? 0,
       lastCheckedAt: DateTime.tryParse(text('last_checked_at')),
+      patternMode: data['pattern_mode'] != false,
     );
   }
 
@@ -127,6 +129,8 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       reminderEnabled: data['reminder_enabled'] != false,
       cancellationEnabled: data['cancellation_enabled'] != false,
       rescheduleEnabled: data['reschedule_enabled'] != false,
+      pendingEnabled: data['pending_enabled'] != false,
+      rejectionEnabled: data['rejection_enabled'] != false,
       reminderHours: hours.isEmpty ? const [24, 2] : hours,
       sendToStaff: false,
     );
@@ -356,6 +360,8 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'reminder_enabled': settings.notifications.reminderEnabled,
           'cancellation_enabled': settings.notifications.cancellationEnabled,
           'reschedule_enabled': settings.notifications.rescheduleEnabled,
+          'pending_enabled': settings.notifications.pendingEnabled,
+          'rejection_enabled': settings.notifications.rejectionEnabled,
           'reminder_hours': settings.notifications.reminderHours,
         },
         'booking_rules': {

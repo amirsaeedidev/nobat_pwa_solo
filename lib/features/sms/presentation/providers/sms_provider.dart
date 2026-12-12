@@ -185,12 +185,13 @@ class SmsProvider extends DbBoundProvider {
     notifyListeners();
     try {
       if (_provider.isMelipayamak) {
-        final approvedTemplate = _templates.where((item) =>
+        final readyTemplates = _templates.where((item) =>
           item.isEnabled && item.hasPattern && item.patternVariables.isNotEmpty
-        ).firstOrNull;
-        if (approvedTemplate == null) {
+        ).toList(growable: false);
+        if (readyTemplates.isEmpty) {
           throw StateError('ابتدا حداقل یک قالب فعال را به پترن تأییدشده ملی‌پیامک متصل کنید.');
         }
+        final approvedTemplate = readyTemplates.first;
         final sampleValues = <String, String>{
           'customer_name': recipient,
           'service_name': 'خدمت آزمایشی',

@@ -153,7 +153,7 @@ async function addDueReminders(admin: SupabaseClient<any, "public", any>): Promi
   return queued;
 }
 
-async function loadAppointmentContext(admin: ReturnType<typeof createClient>, job: OutboxJob) {
+async function loadAppointmentContext(admin: SupabaseClient<any, "public", any>, job: OutboxJob) {
   const appointmentResult = await admin.from("appointments")
     .select("id,business_id,reference,customer_id,starts_at,status,cancel_reason,price_toman,created_by")
     .eq("business_id", job.business_id)
@@ -229,7 +229,7 @@ function buildVariableMap(
 }
 
 async function processJob(
-  admin: ReturnType<typeof createClient>,
+  admin: SupabaseClient<any, "public", any>,
   job: OutboxJob,
   approvedBodyCache: Map<string, Set<string>>,
 ): Promise<"sent" | "failed" | "skipped"> {

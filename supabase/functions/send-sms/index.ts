@@ -135,26 +135,26 @@ Deno.serve(async (req: Request) => {
   }
 
   const businessId = String(body.business_id ?? "").trim();
+  if (!businessId) return json({ error: "invalid_request" }, 400);
+  const permission = await client.rpc("can_manage_sms_settings", { p_business_id: businessId });
+  if (permission.error || permission.data !== true) return json({ error: "forbidden" }, 403);
   const isTestConnection = body.test_connection === true;
   const phone = String(body.phone ?? "").trim();
-  const content = String(body.content ?? "").trim();
+  let content = String(body.content ?? "").trim();
   const recipientName = String(body.recipient_name ?? "").trim();
   const templateKey = String(body.template_key ?? "custom");
   const templateLabel = String(body.template_label ?? "پیام دلخواه");
   const appointmentId = body.appointment_id ? String(body.appointment_id) : null;
   const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
-  const patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
+  let patternCode = "";
   const variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
 
   if (!businessId) return json({ error: "invalid_request" }, 400);
-  if (!isTestConnection && (phone.length < 5 || content.length < 1)) {
+  if (!isTestConnection && phone.length < 5) {
     return json({ error: "invalid_request" }, 400);
   }
 
   if (isTestConnection) {
-    const access = await client.from("business_settings")
-      .select("business_id").eq("business_id", businessId).maybeSingle();
-    if (access.error || !access.data) return json({ error: "forbidden" }, 403);
     const secretRow = await secretsClient.from("sms_provider_secrets")
       .select("provider_name,api_key,username,password,sender_number,is_enabled")
       .eq("business_id", businessId).maybeSingle();
@@ -178,7 +178,8 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // Idempotency: return the existing message instead of sending twice.
+  // Authorization is checked before idempotency lookup to avoid exposing
+  // another member's SMS history through a guessed key.
   if (idempotencyKey) {
     const existing = await client
       .from("sms_messages")
@@ -188,10 +189,6 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (existing.data) return json({ message: existing.data, duplicate: true });
   }
-
-  const settingsAccess = await client.from("business_settings")
-    .select("business_id").eq("business_id", businessId).maybeSingle();
-  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
   const secretRow = await secretsClient.from("sms_provider_secrets")
     .select("provider_name,api_key,username,password,sender_number,is_enabled,pattern_mode")
     .eq("business_id", businessId).maybeSingle();
@@ -248,18 +245,42 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (isMelipayamak) {
+      // The client may select a template key and provide values, but never a
+      // BodyID. The approved pattern ID and exact variable order are loaded
+      // from the salon's own sms_templates row.
       if (!provider.pattern_mode) {
-        providerError = "حالت پترن برای ملی‌پیامک غیرفعال است؛ برای ارسال خدماتی، حالت پترن را فعال کنید.";
-      } else if (patternCode.length === 0) {
-        providerError = "کد الگو (BodyID) تنظیم نشده است؛ در قالب‌های پیامک، الگوی ملی‌پیامک را انتخاب کنید.";
+        providerError = "حالت پترن برای ملی‌پیامک غیرفعال است؛ ارسال متن آزاد برای این ارائه‌دهنده مجاز نیست.";
       } else {
-        const form = new URLSearchParams({
-          username: provider.username,
-          password: provider.api_key,
-          text: variables.join(";"),
-          to: phone,
-          bodyId: patternCode,
-        });
+        const templateResult = await client
+          .from("sms_templates")
+          .select("template_key,label,body,is_enabled,pattern_code,pattern_variables")
+          .eq("business_id", businessId)
+          .eq("template_key", templateKey)
+          .maybeSingle();
+        if (templateResult.error || !templateResult.data || templateResult.data.is_enabled !== true) {
+          providerError = "قالب انتخاب‌شده وجود ندارد یا غیرفعال است.";
+        } else {
+          const template = templateResult.data as Record<string, unknown>;
+          patternCode = String(template.pattern_code ?? "").trim();
+          const expectedKeys = Array.isArray(template.pattern_variables)
+            ? template.pattern_variables.map((value) => String(value))
+            : [];
+          if (!/^[0-9]{3,12}$/.test(patternCode)) {
+            providerError = "برای این قالب، BodyID معتبر و تأییدشده ثبت نشده است.";
+          } else if (expectedKeys.length === 0 || expectedKeys.length > 20 || variables.length !== expectedKeys.length) {
+            providerError = "تعداد متغیرهای ارسالی با ترتیب متغیرهای ثبت‌شده برای پترن مطابقت ندارد.";
+          } else if (variables.some((value) => value.length > 120 || value.includes(";") || /^https?:\/\//i.test(value))) {
+            providerError = "یکی از متغیرها طول نامعتبر دارد یا شامل لینک/نقطه‌ویرگول است.";
+          } else {
+            const patternBody = String(template.body ?? "");
+            content = patternBody.replace(/\{(\d+)\}/g, (_match, index) => variables[Number(index)] ?? "");
+            const form = new URLSearchParams({
+              username: provider.username,
+              password: provider.api_key,
+              text: variables.join(";"),
+              to: phone,
+              bodyId: patternCode,
+            });
         const response = await providerFetch(`${provider.endpoint}/api/SendSMS/BaseServiceNumber`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -273,9 +294,12 @@ Deno.serve(async (req: Request) => {
           providerMessageId = raw;
         } else {
           providerError = melipayamakMessage(raw.length > 0 ? raw : String(httpStatus));
+          }
         }
       }
     } else if (isKavenegar) {
+      if (!content) providerError = "متن پیامک خالی است.";
+      if (providerError) throw new Error(providerError);
       const url = new URL(`${provider.endpoint.replace(/\/$/, "")}/${provider.api_key}/sms/send.json`);
       url.searchParams.set("receptor", phone);
       url.searchParams.set("message", content);

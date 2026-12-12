@@ -148,6 +148,7 @@ class SmsTemplate {
     'appointment_time': 'ساعت نوبت',
     'tracking_code': 'کد پیگیری',
     'business_name': 'نام مجموعه',
+    'business_phone': 'شماره تماس مجموعه',
     'reminder_period': 'فاصله تا شروع نوبت',
     'old_date': 'تاریخ قبلی',
     'old_time': 'ساعت قبلی',

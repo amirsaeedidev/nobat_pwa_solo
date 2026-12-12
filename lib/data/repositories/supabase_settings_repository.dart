@@ -129,6 +129,8 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       reminderEnabled: data['reminder_enabled'] != false,
       cancellationEnabled: data['cancellation_enabled'] != false,
       rescheduleEnabled: data['reschedule_enabled'] != false,
+      pendingEnabled: data['pending_enabled'] != false,
+      rejectionEnabled: data['rejection_enabled'] != false,
       reminderHours: hours.isEmpty ? const [24, 2] : hours,
       sendToStaff: false,
     );

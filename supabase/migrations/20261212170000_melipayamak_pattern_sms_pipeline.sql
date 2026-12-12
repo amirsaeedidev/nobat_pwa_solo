@@ -199,9 +199,6 @@ cross join (values
   ('rejection','عدم تأیید نوبت',
    '{0} عزیز، درخواست نوبت شما برای {1} در تاریخ {2} ساعت {3} تأیید نشد. دلیل: {4}. {5} https://YOUR-DOMAIN/booking',
    true, null::integer, 6, '["customer_name","service_name","appointment_date","appointment_time","reason","business_name"]'::jsonb),
-  ('receipt_approved','تأیید رسید بیعانه',
-   '{0} عزیز، رسید بیعانه نوبت شما برای {1} در تاریخ {2} ساعت {3} تأیید شد. نوبت شما قطعی است. {4} https://YOUR-DOMAIN/booking',
-   true, null::integer, 7, '["customer_name","service_name","appointment_date","appointment_time","business_name"]'::jsonb),
   ('custom','پیام دلخواه',
    '{0} عزیز، {1}. {2} https://YOUR-DOMAIN/booking',
    false, null::integer, 99, '["customer_name","custom_text","business_name"]'::jsonb)

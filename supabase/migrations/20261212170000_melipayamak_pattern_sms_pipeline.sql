@@ -130,7 +130,17 @@ begin
     return new;
   end if;
 
-  if old.starts_at is distinct from new.starts_at
+  -- Terminal status transitions take precedence if a record's time and
+  -- status are both changed by the same update (e.g. reschedule + cancel).
+  if old.status is distinct from new.status and new.status = 'cancelled' then
+    v_event_type := 'cancellation';
+    v_enabled := coalesce((v_notifications ->> 'cancellation_enabled')::boolean, true);
+    v_payload := jsonb_build_object('reason', coalesce(new.cancel_reason, ''));
+  elsif old.status is distinct from new.status and new.status = 'rejected' then
+    v_event_type := 'rejection';
+    v_enabled := coalesce((v_notifications ->> 'rejection_enabled')::boolean, true);
+    v_payload := jsonb_build_object('reason', coalesce(new.cancel_reason, ''));
+  elsif old.starts_at is distinct from new.starts_at
      and new.status in ('pending','confirmed') then
     v_event_type := 'reschedule';
     v_enabled := coalesce((v_notifications ->> 'reschedule_enabled')::boolean, true);
@@ -138,21 +148,9 @@ begin
       'old_starts_at', old.starts_at,
       'new_starts_at', new.starts_at
     );
-  elsif old.status is distinct from new.status then
-    if new.status = 'confirmed' then
-      v_event_type := 'confirmation';
-      v_enabled := coalesce((v_notifications ->> 'confirmation_enabled')::boolean, true);
-    elsif new.status = 'cancelled' then
-      v_event_type := 'cancellation';
-      v_enabled := coalesce((v_notifications ->> 'cancellation_enabled')::boolean, true);
-      v_payload := jsonb_build_object('reason', coalesce(new.cancel_reason, ''));
-    elsif new.status = 'rejected' then
-      v_event_type := 'rejection';
-      v_enabled := coalesce((v_notifications ->> 'rejection_enabled')::boolean, true);
-      v_payload := jsonb_build_object('reason', coalesce(new.cancel_reason, ''));
-    else
-      return new;
-    end if;
+  elsif old.status is distinct from new.status and new.status = 'confirmed' then
+    v_event_type := 'confirmation';
+    v_enabled := coalesce((v_notifications ->> 'confirmation_enabled')::boolean, true);
   else
     return new;
   end if;
@@ -194,13 +192,16 @@ cross join (values
    true, null::integer, 3, '["customer_name","service_name","appointment_date","appointment_time","reminder_period","business_name"]'::jsonb),
   ('cancellation','لغو نوبت',
    '{0} عزیز، نوبت شما برای {1} در تاریخ {2} ساعت {3} لغو شد. برای اطلاعات بیشتر با {4} تماس بگیرید. https://YOUR-DOMAIN/booking',
-   true, null::integer, 4, '["customer_name","service_name","appointment_date","appointment_time","business_name"]'::jsonb),
+   true, null::integer, 4, '["customer_name","service_name","appointment_date","appointment_time","business_phone"]'::jsonb),
   ('reschedule','جابه‌جایی نوبت',
    '{0} عزیز، نوبت {1} شما از {2} ساعت {3} به {4} ساعت {5} منتقل شد. {6} https://YOUR-DOMAIN/booking',
    true, null::integer, 5, '["customer_name","service_name","old_date","old_time","new_date","new_time","business_name"]'::jsonb),
   ('rejection','عدم تأیید نوبت',
    '{0} عزیز، درخواست نوبت شما برای {1} در تاریخ {2} ساعت {3} تأیید نشد. دلیل: {4}. {5} https://YOUR-DOMAIN/booking',
    true, null::integer, 6, '["customer_name","service_name","appointment_date","appointment_time","reason","business_name"]'::jsonb),
+  ('receipt_approved','تأیید رسید بیعانه',
+   '{0} عزیز، رسید بیعانه نوبت شما برای {1} در تاریخ {2} ساعت {3} تأیید شد. نوبت شما قطعی است. {4} https://YOUR-DOMAIN/booking',
+   true, null::integer, 7, '["customer_name","service_name","appointment_date","appointment_time","business_name"]'::jsonb),
   ('custom','پیام دلخواه',
    '{0} عزیز، {1}. {2} https://YOUR-DOMAIN/booking',
    false, null::integer, 99, '["customer_name","custom_text","business_name"]'::jsonb)

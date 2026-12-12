@@ -16,6 +16,12 @@ abstract class SettingsRepository {
   Future<String> fetchBookingFormTheme();
 
   Future<void> saveBookingFormTheme(String themeId);
+
+  Future<List<String>> fetchBookingFormGallery();
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension);
+  Future<void> saveBookingFormGallery(List<String> imagePaths);
+  Future<void> deleteGalleryImage(String imagePath);
+  String galleryImageUrl(String imagePath);
 }
 
 class MockSettingsRepository implements SettingsRepository {
@@ -44,6 +50,17 @@ class MockSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveBookingFormTheme(String themeId) async { _bookingFormThemeId = themeId; }
+
+  @override
+  Future<List<String>> fetchBookingFormGallery() async => const [];
+  @override
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension) async => '';
+  @override
+  Future<void> saveBookingFormGallery(List<String> imagePaths) async {}
+  @override
+  Future<void> deleteGalleryImage(String imagePath) async {}
+  @override
+  String galleryImageUrl(String imagePath) => imagePath;
 
   @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {

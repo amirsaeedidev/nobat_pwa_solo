@@ -240,7 +240,7 @@ class SmsTemplatesPage extends StatelessWidget {
                   onTap: () async {
                     await sms.loadProviderBodies();
                     if (!sheetContext.mounted) return;
-                    final selected = await _pickBody(sheetContext, sms, codeController, variablesController);
+                    final selected = await _pickBody(sheetContext, sms, bodyController, codeController, variablesController);
                     if (selected != null) setSheetState(() {});
                   },
                 ),
@@ -298,6 +298,7 @@ class SmsTemplatesPage extends StatelessWidget {
   Future<MelipayamakBody?> _pickBody(
     BuildContext context,
     SmsProvider sms,
+    TextEditingController bodyController,
     TextEditingController codeController,
     TextEditingController variablesController,
   ) async {
@@ -330,8 +331,9 @@ class SmsTemplatesPage extends StatelessWidget {
                   subtitle: Text('${body.statusLabel}\n${body.body}', style: const TextStyle(fontSize: 10.5)),
                   isThreeLine: true,
                   onTap: () {
+                    bodyController.text = body.body;
                     codeController.text = body.bodyId.toString();
-                    if (variablesController.text.trim().isEmpty) {
+                    {
                       final count = RegExp(r'\{(\d+)\}')
                           .allMatches(body.body)
                           .map((match) => int.parse(match.group(1)!))
@@ -352,6 +354,10 @@ class SmsTemplatesPage extends StatelessWidget {
                         'reason',
                         'custom_text',
                       ].take(count);
+                      if (count > suggested.length) {
+                        AppToast.show(context, 'این پترن بیش از تعداد متغیرهای قابل پشتیبانی در Nobat دارد.', success: false);
+                        return;
+                      }
                       variablesController.text =
                           suggested.map(SmsTemplate.variableLabel).join(', ');
                     }

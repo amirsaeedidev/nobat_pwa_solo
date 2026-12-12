@@ -2,7 +2,7 @@
 // Invoked by Supabase Cron with the project's service_role JWT from Vault.
 // All provider credentials remain in sms_provider_secrets and never reach clients.
 
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -98,7 +98,7 @@ async function fetchApprovedBodyIds(
     .filter(Boolean));
 }
 
-async function addDueReminders(admin: ReturnType<typeof createClient>): Promise<number> {
+async function addDueReminders(admin: SupabaseClient<any, "public", any>): Promise<number> {
   const settingsResult = await admin.from("business_settings")
     .select("business_id,settings")
     .limit(1000);

@@ -13,7 +13,7 @@ as $function$
 $function$;
 
 revoke all on function public.can_manage_sms_settings(uuid) from public, anon;
-grant execute on function public.can_manage_sms_settings(uuid) to authenticated, service_role;
+grant execute on function public.can_manage_sms_settings(uuid) to authenticated;
 
 alter table public.sms_templates
   add column if not exists pattern_variables jsonb not null default '[]'::jsonb;

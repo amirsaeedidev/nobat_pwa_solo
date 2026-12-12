@@ -245,9 +245,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (isMelipayamak) {
-      // The client may select a template key and provide values, but never a
-      // BodyID. The approved pattern ID and exact variable order are loaded
-      // from the salon's own sms_templates row.
+      // The client chooses only the template key. BodyID and variable order
+      // are resolved from this salon's own configured template.
       if (!provider.pattern_mode) {
         providerError = "حالت پترن برای ملی‌پیامک غیرفعال است؛ ارسال متن آزاد برای این ارائه‌دهنده مجاز نیست.";
       } else {
@@ -265,35 +264,73 @@ Deno.serve(async (req: Request) => {
           const expectedKeys = Array.isArray(template.pattern_variables)
             ? template.pattern_variables.map((value) => String(value))
             : [];
+          const patternBody = String(template.body ?? "");
+          const indexes = [...patternBody.matchAll(/\{(\d+)\}/g)]
+            .map((match) => Number(match[1]));
+          const indexSet = [...new Set(indexes)].sort((a, b) => a - b);
+          const expectedIndexes = expectedKeys.map((_key, index) => index);
           if (!/^[0-9]{3,12}$/.test(patternCode)) {
-            providerError = "برای این قالب، BodyID معتبر و تأییدشده ثبت نشده است.";
-          } else if (expectedKeys.length === 0 || expectedKeys.length > 20 || variables.length !== expectedKeys.length) {
-            providerError = "تعداد متغیرهای ارسالی با ترتیب متغیرهای ثبت‌شده برای پترن مطابقت ندارد.";
-          } else if (variables.some((value) => value.length > 120 || value.includes(";") || /^https?:\/\//i.test(value))) {
+            providerError = "برای این قالب، BodyID معتبر ثبت نشده است.";
+          } else if (expectedKeys.length === 0 || expectedKeys.length > 20 ||
+              variables.length !== expectedKeys.length ||
+              JSON.stringify(indexSet) !== JSON.stringify(expectedIndexes)) {
+            providerError = "تعداد یا ترتیب متغیرهای پترن با قالب ثبت‌شده مطابقت ندارد.";
+          } else if (variables.some((value) =>
+            value.length > 120 || value.includes(";") || /^https?:\/\//i.test(value)
+          )) {
             providerError = "یکی از متغیرها طول نامعتبر دارد یا شامل لینک/نقطه‌ویرگول است.";
           } else {
-            const patternBody = String(template.body ?? "");
-            content = patternBody.replace(/\{(\d+)\}/g, (_match, index) => variables[Number(index)] ?? "");
-            const form = new URLSearchParams({
-              username: provider.username,
-              password: provider.api_key,
-              text: variables.join(";"),
-              to: phone,
-              bodyId: patternCode,
+            // Confirm the BodyID is currently approved in the MeliPayamak panel.
+            const bodiesResponse = await providerFetch(`${provider.endpoint}/api/ShareService/GetBodies`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json" },
+              body: JSON.stringify({
+                username: provider.username,
+                password: provider.api_key,
+                keyword: "",
+                status: -1,
+              }),
             });
-        const response = await providerFetch(`${provider.endpoint}/api/SendSMS/BaseServiceNumber`, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: form.toString(),
-        });
-        httpStatus = response.status;
-        const raw = (await response.text()).trim().replace(/^"|"$/g, "");
-        providerResponse = raw;
-        const numeric = /^[0-9]+$/.test(raw);
-        if (httpStatus < 300 && numeric && raw.length > 15) {
-          providerMessageId = raw;
-        } else {
-          providerError = melipayamakMessage(raw.length > 0 ? raw : String(httpStatus));
+            const bodiesText = await bodiesResponse.text();
+            let bodiesPayload: Record<string, unknown> | null = null;
+            try {
+              bodiesPayload = JSON.parse(bodiesText) as Record<string, unknown>;
+            } catch (_) {
+              bodiesPayload = null;
+            }
+            const base = (bodiesPayload?.MyBase ?? bodiesPayload) as Record<string, unknown> | null;
+            const bodyRows = Array.isArray(bodiesPayload?.Data) ? bodiesPayload!.Data as Record<string, unknown>[] : [];
+            const isApproved = bodiesResponse.ok &&
+              Number(base?.RetStatus ?? 0) === 1 &&
+              bodyRows.some((row) =>
+                String(row.BodyID ?? "") === patternCode && Number(row.BodyStatus ?? 0) === 1
+              );
+            if (!isApproved) {
+              providerError = "این پترن در پنل ملی‌پیامک تأیید نشده یا در دسترس نیست.";
+            } else {
+              content = patternBody.replace(/\{(\d+)\}/g, (_match, index) => variables[Number(index)] ?? "");
+              const form = new URLSearchParams({
+                username: provider.username,
+                password: provider.api_key,
+                text: variables.join(";"),
+                to: phone,
+                bodyId: patternCode,
+              });
+              const response = await providerFetch(`${provider.endpoint}/api/SendSMS/BaseServiceNumber`, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: form.toString(),
+              });
+              httpStatus = response.status;
+              const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+              providerResponse = raw;
+              const numeric = /^[0-9]+$/.test(raw);
+              if (httpStatus < 300 && numeric && raw.length > 15) {
+                providerMessageId = raw;
+              } else {
+                providerError = melipayamakMessage(raw.length > 0 ? raw : String(httpStatus));
+              }
+            }
           }
         }
       }

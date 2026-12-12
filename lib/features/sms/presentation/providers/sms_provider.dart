@@ -167,6 +167,7 @@ class SmsProvider extends DbBoundProvider {
       final status = await _repository.testConnection(settings);
       _provider = settings.copyWith(status: status, lastCheckedAt: DateTime.now());
       await _repository.updateProviderSettings(_provider);
+      if (isCloud) _provider = await _repository.fetchProviderSettings();
       return status;
     } finally {
       _testing = false;
@@ -199,6 +200,7 @@ class SmsProvider extends DbBoundProvider {
           'appointment_time': '۱۲:۰۰',
           'tracking_code': 'DT-TEST-001',
           'business_name': db.settings.name,
+          'business_phone': '',
           'reminder_period': '۲ ساعت',
           'old_date': '۱۴۰۵/۰۱/۰۱',
           'old_time': '۱۲:۰۰',

@@ -156,6 +156,19 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     }
   }
 
+  Future<void> _deleteStoredImage(String url) async {
+    final client = SupabaseService.client;
+    if (client == null) return;
+    final uri = Uri.tryParse(url);
+    const marker = '/storage/v1/object/public/service-images/';
+    if (uri == null || !uri.path.contains(marker)) return;
+    final businessId = await SupabaseEmployeeTenantScope(client).businessId;
+    final markerIndex = uri.path.indexOf(marker);
+    final objectPath = Uri.decodeComponent(uri.path.substring(markerIndex + marker.length));
+    if (!objectPath.startsWith('$businessId/')) return;
+    await client.storage.from('service-images').remove([objectPath]);
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final discountStart = _discountStartsAt.text.trim().isEmpty ? null : DateTime.tryParse(_discountStartsAt.text.trim());
@@ -194,6 +207,14 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     try {
       if (_existing != null) {
         await provider.update(service);
+        final oldImage = _existing!.imageUrl?.trim() ?? '';
+        if (oldImage.isNotEmpty && oldImage != (_imageUrl.text.trim())) {
+          try {
+            await _deleteStoredImage(oldImage);
+          } catch (error) {
+            debugPrint('[DateTime][ServiceImage] Old image cleanup failed: $error');
+          }
+        }
       } else {
         await provider.create(service);
       }
@@ -312,6 +333,14 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                                   errorBuilder: (_, __, ___) => const SizedBox.shrink())
                               : Image.asset(_imageUrl.text.trim(), height: 150, width: double.infinity, fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _uploadingImage || _saving ? null : () => setState(() => _imageUrl.clear()),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: const Text('حذف تصویر از خدمت'),
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),

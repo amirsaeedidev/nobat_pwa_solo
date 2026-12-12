@@ -175,9 +175,23 @@ async function fetchCredit(provider: Provider): Promise<{ credit: number | null;
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: form.toString(),
   });
-  const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+  const raw = (await response.text()).trim();
   if (!response.ok) return { credit: null, raw };
-  const numeric = Number(raw);
+  let parsed: Record<string, unknown> | null = null;
+  try {
+    parsed = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    // Older panel gateways may return a plain numeric value.
+  }
+  if (parsed) {
+    const retStatus = Number(parsed.RetStatus ?? 0);
+    const value = Number(parsed.Value ?? NaN);
+    return {
+      credit: retStatus === 1 && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null,
+      raw: String(parsed.StrRetStatus ?? parsed.Value ?? raw),
+    };
+  }
+  const numeric = Number(raw.replace(/^"|"$/g, ""));
   return { credit: Number.isFinite(numeric) && numeric >= 0 ? Math.floor(numeric) : null, raw };
 }
 

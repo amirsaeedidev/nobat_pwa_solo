@@ -184,6 +184,42 @@ class SmsProvider extends DbBoundProvider {
     _sendingTest = true;
     notifyListeners();
     try {
+      if (_provider.isMelipayamak) {
+        final approvedTemplate = _templates.where((item) =>
+          item.isEnabled && item.hasPattern && item.patternVariables.isNotEmpty
+        ).firstOrNull;
+        if (approvedTemplate == null) {
+          throw StateError('ابتدا حداقل یک قالب فعال را به پترن تأییدشده ملی‌پیامک متصل کنید.');
+        }
+        final sampleValues = <String, String>{
+          'customer_name': recipient,
+          'service_name': 'خدمت آزمایشی',
+          'appointment_date': '۱۴۰۵/۰۱/۰۱',
+          'appointment_time': '۱۲:۰۰',
+          'tracking_code': 'DT-TEST-001',
+          'business_name': db.settings.name,
+          'reminder_period': '۲ ساعت',
+          'old_date': '۱۴۰۵/۰۱/۰۱',
+          'old_time': '۱۲:۰۰',
+          'new_date': '۱۴۰۵/۰۱/۰۲',
+          'new_time': '۱۳:۰۰',
+          'reason': 'متن آزمایشی',
+          'custom_text': 'این یک پیام آزمایشی است.',
+        };
+        final orderedValues = approvedTemplate.patternVariables
+            .map((key) => sampleValues[key] ?? 'نمونه')
+            .toList(growable: false);
+        return await _repository.sendMock(
+          recipientName: recipient,
+          phone: phone,
+          templateKey: approvedTemplate.key,
+          templateLabel: 'تست • ${approvedTemplate.label}',
+          content: approvedTemplate.body,
+          patternCode: approvedTemplate.patternCode,
+          variables: orderedValues,
+        );
+      }
+
       return await _repository.sendMock(
         recipientName: recipient,
         phone: phone,

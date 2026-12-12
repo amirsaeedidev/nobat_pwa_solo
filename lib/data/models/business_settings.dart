@@ -24,6 +24,7 @@ class SmsProviderSettings {
     this.lastCheckedAt,
     this.credit = 150,
     this.patternMode = true,
+    this.hasApiKey = false,
   });
 
   final String providerName;
@@ -38,6 +39,8 @@ class SmsProviderSettings {
   final int credit;
   /// ارسال خدماتی بر اساس الگو (پترن)؛ برای ملی‌پیامک پیشنهادی و پیش‌فرض است.
   final bool patternMode;
+  /// API Key exists on the server; the secret itself is never returned to Flutter.
+  final bool hasApiKey;
 
   bool get isMelipayamak =>
       providerName.contains('ملی') ||
@@ -45,7 +48,7 @@ class SmsProviderSettings {
       endpoint.contains('payamak-panel');
 
   bool get isConfigured => isMelipayamak
-      ? username.trim().isNotEmpty && apiKey.trim().isNotEmpty
+      ? username.trim().isNotEmpty && (apiKey.trim().isNotEmpty || hasApiKey)
       : apiKey.trim().isNotEmpty && senderNumber.trim().isNotEmpty;
 
   SmsProviderSettings copyWith({
@@ -60,6 +63,7 @@ class SmsProviderSettings {
     DateTime? lastCheckedAt,
     int? credit,
     bool? patternMode,
+    bool? hasApiKey,
   }) {
     return SmsProviderSettings(
       providerName: providerName ?? this.providerName,
@@ -73,6 +77,7 @@ class SmsProviderSettings {
       lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
       credit: credit ?? this.credit,
       patternMode: patternMode ?? this.patternMode,
+      hasApiKey: hasApiKey ?? this.hasApiKey,
     );
   }
 
@@ -88,6 +93,7 @@ class SmsProviderSettings {
         'last_checked_at': lastCheckedAt?.toIso8601String(),
         'credit': credit,
         'pattern_mode': patternMode,
+        'has_api_key': hasApiKey,
       };
 
   factory SmsProviderSettings.fromJson(Map<String, dynamic> json) => SmsProviderSettings(
@@ -104,6 +110,8 @@ class SmsProviderSettings {
         ),
         lastCheckedAt: json['last_checked_at'] == null ? null : DateTime.tryParse(json['last_checked_at'] as String),
         credit: (json['credit'] as num?)?.toInt() ?? 0,
+        patternMode: json['pattern_mode'] as bool? ?? true,
+        hasApiKey: json['has_api_key'] as bool? ?? false,
       );
 }
 
@@ -114,6 +122,8 @@ class NotificationSettings {
     this.reminderEnabled = true,
     this.cancellationEnabled = true,
     this.rescheduleEnabled = true,
+    this.pendingEnabled = true,
+    this.rejectionEnabled = true,
     this.reminderHours = const [24, 2],
     this.sendToStaff = false,
   });
@@ -122,6 +132,8 @@ class NotificationSettings {
   final bool reminderEnabled;
   final bool cancellationEnabled;
   final bool rescheduleEnabled;
+  final bool pendingEnabled;
+  final bool rejectionEnabled;
   final List<int> reminderHours;
   final bool sendToStaff;
 
@@ -130,6 +142,8 @@ class NotificationSettings {
     bool? reminderEnabled,
     bool? cancellationEnabled,
     bool? rescheduleEnabled,
+    bool? pendingEnabled,
+    bool? rejectionEnabled,
     List<int>? reminderHours,
     bool? sendToStaff,
   }) {
@@ -138,6 +152,8 @@ class NotificationSettings {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       cancellationEnabled: cancellationEnabled ?? this.cancellationEnabled,
       rescheduleEnabled: rescheduleEnabled ?? this.rescheduleEnabled,
+      pendingEnabled: pendingEnabled ?? this.pendingEnabled,
+      rejectionEnabled: rejectionEnabled ?? this.rejectionEnabled,
       reminderHours: reminderHours ?? this.reminderHours,
       sendToStaff: sendToStaff ?? this.sendToStaff,
     );

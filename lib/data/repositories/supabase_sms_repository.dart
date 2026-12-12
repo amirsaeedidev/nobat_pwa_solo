@@ -64,7 +64,8 @@ class SupabaseSmsRepository implements SmsRepository {
     };
     return SmsProviderSettings(
       providerName: text('provider_name'),
-      apiKey: text('api_key'),
+      apiKey: '',
+      hasApiKey: data['has_api_key'] == true,
       username: text('username'),
       password: text('password'),
       senderNumber: text('sender_number'),
@@ -82,6 +83,8 @@ class SupabaseSmsRepository implements SmsRepository {
         'reminder_enabled': settings.reminderEnabled,
         'cancellation_enabled': settings.cancellationEnabled,
         'reschedule_enabled': settings.rescheduleEnabled,
+        'pending_enabled': settings.pendingEnabled,
+        'rejection_enabled': settings.rejectionEnabled,
         'reminder_hours': settings.reminderHours,
       };
 
@@ -273,8 +276,9 @@ class SupabaseSmsRepository implements SmsRepository {
         'template_label': templateLabel,
         'content': content,
         'appointment_id': appointmentId,
-        'pattern_code': patternCode,
+        // BodyID and variable order are loaded and validated server-side from sms_templates.
         'variables': variables,
+        'test_send': templateKey == 'test',
         'idempotency_key': 'sms-${DateTime.now().microsecondsSinceEpoch}',
       },
     );

@@ -326,9 +326,20 @@ async function processJob(
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form.toString(),
     });
-    const raw = (await response.text()).trim().replace(/^"|"$/g, "");
-    const successful = response.ok && /^[0-9]{16,}$/.test(raw);
-    if (!successful) throw new Error(`melipayamak_send_failed_${raw || response.status}`);
+    const raw = (await response.text()).trim();
+    let parsed: Row | null = null;
+    try {
+      parsed = JSON.parse(raw) as Row;
+    } catch {
+      // Keep compatibility with gateway variants returning a plain recId.
+    }
+    const retStatus = Number(parsed?.RetStatus ?? (response.ok ? 1 : 0));
+    const recId = asString(parsed?.Value ?? raw.replace(/^"|"$/g, ""));
+    const successful = response.ok && retStatus === 1 && /^[0-9]{16,}$/.test(recId);
+    if (!successful) {
+      const providerMessage = asString(parsed?.StrRetStatus);
+      throw new Error(`melipayamak_send_failed_${providerMessage || parsed?.RetStatus || raw || response.status}`);
+    }
 
     const logRow = {
       business_id: job.business_id,
@@ -339,7 +350,7 @@ async function processJob(
       template_label: asString(template.label) || job.event_type,
       content,
       status: "sent",
-      provider_message_id: raw,
+      provider_message_id: recId,
       error: null,
       cost: 0,
       idempotency_key: idempotencyKey,

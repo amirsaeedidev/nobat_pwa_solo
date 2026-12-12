@@ -347,26 +347,50 @@ class SmsTemplatesPage extends StatelessWidget {
                       );
                       return;
                     }
-                    final suggested = const [
-                      'customer_name',
-                      'service_name',
-                      'appointment_date',
-                      'appointment_time',
-                      'tracking_code',
-                      'business_name',
-                      'business_phone',
-                      'reminder_period',
-                      'old_date',
-                      'old_time',
-                      'new_date',
-                      'new_time',
-                      'reason',
-                      'custom_text',
-                    ].take(indexes.length);
+                    final suggestedByTemplate = <String, List<String>>{
+                      'confirmation': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'tracking_code', 'business_name',
+                      ],
+                      'pending_review': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'tracking_code', 'business_name',
+                      ],
+                      'reminder': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'reminder_period', 'business_name',
+                      ],
+                      'cancellation': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time',
+                      ],
+                      'reschedule': const [
+                        'customer_name', 'service_name', 'old_date', 'old_time',
+                        'new_date', 'new_time', 'business_name',
+                      ],
+                      'rejection': const [
+                        'customer_name', 'service_name', 'appointment_date',
+                        'appointment_time', 'reason', 'business_name',
+                      ],
+                      'custom': const [
+                        'customer_name', 'custom_text', 'business_name',
+                      ],
+                    };
+                    final suggested =
+                        suggestedByTemplate[template.key] ??
+                        const ['customer_name', 'custom_text', 'business_name'];
+                    if (indexes.length > suggested.length) {
+                      AppToast.show(
+                        context,
+                        'این الگو برای این رویداد متغیرهای بیشتری دارد؛ ترتیب متغیرها را دستی وارد کنید.',
+                        success: false,
+                      );
+                      return;
+                    }
                     bodyController.text = body.body;
                     codeController.text = body.bodyId.toString();
                     variablesController.text =
-                        suggested.map(SmsTemplate.variableLabel).join(', ');
+                        suggested.take(indexes.length).map(SmsTemplate.variableLabel).join(', ');
                     Navigator.pop(sheetContext, body);
                   },
                 ),

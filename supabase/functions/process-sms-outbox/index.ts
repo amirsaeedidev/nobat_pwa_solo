@@ -143,7 +143,7 @@ async function addDueReminders(admin: ReturnType<typeof createClient>): Promise<
           appointment_id: String(appointment.id),
           event_type: "reminder",
           event_key: `reminder:${appointment.id}:${hour}:${startsAt}`,
-          payload: { reminder_hours: hour },
+          payload: { reminder_hours: hour, reminder_starts_at: startsAt },
         }, { onConflict: "business_id,event_key", ignoreDuplicates: true });
         if (insert.error) throw insert.error;
         queued++;
@@ -216,6 +216,8 @@ function buildVariableMap(
     appointment_time: formatLocalTime(currentStart, timeZone),
     tracking_code: asString(appointment.reference),
     business_name: asString(business.name),
+    business_phone: asString((context.settings.profile as Row | undefined)?.mobile) ||
+      asString((context.settings.profile as Row | undefined)?.phone),
     reminder_period: reminderLabel(reminderHours),
     old_date: oldStart ? formatJalaliDate(oldStart, timeZone) : "",
     old_time: oldStart ? formatLocalTime(oldStart, timeZone) : "",
@@ -234,6 +236,13 @@ async function processJob(
   try {
     const context = await loadAppointmentContext(admin, job);
     const status = asString(context.appointment.status);
+    if (job.event_type === "reminder" &&
+        asString(job.payload?.reminder_starts_at) !== asString(context.appointment.starts_at)) {
+      await admin.from("sms_outbox").update({
+        status: "failed", last_error: "reminder_start_changed", processed_at: new Date().toISOString(),
+      }).eq("id", job.id);
+      return "skipped";
+    }
     if ((job.event_type === "confirmation" || job.event_type === "reminder") && status !== "confirmed") {
       await admin.from("sms_outbox").update({
         status: "failed", last_error: "appointment_no_longer_confirmed", processed_at: new Date().toISOString(),
@@ -273,7 +282,14 @@ async function processJob(
     if (!approvedIds.has(bodyId)) throw new Error("pattern_not_approved_or_missing");
 
     const variableMap = buildVariableMap(job, context);
-    const variables = templateVariables.map((key) => variableMap[key] ?? "");
+    const unknownKey = templateVariables.find((key) => !(key in variableMap));
+    if (unknownKey) throw new Error(`unknown_pattern_variable_${unknownKey}`);
+    const variables = templateVariables.map((key) => variableMap[key]);
+    const patternIndexes = [...new Set([...asString(template.body).matchAll(/\\{(\\d+)\\}/g)].map((match) => Number(match[1])))].sort((a, b) => a - b);
+    const expectedIndexes = templateVariables.map((_key, index) => index);
+    if (JSON.stringify(patternIndexes) !== JSON.stringify(expectedIndexes)) {
+      throw new Error("pattern_placeholders_must_be_contiguous_and_match_variable_order");
+    }
     if (variables.some((value) => value.length > 120 || value.includes(";") || /^https?:\/\//i.test(value))) {
       throw new Error("pattern_variable_invalid");
     }

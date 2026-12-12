@@ -165,6 +165,22 @@ function baseMessage(status: number): string | null {
   }
 }
 
+async function fetchCredit(provider: Provider): Promise<{ credit: number | null; raw: string }> {
+  const form = new URLSearchParams({
+    UserName: provider.username,
+    PassWord: provider.apiKey,
+  });
+  const response = await providerFetch(`${provider.endpoint}/api/SendSMS/GetCredit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString(),
+  });
+  const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+  if (!response.ok) return { credit: null, raw };
+  const numeric = Number(raw);
+  return { credit: Number.isFinite(numeric) && numeric >= 0 ? Math.floor(numeric) : null, raw };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -197,9 +213,10 @@ Deno.serve(async (req: Request) => {
   const action = String(payload.action ?? "bodies");
   if (!businessId) return json({ error: "invalid_request" }, 400);
 
-  const settingsAccess = await client.from("business_settings")
-    .select("business_id").eq("business_id", businessId).maybeSingle();
-  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
+  const permission = await client.rpc("can_manage_sms_settings", {
+    p_business_id: businessId,
+  });
+  if (permission.error || permission.data !== true) return json({ error: "forbidden" }, 403);
   const secretRow = await secretsClient.from("sms_provider_secrets")
     .select("provider_name,username,api_key,is_enabled")
     .eq("business_id", businessId).maybeSingle();
@@ -272,7 +289,21 @@ Deno.serve(async (req: Request) => {
           insert_date: item.InsertDate ? String(item.InsertDate) : null,
         };
       });
-      if (action === "test") return json({ connected: true, bodies_count: bodies.length });
+      if (action === "test") {
+        let credit: number | null = null;
+        try {
+          const balance = await fetchCredit(provider);
+          credit = balance.credit;
+          if (credit !== null) {
+            await secretsClient.from("sms_provider_secrets")
+              .update({ credit, status: "connected", last_checked_at: new Date().toISOString() })
+              .eq("business_id", businessId);
+          }
+        } catch (creditError) {
+          console.warn("MeliPayamak credit lookup failed", String(creditError));
+        }
+        return json({ connected: true, bodies_count: bodies.length, credit });
+      }
       return json({ bodies });
     }
 

@@ -139,6 +139,24 @@ class SmsTemplate {
         patternVariables: patternVariables ?? this.patternVariables,
       );
 
+  /// کلیدهای ماشینی که در pattern_variables ذخیره می‌شوند.
+  /// ترتیب این لیست دقیقاً با شماره‌های {0}، {1}، ... در پترن مطابقت دارد.
+  static const Map<String, String> patternVariableLabels = {
+    'customer_name': 'نام مشتری',
+    'service_name': 'نام خدمت',
+    'appointment_date': 'تاریخ نوبت',
+    'appointment_time': 'ساعت نوبت',
+    'tracking_code': 'کد پیگیری',
+    'business_name': 'نام مجموعه',
+    'reminder_period': 'فاصله تا شروع نوبت',
+    'old_date': 'تاریخ قبلی',
+    'old_time': 'ساعت قبلی',
+    'new_date': 'تاریخ جدید',
+    'new_time': 'ساعت جدید',
+    'reason': 'دلیل',
+    'custom_text': 'متن دلخواه',
+  };
+
   static const List<String> placeholders = [
     '{نام مشتری}',
     '{نام خدمت}',
@@ -147,6 +165,16 @@ class SmsTemplate {
     '{کد پیگیری}',
     '{نام مجموعه}',
   ];
+
+  static String variableLabel(String key) =>
+      patternVariableLabels[key] ?? key;
+
+  static String variableKeyFromLabel(String label) {
+    for (final entry in patternVariableLabels.entries) {
+      if (entry.value == label) return entry.key;
+    }
+    return patternVariableLabels.containsKey(label) ? label : label;
+  }
 }
 
 /// الگوی خدماتی ثبت‌شده در پنل ملی‌پیامک.

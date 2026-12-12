@@ -343,6 +343,7 @@ class SmsTemplatesPage extends StatelessWidget {
                         'appointment_time',
                         'tracking_code',
                         'business_name',
+                        'business_phone',
                         'reminder_period',
                         'old_date',
                         'old_time',

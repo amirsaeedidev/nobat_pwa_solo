@@ -331,36 +331,42 @@ class SmsTemplatesPage extends StatelessWidget {
                   subtitle: Text('${body.statusLabel}\n${body.body}', style: const TextStyle(fontSize: 10.5)),
                   isThreeLine: true,
                   onTap: () {
+                    final indexes = RegExp(r'\{(\d+)\}')
+                        .allMatches(body.body)
+                        .map((match) => int.parse(match.group(1)!))
+                        .toSet()
+                        .toList()
+                      ..sort();
+                    if (indexes.isEmpty ||
+                        indexes.length > SmsTemplate.patternVariableLabels.length ||
+                        indexes.asMap().entries.any((entry) => entry.key != entry.value)) {
+                      AppToast.show(
+                        context,
+                        'شماره متغیرهای پترن باید از {0} شروع شود و بدون فاصله ادامه پیدا کند؛ حداکثر ۱۴ متغیر پشتیبانی می‌شود.',
+                        success: false,
+                      );
+                      return;
+                    }
+                    final suggested = const [
+                      'customer_name',
+                      'service_name',
+                      'appointment_date',
+                      'appointment_time',
+                      'tracking_code',
+                      'business_name',
+                      'business_phone',
+                      'reminder_period',
+                      'old_date',
+                      'old_time',
+                      'new_date',
+                      'new_time',
+                      'reason',
+                      'custom_text',
+                    ].take(indexes.length);
                     bodyController.text = body.body;
                     codeController.text = body.bodyId.toString();
-                    {
-                      final count = RegExp(r'\{(\d+)\}')
-                          .allMatches(body.body)
-                          .map((match) => int.parse(match.group(1)!))
-                          .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
-                      final suggested = const [
-                        'customer_name',
-                        'service_name',
-                        'appointment_date',
-                        'appointment_time',
-                        'tracking_code',
-                        'business_name',
-                        'business_phone',
-                        'reminder_period',
-                        'old_date',
-                        'old_time',
-                        'new_date',
-                        'new_time',
-                        'reason',
-                        'custom_text',
-                      ].take(count);
-                      if (count > suggested.length) {
-                        AppToast.show(context, 'این پترن بیش از تعداد متغیرهای قابل پشتیبانی در Nobat دارد.', success: false);
-                        return;
-                      }
-                      variablesController.text =
-                          suggested.map(SmsTemplate.variableLabel).join(', ');
-                    }
+                    variablesController.text =
+                        suggested.map(SmsTemplate.variableLabel).join(', ');
                     Navigator.pop(sheetContext, body);
                   },
                 ),

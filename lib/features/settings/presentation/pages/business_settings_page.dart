@@ -106,11 +106,21 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       if (image == null || !mounted) return;
       setState(() => _uploadingBankLogo = true);
       final bytes = await image.readAsBytes();
-      final extension = image.mimeType == 'image/png'
-          ? 'png'
-          : image.mimeType == 'image/webp'
-              ? 'webp'
-              : 'jpg';
+      final mimeType = image.mimeType?.toLowerCase();
+      final sourceExtension = image.name.contains('.')
+          ? image.name.split('.').last.toLowerCase()
+          : '';
+      final extension = switch (mimeType) {
+        'image/png' => 'png',
+        'image/jpeg' || 'image/jpg' => 'jpg',
+        'image/webp' => 'webp',
+        _ => const {'png', 'jpg', 'jpeg', 'webp'}.contains(sourceExtension)
+            ? sourceExtension
+            : null,
+      };
+      if (extension == null) {
+        throw ArgumentError('فرمت لوگوی بانک باید PNG، JPG یا WEBP باشد.');
+      }
       final url = await provider.uploadBankLogo(bytes, extension);
       final current = provider.settings;
       if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');

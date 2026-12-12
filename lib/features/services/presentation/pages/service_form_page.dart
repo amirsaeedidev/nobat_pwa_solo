@@ -117,11 +117,16 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       final businessId = await SupabaseEmployeeTenantScope(client).businessId;
       final bytes = await picked.readAsBytes();
       final mimeType = picked.mimeType?.toLowerCase();
+      final sourceExtension = picked.name.contains('.')
+          ? picked.name.split('.').last.toLowerCase()
+          : '';
       final extension = switch (mimeType) {
         'image/png' => 'png',
         'image/jpeg' || 'image/jpg' => 'jpg',
         'image/webp' => 'webp',
-        _ => null,
+        _ => const {'png', 'jpg', 'jpeg', 'webp'}.contains(sourceExtension)
+            ? sourceExtension
+            : null,
       };
       if (extension == null) {
         throw ArgumentError('فرمت تصویر باید PNG، JPG یا WEBP باشد.');
@@ -129,11 +134,16 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
         throw ArgumentError('حجم تصویر باید کمتر از ۵ مگابایت باشد.');
       }
+      final contentType = switch (extension) {
+        'png' => 'image/png',
+        'jpg' || 'jpeg' => 'image/jpeg',
+        _ => 'image/webp',
+      };
       final path = '$businessId/${DateTime.now().microsecondsSinceEpoch}.$extension';
       await client.storage.from('service-images').uploadBinary(
             path,
             bytes,
-            fileOptions: FileOptions(contentType: mimeType!, upsert: false),
+            fileOptions: FileOptions(contentType: contentType, upsert: false),
           );
       final url = client.storage.from('service-images').getPublicUrl(path);
       if (!mounted) return;

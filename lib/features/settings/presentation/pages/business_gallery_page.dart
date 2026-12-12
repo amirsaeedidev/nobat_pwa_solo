@@ -72,8 +72,9 @@ class _BusinessGalleryPageState extends State<BusinessGalleryPage> {
       if (picked.isEmpty || !mounted) return;
       setState(() => _uploading = true);
       var added = 0;
+      final nextPaths = List<String>.from(_paths);
       for (final file in picked) {
-        if (_paths.length >= 12) break;
+        if (nextPaths.length >= 12) break;
         final extension = _extensionFor(file);
         if (extension == null) {
           AppToast.show(context, 'فقط تصاویر PNG، JPG و WEBP پشتیبانی می‌شوند.', success: false);
@@ -81,12 +82,16 @@ class _BusinessGalleryPageState extends State<BusinessGalleryPage> {
         }
         final Uint8List bytes = await file.readAsBytes();
         final path = await _repository.uploadGalleryImage(bytes, extension);
-        if (!mounted) return;
-        _paths.add(path);
+        nextPaths.add(path);
+        await _repository.saveBookingFormGallery(List<String>.from(nextPaths));
         added++;
-        await _repository.saveBookingFormGallery(List<String>.from(_paths));
       }
       if (mounted && added > 0) {
+        setState(() {
+          _paths
+            ..clear()
+            ..addAll(nextPaths);
+        });
         AppToast.show(context, '$added تصویر به گالری اضافه شد');
       }
     } catch (error) {

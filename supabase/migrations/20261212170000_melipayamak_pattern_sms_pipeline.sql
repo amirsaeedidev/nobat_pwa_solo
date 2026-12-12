@@ -150,6 +150,16 @@ begin
     v_event_type := 'rejection';
     v_enabled := coalesce((v_notifications ->> 'rejection_enabled')::boolean, true);
     v_payload := jsonb_build_object('reason', coalesce(new.cancel_reason, ''));
+  elsif old.status is distinct from new.status and new.status = 'confirmed' then
+    v_event_type := 'confirmation';
+    v_enabled := coalesce((v_notifications ->> 'confirmation_enabled')::boolean, true);
+  elsif old.deleted_at is null and new.deleted_at is not null
+     and old.status in ('pending','confirmed') then
+    v_event_type := 'cancellation';
+    v_enabled := coalesce((v_notifications ->> 'cancellation_enabled')::boolean, true);
+    v_payload := jsonb_build_object(
+      'reason', coalesce(nullif(new.cancel_reason, ''), 'نوبت توسط مجموعه حذف شد')
+    );
   elsif old.starts_at is distinct from new.starts_at
      and new.status in ('pending','confirmed') then
     v_event_type := 'reschedule';
@@ -158,9 +168,6 @@ begin
       'old_starts_at', old.starts_at,
       'new_starts_at', new.starts_at
     );
-  elsif old.status is distinct from new.status and new.status = 'confirmed' then
-    v_event_type := 'confirmation';
-    v_enabled := coalesce((v_notifications ->> 'confirmation_enabled')::boolean, true);
   else
     return new;
   end if;
@@ -180,7 +187,7 @@ revoke all on function private.enqueue_appointment_sms_events() from public, ano
 
 drop trigger if exists appointments_enqueue_sms_events on public.appointments;
 create trigger appointments_enqueue_sms_events
-after insert or update of starts_at, status on public.appointments
+after insert or update of starts_at, status, deleted_at on public.appointments
 for each row execute function private.enqueue_appointment_sms_events();
 
 -- Default transactional templates. The BodyID is deliberately NULL until the

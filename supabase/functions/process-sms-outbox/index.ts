@@ -285,7 +285,7 @@ async function processJob(
     const unknownKey = templateVariables.find((key) => !(key in variableMap));
     if (unknownKey) throw new Error(`unknown_pattern_variable_${unknownKey}`);
     const variables = templateVariables.map((key) => variableMap[key]);
-    const patternIndexes = [...new Set([...asString(template.body).matchAll(/\\{(\\d+)\\}/g)].map((match) => Number(match[1])))].sort((a, b) => a - b);
+    const patternIndexes = [...new Set([...asString(template.body).matchAll(/\{(\d+)\}/g)].map((match) => Number(match[1])))].sort((a, b) => a - b);
     const expectedIndexes = templateVariables.map((_key, index) => index);
     if (JSON.stringify(patternIndexes) !== JSON.stringify(expectedIndexes)) {
       throw new Error("pattern_placeholders_must_be_contiguous_and_match_variable_order");

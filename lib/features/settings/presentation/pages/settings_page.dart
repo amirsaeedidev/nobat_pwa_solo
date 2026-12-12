@@ -27,6 +27,7 @@ class SettingsPage extends StatelessWidget {
     final items = <_SettingEntry>[
       _SettingEntry('تعویض تم', 'انتخاب تم کلی برنامه و تم مستقل فرم‌ها', HugeIcons.strokeRoundedPaintBrush01, pal.primaryBright, '/settings/appearance'),
       _SettingEntry('اطلاعات مجموعه', 'نام، تماس، آدرس و شبکه‌های اجتماعی', HugeIcons.strokeRoundedStore01, pal.primaryBright, '/settings/business'),
+      _SettingEntry('گالری مجموعه', 'آپلود، حذف و مرتب‌سازی عکس‌های فرم رزرو', HugeIcons.strokeRoundedImage01, pal.purple, '/settings/gallery'),
       _SettingEntry('ساعات کاری و تعطیلات', 'مدیریت شیفت‌ها و روزهای تعطیل', HugeIcons.strokeRoundedClock01, pal.accentGlow, '/settings/hours'),
       _SettingEntry('قواعد رزرو', 'تنظیمات فرم رزرو آنلاین', HugeIcons.strokeRoundedSettings02, pal.success, '/settings/rules'),
       _SettingEntry('تنظیمات پیامک', 'پنل پیامک، قالب‌ها و یادآوری', HugeIcons.strokeRoundedMessage01, pal.purple, '/sms/settings'),

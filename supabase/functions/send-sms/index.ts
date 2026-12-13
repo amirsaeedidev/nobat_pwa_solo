@@ -145,9 +145,11 @@ Deno.serve(async (req: Request) => {
   const templateKey = String(body.template_key ?? "custom");
   const templateLabel = String(body.template_label ?? "پیام دلخواه");
   const appointmentId = body.appointment_id ? String(body.appointment_id) : null;
-  const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
   let patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
   let variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
+  const idempotencyKey = appointmentId
+    ? `appointment:${appointmentId}:${templateKey}:${variables.join("|")}`
+    : (body.idempotency_key ? String(body.idempotency_key) : null);
 
   if (!businessId) return json({ error: "invalid_request" }, 400);
   if (!isTestConnection && (!/^09[0-9]{9}$/.test(phone) || content.length > 2000)) {

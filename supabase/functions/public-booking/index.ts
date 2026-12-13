@@ -111,6 +111,96 @@ function createTrackingCode(): string {
   return `DT-${Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
+/** Sends one tenant-configured, approved Melipayamak pattern without failing booking. */
+// deno-lint-ignore no-explicit-any
+async function sendTenantPattern(
+  client: any,
+  business: BusinessContext,
+  templateKey: string,
+  phone: string,
+  recipientName: string,
+  appointmentId: string,
+  values: Record<string, string>,
+): Promise<void> {
+  try {
+    if (!business.ownerUserId) return;
+    const [secretResult, templateResult] = await Promise.all([
+      client.from("sms_provider_secrets")
+        .select("provider_name,username,api_key,is_enabled,pattern_mode")
+        .eq("business_id", business.businessId)
+        .maybeSingle(),
+      client.from("sms_templates")
+        .select("label,body,is_enabled,pattern_code,pattern_variables")
+        .eq("business_id", business.businessId)
+        .eq("template_key", templateKey)
+        .maybeSingle(),
+    ]);
+    if (secretResult.error || templateResult.error) return;
+    const secret = secretResult.data;
+    const template = templateResult.data;
+    const providerName = String(secret?.provider_name ?? "").toLowerCase();
+    if (!secret || !secret.is_enabled || secret.pattern_mode === false ||
+        !(providerName.includes("ملی") || providerName.includes("melipayamak"))) return;
+    if (!template || template.is_enabled !== true) return;
+    const bodyId = String(template.pattern_code ?? "").trim();
+    const variableKeys = Array.isArray(template.pattern_variables)
+      ? template.pattern_variables.map((value: unknown) => String(value))
+      : [];
+    if (!/^[0-9]{1,12}$/.test(bodyId) || variableKeys.length === 0) return;
+    const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\\r\\n]/g, " ").trim());
+    if (variableValues.some((value: string) => value.length === 0)) return;
+
+    const idempotencyKey = `appointment:${appointmentId}:${templateKey}`;
+    const content = variableKeys.reduce(
+      (text: string, key: string, index: number) => text.replaceAll(key, variableValues[index]),
+      String(template.body ?? ""),
+    );
+    const logResult = await client.from("sms_messages").insert({
+      business_id: business.businessId,
+      appointment_id: appointmentId,
+      recipient_name: recipientName,
+      phone,
+      template_key: templateKey,
+      template_label: String(template.label ?? templateKey),
+      content,
+      status: "pending",
+      idempotency_key: idempotencyKey,
+      created_by: business.ownerUserId,
+    }).select("id").single();
+    if (logResult.error) return;
+
+    const form = new URLSearchParams({
+      username: String(secret.username ?? ""),
+      password: String(secret.api_key ?? ""),
+      text: variableValues.join(";"),
+      to: phone,
+      bodyId,
+    });
+    const response = await fetch("https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+    if (response.ok && /^[0-9]{16,}$/.test(raw)) {
+      await client.from("sms_messages").update({
+        status: "sent",
+        provider_message_id: raw,
+        sent_at: new Date().toISOString(),
+      }).eq("id", logResult.data.id);
+    } else {
+      await client.from("sms_messages").update({
+        status: "failed",
+        error: `ارسال پترن ناموفق بود (کد ${raw || response.status}).`,
+      }).eq("id", logResult.data.id);
+    }
+  } catch (smsError) {
+    console.error("public-booking transactional SMS failed", smsError);
+  }
+}
+
 interface BusinessContext {
   businessId: string;
   businessName: string;
@@ -729,6 +819,23 @@ Deno.serve(async (req: Request) => {
       }
 
       const payload = await loadAppointmentPayload(client, appointmentId);
+      const smsTemplateKey = receiptImage || business.rules.require_confirmation
+        ? "booking_received"
+        : "confirmation";
+      const appointmentDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        year: "numeric", month: "2-digit", day: "2-digit", timeZone: business.timezone,
+      }).format(startsAt);
+      const appointmentTime = new Intl.DateTimeFormat("fa-IR", {
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: business.timezone,
+      }).format(startsAt);
+      await sendTenantPattern(client, business, smsTemplateKey, phone, name, appointmentId, {
+        "{نام مشتری}": name,
+        "{نام خدمت}": String(service.title ?? ""),
+        "{تاریخ نوبت}": appointmentDate,
+        "{ساعت نوبت}": appointmentTime,
+        "{کد پیگیری}": reference,
+        "{نام مجموعه}": business.businessName,
+      });
       return json({
         appointment: payload,
         receipt: receiptId ? { id: receiptId, status: "pending" } : null,

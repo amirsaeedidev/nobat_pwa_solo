@@ -2,21 +2,71 @@ import 'dart:async';
 
 import '../../../../core/models/page_result.dart';
 import '../../../../core/utils/jalali.dart';
+import '../../../../core/utils/fa_num.dart';
 import '../../../../core/providers/db_bound_provider.dart';
 import '../../../../core/models/app_failure.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/appointment_receipt.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../data/repositories/appointment_repository.dart';
+import '../../../sms/presentation/providers/sms_provider.dart';
 
 /// جست‌وجو، فیلتر، صفحه‌بندی و عملیات نوبت‌ها.
 class AppointmentsProvider extends DbBoundProvider {
-  AppointmentsProvider(this._repository, super.db) {
+  AppointmentsProvider(this._repository, super.db, {SmsProvider? smsProvider})
+      : _smsProvider = smsProvider {
     unawaited(load());
     unawaited(refreshReceipts());
   }
 
   final AppointmentRepository _repository;
+  final SmsProvider? _smsProvider;
+
+  String _smsDate(DateTime value) => JalaliDate.fromDateTime(value).numeric;
+
+  String _smsTime(DateTime value) =>
+      FaNum.convert('${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}');
+
+  Map<String, String> _smsValues(
+    Appointment appointment, {
+    DateTime? oldStart,
+    DateTime? newStart,
+  }) {
+    final current = newStart ?? appointment.startAt;
+    return {
+      '{نام مشتری}': appointment.customerName,
+      '{نام خدمت}': appointment.serviceName,
+      '{تاریخ نوبت}': _smsDate(current),
+      '{ساعت نوبت}': _smsTime(current),
+      '{کد پیگیری}': appointment.reference,
+      '{نام مجموعه}': db.settings.name,
+      '{تاریخ قبلی}': oldStart == null ? '' : _smsDate(oldStart),
+      '{ساعت قبلی}': oldStart == null ? '' : _smsTime(oldStart),
+      '{تاریخ جدید}': newStart == null ? '' : _smsDate(newStart),
+      '{ساعت جدید}': newStart == null ? '' : _smsTime(newStart),
+    };
+  }
+
+  Future<void> _sendAppointmentSms(
+    String templateKey,
+    Appointment appointment, {
+    DateTime? oldStart,
+    DateTime? newStart,
+  }) async {
+    final sms = _smsProvider;
+    if (sms == null || appointment.customerPhone.trim().isEmpty) return;
+    try {
+      await sms.sendTemplate(
+        templateKey: templateKey,
+        recipient: appointment.customerName,
+        phone: appointment.customerPhone,
+        appointmentId: appointment.id,
+        values: _smsValues(appointment, oldStart: oldStart, newStart: newStart),
+      );
+    } catch (_) {
+      // پیامک نباید باعث Rollback یا شکست عملیات اصلی نوبت شود.
+    }
+  }
 
   PageResult<Appointment> _page = PageResult.empty(pageSize: 8);
   AppointmentFilter _filter = const AppointmentFilter();
@@ -82,7 +132,14 @@ class AppointmentsProvider extends DbBoundProvider {
     _busy = true;
     notifyListeners();
     try {
+      final receipt = _receipts.where((item) => item.id == receiptId).firstOrNull;
       await _repository.reviewReceipt(receiptId, approved: approved);
+      if (receipt != null) {
+        await _sendAppointmentSms(
+          approved ? 'receipt_approved' : 'receipt_rejected',
+          receipt.appointment,
+        );
+      }
       await Future.wait([load(), refreshReceipts()]);
     } finally {
       _busy = false;
@@ -203,6 +260,10 @@ class AppointmentsProvider extends DbBoundProvider {
     notifyListeners();
     try {
       await _repository.create(appointment);
+      await _sendAppointmentSms(
+        appointment.status == AppointmentStatus.confirmed ? 'confirmation' : 'booking_received',
+        appointment,
+      );
       await load();
       return true;
     } finally {
@@ -215,7 +276,16 @@ class AppointmentsProvider extends DbBoundProvider {
     _busy = true;
     notifyListeners();
     try {
+      final previous = await _repository.findById(appointment.id);
       await _repository.update(appointment);
+      if (previous != null && previous.startAt != appointment.startAt) {
+        await _sendAppointmentSms(
+          'reschedule',
+          appointment,
+          oldStart: previous.startAt,
+          newStart: appointment.startAt,
+        );
+      }
       await load();
       await _refreshCachedAppointment(appointment.id);
       return true;
@@ -227,12 +297,28 @@ class AppointmentsProvider extends DbBoundProvider {
 
   Future<void> changeStatus(Appointment appointment, AppointmentStatus status, {String? reason}) async {
     await _repository.changeStatus(appointment, status, reason: reason);
+    final templateKey = switch (status) {
+      AppointmentStatus.confirmed => 'confirmation',
+      AppointmentStatus.cancelled => 'cancellation',
+      AppointmentStatus.rejected => 'rejection',
+      AppointmentStatus.noShow => 'no_show',
+      _ => null,
+    };
+    if (templateKey != null && appointment.status != status) {
+      await _sendAppointmentSms(templateKey, appointment);
+    }
     await load();
     await _refreshCachedAppointment(appointment.id);
   }
 
   Future<void> reschedule(Appointment appointment, DateTime newStart) async {
     await _repository.reschedule(appointment, newStart);
+    await _sendAppointmentSms(
+      'reschedule',
+      appointment,
+      oldStart: appointment.startAt,
+      newStart: newStart,
+    );
     await load();
     await _refreshCachedAppointment(appointment.id);
   }

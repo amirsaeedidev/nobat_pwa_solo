@@ -264,6 +264,42 @@ Deno.serve(async (req: Request) => {
     }
     variables = variables.map((value) => value.replace(/[;\\r\\n]/g, " ").trim());
     patternCode = configuredBodyId;
+
+    // Verify the BodyID is currently approved in the provider panel.
+    const approvedBodiesResponse = await providerFetch(`${provider.endpoint}/api/ShareService/GetBodies`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json" },
+      body: JSON.stringify({
+        username: provider.username,
+        password: provider.api_key,
+        keyword: "",
+        status: -1,
+      }),
+    });
+    const approvedBodiesText = await approvedBodiesResponse.text();
+    let approvedBodiesPayload: Record<string, unknown> = {};
+    try {
+      approvedBodiesPayload = JSON.parse(approvedBodiesText) as Record<string, unknown>;
+    } catch (_) {
+      return json({ error: "pattern_status_unavailable" }, 502);
+    }
+    const approvedRows = Array.isArray(approvedBodiesPayload.Data) ? approvedBodiesPayload.Data : [];
+    const approvedBody = approvedRows.find((row) => {
+      const item = row as Record<string, unknown>;
+      return String(item.BodyID ?? "") === configuredBodyId && Number(item.BodyStatus ?? 0) === 1;
+    }) as Record<string, unknown> | undefined;
+    if (!approvedBodiesResponse.ok || !approvedBody) {
+      return json({ error: "sms_pattern_not_approved" }, 409);
+    }
+    const indexes = [...String(approvedBody.Body ?? "").matchAll(/\\{(\\d+)\\}/g)]
+      .map((match) => Number(match[1]));
+    const expectedCount = indexes.length === 0 ? 0 : Math.max(...indexes) + 1;
+    const uniqueIndexes = new Set(indexes);
+    if (expectedCount !== configuredVariables.length ||
+        uniqueIndexes.size !== expectedCount ||
+        Array.from({ length: expectedCount }, (_, index) => uniqueIndexes.has(index)).some((present) => !present)) {
+      return json({ error: "sms_pattern_variables_mismatch" }, 400);
+    }
     content = String(templateResult.data.body ?? "");
     configuredVariables.forEach((placeholder, index) => {
       content = content.replaceAll(placeholder, variables[index]);

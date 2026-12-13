@@ -221,9 +221,6 @@ Deno.serve(async (req: Request) => {
     if (existing.data) return json({ message: existing.data, duplicate: true });
   }
 
-  const settingsAccess = await client.from("business_settings")
-    .select("business_id").eq("business_id", businessId).maybeSingle();
-  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
   const secretRow = await secretsClient.from("sms_provider_secrets")
     .select("provider_name,api_key,username,password,sender_number,is_enabled,pattern_mode")
     .eq("business_id", businessId).maybeSingle();

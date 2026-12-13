@@ -35,7 +35,7 @@ BodyID نمونه یا ساختگی در این سند وجود ندارد.
 **ترتیب مقادیر اپ:** {نام مشتری}، {نام خدمت}، {تاریخ نوبت}، {ساعت نوبت}، {کد پیگیری}، {نام مجموعه}
 
 ## 3. یادآوری 24 ساعت قبل
-**کلید اپ:** reminder-24h  
+**کلید اپ:** reminder  
 **متن پنل:**
 `{0} عزیز، یادآوری نوبت شما برای {1} فردا ساعت {2} است. تاریخ مراجعه: {3}. {4}`
 
@@ -100,3 +100,30 @@ BodyID نمونه یا ساختگی در این سند وجود ندارد.
 6. ارسال آزمایشی را فقط به شماره‌ای که اجازه دریافت تست داده انجام دهید.
 
 نکته: وضعیت «ارسال به مخابرات» با «تحویل به گوشی» یکی نیست؛ وضعیت تحویل باید با GetDeliveries2 بررسی شود.
+
+## زمان‌بندی یادآوری خودکار
+
+تابع `sms-reminders` باید هر دقیقه از Supabase Cron فراخوانی شود. در پروژه‌هایی که افزونه‌ها فعال نیستند، ابتدا از Database → Extensions افزونه‌های `pg_cron` و `pg_net` را فعال کنید. سپس در SQL Editor، URL پروژه و Service Role Key را به Vault اضافه کنید (کلید را در Git یا کد اپ قرار ندهید):
+
+```sql
+select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co', 'nobat_project_url');
+select vault.create_secret('YOUR_SERVICE_ROLE_KEY', 'nobat_service_role_key');
+
+select cron.schedule(
+  'nobat-sms-reminders-every-minute',
+  '* * * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'nobat_project_url')
+      || '/functions/v1/sms-reminders',
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'nobat_service_role_key'),
+      'Content-Type', 'application/json'
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+```
+
+این دو مقدار را فقط در Vault وارد کنید. اجرای Cron منوط به فعال بودن افزونه‌ها و Deploy شدن تابع `sms-reminders` است. در صورت استفاده از این راهکار، فراخوانی هر دقیقه باعث بررسی نوبت‌های ۲۴، ۱۲ و ۲ ساعت آینده می‌شود؛ کلید idempotency از ارسال تکراری جلوگیری می‌کند.

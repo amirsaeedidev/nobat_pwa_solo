@@ -71,6 +71,10 @@ begin
   end if;
   perform private.seed_sms_templates(p_business_id);
   perform private.seed_additional_sms_templates(p_business_id);
+  update public.sms_templates
+    set body = rtrim(body) || ' لغو پیامک:11'
+    where business_id = p_business_id
+      and body not like '%لغو پیامک:11';
 end;
 $function$;
 
@@ -124,3 +128,9 @@ create policy sms_messages_read on public.sms_messages
     or private.has_business_permission(business_id, 'settings.manage')
     or private.has_business_permission(business_id, 'appointments.manage')
   );
+
+-- Existing salons receive the regulatory opt-out suffix without overwriting
+-- their message text or changing any configured BodyID.
+update public.sms_templates
+set body = rtrim(body) || ' لغو پیامک:11'
+where body not like '%لغو پیامک:11';

@@ -199,7 +199,7 @@ class SmsProvider extends DbBoundProvider {
     }
   }
 
-  /// مقادیر متغیرهای یک قالب بر اساس اطلاعات نوبت.
+  /// مقادیر متغیرهای یک قالب بر اساس ترتیب ثبت‌شده در پنل ملی‌پیامک.
   List<String> _variablesFor(SmsTemplate template, Map<String, String> values) =>
       template.patternVariables.map((placeholder) => values[placeholder] ?? '').toList(growable: false);
 
@@ -210,7 +210,94 @@ class SmsProvider extends DbBoundProvider {
     return null;
   }
 
-  /// ارسال پیامک تأیید برای یک نوبت (شبیه‌سازی).
+  String _renderTemplate(SmsTemplate template, Map<String, String> values) {
+    var rendered = template.body;
+    for (final placeholder in template.patternVariables) {
+      rendered = rendered.replaceAll(placeholder, values[placeholder] ?? '');
+    }
+    return rendered;
+  }
+
+  /// ارسال هر نوع پیام تراکنشی با قالب و BodyID ذخیره‌شده برای همین مجموعه.
+  /// اگر قالب خاموش باشد، پیامکی ارسال نمی‌شود؛ خطای ارسال هم به عملیات نوبت لطمه نمی‌زند.
+  Future<SmsMessage?> sendTemplate({
+    required String templateKey,
+    required String recipient,
+    required String phone,
+    required Map<String, String> values,
+    String? appointmentId,
+  }) async {
+    final template = _templateByKey(templateKey);
+    if (template == null || !template.isEnabled) return null;
+    final usePattern = _provider.isMelipayamak && _provider.patternMode;
+    if (usePattern && !template.hasPattern) {
+      throw StateError('برای قالب «${template.label}» هنوز BodyID تأییدشده ثبت نشده است.');
+    }
+    final variables = usePattern ? _variablesFor(template, values) : const <String>[];
+    if (usePattern && variables.any((value) => value.trim().isEmpty)) {
+      throw StateError('یکی از مقادیر متغیرهای پترن «${template.label}» خالی است.');
+    }
+    return _repository.sendMock(
+      recipientName: recipient,
+      phone: phone,
+      templateKey: template.key,
+      templateLabel: template.label,
+      content: _renderTemplate(template, values),
+      appointmentId: appointmentId,
+      patternCode: usePattern ? template.patternCode : null,
+      variables: variables,
+    );
+  }
+
+  /// پیامک آزمایشی از پترن تأیید نوبت ارسال می‌شود تا BodyID و ترتیب متغیرها واقعاً تست شوند.
+  Future<SmsMessage> sendTest({
+    required String phone,
+    required String recipient,
+    String? content,
+    String? patternCode,
+    List<String> variables = const [],
+  }) async {
+    _sendingTest = true;
+    notifyListeners();
+    try {
+      final template = _templateByKey('confirmation');
+      if (_provider.isMelipayamak) {
+        if (template == null || !template.hasPattern) {
+          throw StateError('ابتدا الگوی تأیید نوبت را در پنل ملی‌پیامک تأیید و BodyID آن را در قالب‌ها ثبت کنید.');
+        }
+        final values = <String, String>{
+          '{نام مشتری}': recipient,
+          '{نام خدمت}': 'خدمت آزمایشی',
+          '{تاریخ نوبت}': '1405/09/25',
+          '{ساعت نوبت}': '10:30',
+          '{کد پیگیری}': 'TEST-123',
+          '{نام مجموعه}': db.settings.name,
+        };
+        final message = await sendTemplate(
+          templateKey: 'confirmation',
+          recipient: recipient,
+          phone: phone,
+          values: values,
+        );
+        if (message == null) throw StateError('قالب تأیید نوبت غیرفعال است.');
+        return message;
+      }
+      return _repository.sendMock(
+        recipientName: recipient,
+        phone: phone,
+        templateKey: 'test',
+        templateLabel: 'پیامک آزمایشی',
+        content: content ?? 'این یک پیامک آزمایشی از سامانه ${db.settings.name} است.',
+        patternCode: patternCode,
+        variables: variables,
+      );
+    } finally {
+      _sendingTest = false;
+      notifyListeners();
+    }
+  }
+
+  /// ارسال پیامک تأیید برای سازگاری با فراخوان‌های قدیمی.
   Future<SmsMessage> sendConfirmation({
     required String recipient,
     required String phone,
@@ -218,17 +305,14 @@ class SmsProvider extends DbBoundProvider {
     required String appointmentId,
     Map<String, String> values = const {},
   }) async {
-    final template = _templateByKey('confirmation');
-    final usePattern = template != null && template.hasPattern;
-    return _repository.sendMock(
-      recipientName: recipient,
-      phone: phone,
+    final message = await sendTemplate(
       templateKey: 'confirmation',
-      templateLabel: 'تأیید نوبت',
-      content: content,
+      recipient: recipient,
+      phone: phone,
+      values: values,
       appointmentId: appointmentId,
-      patternCode: usePattern ? template.patternCode : null,
-      variables: usePattern ? _variablesFor(template, values) : const [],
     );
+    if (message == null) throw StateError('قالب تأیید نوبت فعال نیست.');
+    return message;
   }
 }

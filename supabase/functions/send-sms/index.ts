@@ -137,7 +137,8 @@ Deno.serve(async (req: Request) => {
   const businessId = String(body.business_id ?? "").trim();
   const token = authHeader.slice(7).trim();
   const { data: authData, error: authError } = await client.auth.getUser(token);
-  if (authError || !authData.user) return json({ error: "auth_required" }, 401);
+  const authenticatedUser = authData.user;
+  if (authError || !authenticatedUser) return json({ error: "auth_required" }, 401);
   const isTestConnection = body.test_connection === true;
   const phone = String(body.phone ?? "").trim();
   let content = String(body.content ?? "").trim();
@@ -159,7 +160,7 @@ Deno.serve(async (req: Request) => {
   const membership = await secretsClient.from("business_memberships")
     .select("is_active,permissions")
     .eq("business_id", businessId)
-    .eq("user_id", authData.user.id)
+    .eq("user_id", authenticatedUser.id)
     .maybeSingle();
   const permissions = membership.data?.permissions as Record<string, unknown> | null;
   const canManageSettings = membership.data?.is_active === true && permissions?.["settings.manage"] === true;
@@ -324,7 +325,7 @@ Deno.serve(async (req: Request) => {
         content,
         status,
         idempotency_key: idempotencyKey,
-        created_by: authData.user.id,
+        created_by: authenticatedUser.id,
         ...extra,
       })
       .select("*")

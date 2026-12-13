@@ -202,6 +202,7 @@ class SmsProvider extends DbBoundProvider {
     required Map<String, String> values,
     String? appointmentId,
   }) async {
+    if (_loading || _templates.isEmpty) await load();
     final template = _templateByKey(templateKey);
     if (template == null || !template.isEnabled) return null;
     final usePattern = _provider.isMelipayamak && _provider.patternMode;

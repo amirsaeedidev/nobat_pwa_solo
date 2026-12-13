@@ -135,6 +135,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const businessId = String(body.business_id ?? "").trim();
+  const token = authHeader.slice(7).trim();
+  const { data: authData, error: authError } = await client.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: "auth_required" }, 401);
   const isTestConnection = body.test_connection === true;
   const phone = String(body.phone ?? "").trim();
   const content = String(body.content ?? "").trim();
@@ -147,14 +150,21 @@ Deno.serve(async (req: Request) => {
   const variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
 
   if (!businessId) return json({ error: "invalid_request" }, 400);
-  if (!isTestConnection && (phone.length < 5 || content.length < 1)) {
+  if (!isTestConnection && (!/^09[0-9]{9}$/.test(phone) || content.length > 2000)) {
     return json({ error: "invalid_request" }, 400);
   }
 
+  const membership = await secretsClient.from("business_memberships")
+    .select("is_active,permissions")
+    .eq("business_id", businessId)
+    .eq("user_id", authData.user.id)
+    .maybeSingle();
+  const permissions = membership.data?.permissions as Record<string, unknown> | null;
+  if (membership.error || !membership.data?.is_active || permissions?.["settings.manage"] !== true) {
+    return json({ error: "forbidden" }, 403);
+  }
+
   if (isTestConnection) {
-    const access = await client.from("business_settings")
-      .select("business_id").eq("business_id", businessId).maybeSingle();
-    if (access.error || !access.data) return json({ error: "forbidden" }, 403);
     const secretRow = await secretsClient.from("sms_provider_secrets")
       .select("provider_name,api_key,username,password,sender_number,is_enabled")
       .eq("business_id", businessId).maybeSingle();

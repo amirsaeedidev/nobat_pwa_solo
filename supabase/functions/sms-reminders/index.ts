@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
       };
 
       for (const hours of dueHours) {
-        const templateKey = `reminder-${hours}h`;
+        const templateKey = hours === 24 ? "reminder" : `reminder-${hours}h`;
         const templateResult = await admin.from("sms_templates")
           .select("label,body,is_enabled,pattern_code,pattern_variables")
           .eq("business_id", appointment.business_id)

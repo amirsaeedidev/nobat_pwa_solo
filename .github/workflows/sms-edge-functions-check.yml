@@ -1,0 +1,35 @@
+name: SMS Edge Functions Check
+
+on:
+  push:
+    branches: [sms-pattern-complete]
+    paths:
+      - "supabase/functions/send-sms/**"
+      - "supabase/functions/sms-secrets/**"
+      - "supabase/functions/melipayamak/**"
+      - "supabase/functions/public-booking/**"
+      - "supabase/functions/sms-reminders/**"
+  pull_request:
+    paths:
+      - "supabase/functions/send-sms/**"
+      - "supabase/functions/sms-secrets/**"
+      - "supabase/functions/melipayamak/**"
+      - "supabase/functions/public-booking/**"
+      - "supabase/functions/sms-reminders/**"
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check SMS and booking Edge Functions
+        run: |
+          deno check \
+            supabase/functions/send-sms/index.ts \
+            supabase/functions/sms-secrets/index.ts \
+            supabase/functions/melipayamak/index.ts \
+            supabase/functions/public-booking/index.ts \
+            supabase/functions/sms-reminders/index.ts

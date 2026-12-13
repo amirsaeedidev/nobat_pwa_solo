@@ -332,14 +332,12 @@ class SmsTemplatesPage extends StatelessWidget {
                   isThreeLine: true,
                   onTap: () {
                     codeController.text = body.bodyId.toString();
-                    if (variablesController.text.trim().isEmpty) {
-                      final count = RegExp(r'\{(\d+)\}')
-                          .allMatches(body.body)
-                          .map((match) => int.parse(match.group(1)!))
-                          .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
-                      variablesController.text =
-                          SmsTemplate.defaultsFor(templateKey, count).join(', ');
-                    }
+                    final count = RegExp(r'\{(\d+)\}')
+                        .allMatches(body.body)
+                        .map((match) => int.parse(match.group(1)!))
+                        .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
+                    variablesController.text =
+                        SmsTemplate.defaultsFor(templateKey, count).join(', ');
                     Navigator.pop(sheetContext, body);
                   },
                 ),

@@ -63,8 +63,11 @@ begin
   if p_business_id is null then
     raise exception 'BUSINESS_ID_REQUIRED' using errcode='22023';
   end if;
-  if not private.has_business_permission(p_business_id, 'settings.manage') then
-    raise exception 'SETTINGS_MANAGE_FORBIDDEN' using errcode='42501';
+  if not (
+    private.has_business_permission(p_business_id, 'settings.manage')
+    or private.has_business_permission(p_business_id, 'appointments.manage')
+  ) then
+    raise exception 'SMS_TEMPLATE_ACCESS_FORBIDDEN' using errcode='42501';
   end if;
   perform private.seed_sms_templates(p_business_id);
   perform private.seed_additional_sms_templates(p_business_id);
@@ -104,6 +107,17 @@ on conflict (business_id, template_key) do nothing;
 -- can send notifications; only settings managers may create or edit templates.
 drop policy if exists sms_templates_read on public.sms_templates;
 create policy sms_templates_read on public.sms_templates
+  for select to authenticated
+  using (
+    private.has_business_permission(business_id, 'settings.view')
+    or private.has_business_permission(business_id, 'settings.manage')
+    or private.has_business_permission(business_id, 'appointments.manage')
+  );
+
+-- Appointment managers can read the message history produced by their own
+-- lifecycle actions; settings and provider credentials remain restricted.
+drop policy if exists sms_messages_read on public.sms_messages;
+create policy sms_messages_read on public.sms_messages
   for select to authenticated
   using (
     private.has_business_permission(business_id, 'settings.view')

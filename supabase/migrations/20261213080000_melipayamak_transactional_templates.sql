@@ -99,3 +99,14 @@ cross join (values
    true,12,'["{نام مشتری}","{نام خدمت}","{ساعت نوبت}","{تاریخ نوبت}","{نام مجموعه}"]'::jsonb,12)
 ) as v(template_key,label,body,is_enabled,hours_before,pattern_variables,sort_order)
 on conflict (business_id, template_key) do nothing;
+
+-- Appointment managers may read the non-secret templates so lifecycle actions
+-- can send notifications; only settings managers may create or edit templates.
+drop policy if exists sms_templates_read on public.sms_templates;
+create policy sms_templates_read on public.sms_templates
+  for select to authenticated
+  using (
+    private.has_business_permission(business_id, 'settings.view')
+    or private.has_business_permission(business_id, 'settings.manage')
+    or private.has_business_permission(business_id, 'appointments.manage')
+  );

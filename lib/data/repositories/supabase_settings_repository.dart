@@ -275,11 +275,14 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       'jpg' || 'jpeg' => 'image/jpeg',
       _ => 'image/webp',
     };
-    final objectPath = '$businessId/location.$ext';
+    // Use a unique object path and insert-only upload. Replacing a fixed path
+    // with upsert requires UPDATE + SELECT storage policies and was causing
+    // permission failures for managers on some existing salon buckets.
+    final objectPath = '$businessId/location-${DateTime.now().microsecondsSinceEpoch}.$ext';
     await _client.storage.from('business-logos').uploadBinary(
       objectPath,
       bytes,
-      fileOptions: FileOptions(contentType: contentType, upsert: true),
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
     );
     return _client.storage.from('business-logos').getPublicUrl(objectPath);
   }

@@ -160,8 +160,28 @@ Deno.serve(async (req: Request) => {
     .eq("user_id", authData.user.id)
     .maybeSingle();
   const permissions = membership.data?.permissions as Record<string, unknown> | null;
-  if (membership.error || !membership.data?.is_active || permissions?.["settings.manage"] !== true) {
+  const canManageSettings = membership.data?.is_active === true && permissions?.["settings.manage"] === true;
+  const canManageAppointments = membership.data?.is_active === true && permissions?.["appointments.manage"] === true;
+  if (membership.error || (isTestConnection ? !canManageSettings : (!canManageSettings && !(appointmentId && canManageAppointments)))) {
     return json({ error: "forbidden" }, 403);
+  }
+
+  if (appointmentId) {
+    const appointment = await secretsClient.from("appointments")
+      .select("id,customer_id")
+      .eq("business_id", businessId)
+      .eq("id", appointmentId)
+      .maybeSingle();
+    if (appointment.error || !appointment.data) return json({ error: "appointment_not_found" }, 404);
+    const customer = await secretsClient.from("customers")
+      .select("phone")
+      .eq("business_id", businessId)
+      .eq("id", appointment.data.customer_id)
+      .maybeSingle();
+    const normalize = (value: string) => value.replace(/\\D/g, "");
+    if (customer.error || !customer.data || normalize(String(customer.data.phone ?? "")) !== normalize(phone)) {
+      return json({ error: "recipient_mismatch" }, 403);
+    }
   }
 
   if (isTestConnection) {
@@ -190,7 +210,7 @@ Deno.serve(async (req: Request) => {
 
   // Idempotency: return the existing message instead of sending twice.
   if (idempotencyKey) {
-    const existing = await client
+    const existing = await secretsClient
       .from("sms_messages")
       .select("*")
       .eq("business_id", businessId)
@@ -225,7 +245,7 @@ Deno.serve(async (req: Request) => {
     if (!provider.pattern_mode) {
       return json({ error: "pattern_mode_required" }, 409);
     }
-    const templateResult = await client.from("sms_templates")
+    const templateResult = await secretsClient.from("sms_templates")
       .select("label,body,is_enabled,pattern_code,pattern_variables")
       .eq("business_id", businessId)
       .eq("template_key", templateKey)
@@ -252,7 +272,7 @@ Deno.serve(async (req: Request) => {
   }
 
   async function store(status: string, extra: Record<string, unknown> = {}) {
-    const insert = await client
+    const insert = await secretsClient
       .from("sms_messages")
       .insert({
         business_id: businessId,
@@ -264,6 +284,7 @@ Deno.serve(async (req: Request) => {
         content,
         status,
         idempotency_key: idempotencyKey,
+        created_by: authData.user.id,
         ...extra,
       })
       .select("*")

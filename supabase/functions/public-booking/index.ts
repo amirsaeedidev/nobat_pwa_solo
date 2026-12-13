@@ -147,6 +147,34 @@ async function sendTenantPattern(
       ? template.pattern_variables.map((value: unknown) => String(value))
       : [];
     if (!/^[0-9]{1,12}$/.test(bodyId) || variableKeys.length === 0) return;
+
+    const bodiesForm = new URLSearchParams({
+      username: String(secret.username ?? ""),
+      password: String(secret.api_key ?? ""),
+      keyword: "",
+      status: "-1",
+    });
+    const bodiesResponse = await fetch("https://rest.payamak-panel.com/api/ShareService/GetBodies", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: bodiesForm.toString(),
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const bodiesPayload = await bodiesResponse.json().catch(() => ({})) as Record<string, unknown>;
+    const bodiesBase = (bodiesPayload.MyBase ?? bodiesPayload) as Record<string, unknown>;
+    const approvedRows = Array.isArray(bodiesPayload.Data) ? bodiesPayload.Data : [];
+    const approvedBody = approvedRows.find((row) => {
+      const item = row as Record<string, unknown>;
+      return String(item.BodyID ?? "") === bodyId && Number(item.BodyStatus ?? 0) === 1;
+    }) as Record<string, unknown> | undefined;
+    if (!bodiesResponse.ok || Number(bodiesBase.RetStatus ?? 0) !== 1 || !approvedBody) return;
+    const patternIndexes = [...String(approvedBody.Body ?? "").matchAll(/\\{(\\d+)\\}/g)]
+      .map((match) => Number(match[1]));
+    const expectedCount = patternIndexes.length === 0 ? 0 : Math.max(...patternIndexes) + 1;
+    if (expectedCount !== variableKeys.length ||
+        new Set(patternIndexes).size !== expectedCount) return;
+
     const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\\r\\n]/g, " ").trim());
     if (variableValues.some((value: string) => value.length === 0)) return;
 

@@ -43,8 +43,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const business = await admin.from("businesses").select("created_by").eq("id", businessId).maybeSingle();
-  if (business.error || !business.data || business.data.created_by !== user.id) {
+  const membership = await admin.from("business_memberships")
+    .select("is_active,permissions")
+    .eq("business_id", businessId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const permissions = membership.data?.permissions as Record<string, unknown> | null;
+  if (membership.error || !membership.data?.is_active || permissions?.["settings.manage"] !== true) {
     return json({ error: "forbidden" }, 403);
   }
 

@@ -45,6 +45,19 @@ void main() {
       );
     });
 
+    test('12-hour reminder follows its configured five-value order', () {
+      expect(
+        SmsTemplate.defaultsFor('reminder-12h', 5),
+        [
+          '{نام مشتری}',
+          '{نام خدمت}',
+          '{ساعت نوبت}',
+          '{تاریخ نوبت}',
+          '{نام مجموعه}',
+        ],
+      );
+    });
+
     test('receipt templates include tracking code', () {
       expect(SmsTemplate.defaultsFor('receipt_approved', 4).last, '{نام مجموعه}');
       expect(SmsTemplate.defaultsFor('receipt_rejected', 4)[2], '{کد پیگیری}');

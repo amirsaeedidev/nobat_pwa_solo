@@ -284,6 +284,10 @@ Deno.serve(async (req: Request) => {
     } catch (_) {
       return json({ error: "pattern_status_unavailable" }, 502);
     }
+    const approvedBase = (approvedBodiesPayload.MyBase ?? approvedBodiesPayload) as Record<string, unknown>;
+    if (Number(approvedBase.RetStatus ?? 0) !== 1) {
+      return json({ error: "pattern_status_unavailable" }, 502);
+    }
     const approvedRows = Array.isArray(approvedBodiesPayload.Data) ? approvedBodiesPayload.Data : [];
     const approvedBody = approvedRows.find((row) => {
       const item = row as Record<string, unknown>;

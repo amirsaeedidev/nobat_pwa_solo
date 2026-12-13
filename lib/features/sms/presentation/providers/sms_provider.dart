@@ -174,31 +174,6 @@ class SmsProvider extends DbBoundProvider {
     }
   }
 
-  Future<SmsMessage> sendTest({
-    required String phone,
-    required String recipient,
-    String? content,
-    String? patternCode,
-    List<String> variables = const [],
-  }) async {
-    _sendingTest = true;
-    notifyListeners();
-    try {
-      return await _repository.sendMock(
-        recipientName: recipient,
-        phone: phone,
-        templateKey: 'test',
-        templateLabel: 'پیامک آزمایشی',
-        content: content ?? 'این یک پیامک آزمایشی از سامانه ${db.settings.name} است.',
-        patternCode: patternCode,
-        variables: variables,
-      );
-    } finally {
-      _sendingTest = false;
-      notifyListeners();
-    }
-  }
-
   /// مقادیر متغیرهای یک قالب بر اساس ترتیب ثبت‌شده در پنل ملی‌پیامک.
   List<String> _variablesFor(SmsTemplate template, Map<String, String> values) =>
       template.patternVariables.map((placeholder) => values[placeholder] ?? '').toList(growable: false);

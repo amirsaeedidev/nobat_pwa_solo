@@ -140,14 +140,14 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return json({ error: "auth_required" }, 401);
   const isTestConnection = body.test_connection === true;
   const phone = String(body.phone ?? "").trim();
-  const content = String(body.content ?? "").trim();
+  let content = String(body.content ?? "").trim();
   const recipientName = String(body.recipient_name ?? "").trim();
   const templateKey = String(body.template_key ?? "custom");
   const templateLabel = String(body.template_label ?? "پیام دلخواه");
   const appointmentId = body.appointment_id ? String(body.appointment_id) : null;
   const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
-  const patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
-  const variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
+  let patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
+  let variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
 
   if (!businessId) return json({ error: "invalid_request" }, 400);
   if (!isTestConnection && (!/^09[0-9]{9}$/.test(phone) || content.length > 2000)) {
@@ -217,6 +217,39 @@ Deno.serve(async (req: Request) => {
     is_enabled: rawProvider.is_enabled === true,
     pattern_mode: rawProvider.pattern_mode !== false,
   };
+
+  const providerNameForTemplate = provider.provider_name.toLowerCase();
+  const isMelipayamakProvider = providerNameForTemplate.includes("ملی") ||
+    providerNameForTemplate.includes("melipayamak");
+  if (isMelipayamakProvider) {
+    if (!provider.pattern_mode) {
+      return json({ error: "pattern_mode_required" }, 409);
+    }
+    const templateResult = await client.from("sms_templates")
+      .select("label,body,is_enabled,pattern_code,pattern_variables")
+      .eq("business_id", businessId)
+      .eq("template_key", templateKey)
+      .maybeSingle();
+    if (templateResult.error || !templateResult.data || templateResult.data.is_enabled !== true) {
+      return json({ error: "sms_template_unavailable" }, 409);
+    }
+    const configuredBodyId = String(templateResult.data.pattern_code ?? "").trim();
+    const configuredVariables = Array.isArray(templateResult.data.pattern_variables)
+      ? templateResult.data.pattern_variables.map((value: unknown) => String(value))
+      : [];
+    if (!/^[0-9]{1,12}$/.test(configuredBodyId)) {
+      return json({ error: "sms_pattern_not_configured" }, 409);
+    }
+    if (variables.length !== configuredVariables.length || variables.length === 0) {
+      return json({ error: "sms_pattern_variables_mismatch" }, 400);
+    }
+    variables = variables.map((value) => value.replace(/[;\\r\\n]/g, " ").trim());
+    patternCode = configuredBodyId;
+    content = String(templateResult.data.body ?? "");
+    configuredVariables.forEach((placeholder, index) => {
+      content = content.replaceAll(placeholder, variables[index]);
+    });
+  }
 
   async function store(status: string, extra: Record<string, unknown> = {}) {
     const insert = await client

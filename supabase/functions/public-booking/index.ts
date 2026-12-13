@@ -614,7 +614,7 @@ Deno.serve(async (req: Request) => {
       const requestedDays = asInt(url.searchParams.get("days"), 30);
       if (
         !serviceId ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
         !Number.isInteger(requestedDays) ||
         requestedDays < 1 ||
         requestedDays > 60

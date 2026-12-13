@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nobat_pwa_solo/data/models/sms_message.dart';
+import 'package:datetime/data/models/sms_message.dart';
 
 void main() {
   group('Melipayamak pattern variable mappings', () {

@@ -14,6 +14,13 @@ end
 where jsonb_array_length(pattern_variables) = 0
   and template_key in ('confirmation','reminder','reminder-2h','cancellation','reschedule');
 
+-- Upgrade only the untouched original reschedule seed; preserve salon-customized text.
+update public.sms_templates
+set body = '{نام مشتری} عزیز، زمان نوبت {نام خدمت} شما از {تاریخ قبلی} ساعت {ساعت قبلی} به {تاریخ جدید} ساعت {ساعت جدید} تغییر کرد. {نام مجموعه}'
+where template_key = 'reschedule'
+  and body = '{نام مشتری} عزیز، نوبت شما به {تاریخ نوبت} ساعت {ساعت نوبت} منتقل شد.'
+  and pattern_code is null;
+
 create or replace function private.seed_additional_sms_templates(p_business_id uuid)
 returns void
 language sql

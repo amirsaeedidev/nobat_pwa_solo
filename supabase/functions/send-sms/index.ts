@@ -266,15 +266,16 @@ Deno.serve(async (req: Request) => {
     patternCode = configuredBodyId;
 
     // Verify the BodyID is currently approved in the provider panel.
+    const bodiesForm = new URLSearchParams({
+      username: provider.username,
+      password: provider.api_key,
+      keyword: "",
+      status: "-1",
+    });
     const approvedBodiesResponse = await providerFetch(`${provider.endpoint}/api/ShareService/GetBodies`, {
       method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json" },
-      body: JSON.stringify({
-        username: provider.username,
-        password: provider.api_key,
-        keyword: "",
-        status: -1,
-      }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: bodiesForm.toString(),
     });
     const approvedBodiesText = await approvedBodiesResponse.text();
     let approvedBodiesPayload: Record<string, unknown> = {};

@@ -233,14 +233,17 @@ Deno.serve(async (req: Request) => {
   }
 
   async function shareService(path: string, body: Record<string, unknown>) {
+    const form = new URLSearchParams({
+      username: provider.username,
+      password: provider.apiKey,
+    });
+    for (const [key, value] of Object.entries(body)) {
+      if (value !== null && value !== undefined) form.set(key, String(value));
+    }
     const response = await providerFetch(`${provider.endpoint}/api/ShareService/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json" },
-      body: JSON.stringify({
-        username: provider.username,
-        password: provider.apiKey,
-        ...body,
-      }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: form.toString(),
     });
     const text = await response.text();
     let data: Record<string, unknown> = {};

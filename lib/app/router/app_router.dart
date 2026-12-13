@@ -29,7 +29,6 @@ import '../../features/settings/presentation/pages/business_settings_page.dart';
 import '../../features/settings/presentation/pages/business_gallery_page.dart';
 import '../../features/settings/presentation/pages/location_settings_page.dart';
 import '../../features/settings/presentation/pages/notifications_page.dart';
-import '../../features/settings/presentation/pages/public_link_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/sms/presentation/pages/sms_monitor_page.dart';
 import '../../features/sms/presentation/pages/sms_settings_page.dart';
@@ -117,7 +116,6 @@ GoRouter buildRouter(AppDatabase database) {
           ),
           GoRoute(path: '/reports', pageBuilder: (context, state) => const NoTransitionPage(child: ReportsPage())),
           GoRoute(path: '/activity', pageBuilder: (context, state) => const NoTransitionPage(child: ActivityLogsPage())),
-          GoRoute(path: '/book', builder: (context, state) => const PublicLinkPage()),
           GoRoute(
             path: '/settings',
             pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage()),
@@ -129,7 +127,6 @@ GoRouter buildRouter(AppDatabase database) {
               GoRoute(path: 'location', builder: (context, state) => const LocationSettingsPage()),
               GoRoute(path: 'appearance', builder: (context, state) => const AppearanceSettingsPage()),
               GoRoute(path: 'notifications', builder: (context, state) => const NotificationsPage()),
-              GoRoute(path: 'link', builder: (context, state) => const PublicLinkPage()),
             ],
           ),
         ],

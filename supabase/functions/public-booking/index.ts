@@ -169,13 +169,13 @@ async function sendTenantPattern(
       return String(item.BodyID ?? "") === bodyId && Number(item.BodyStatus ?? 0) === 1;
     }) as Record<string, unknown> | undefined;
     if (!bodiesResponse.ok || Number(bodiesBase.RetStatus ?? 0) !== 1 || !approvedBody) return;
-    const patternIndexes = [...String(approvedBody.Body ?? "").matchAll(/\\{(\\d+)\\}/g)]
+    const patternIndexes = [...String(approvedBody.Body ?? "").matchAll(/\{(\d+)\}/g)]
       .map((match) => Number(match[1]));
     const expectedCount = patternIndexes.length === 0 ? 0 : Math.max(...patternIndexes) + 1;
     if (expectedCount !== variableKeys.length ||
         new Set(patternIndexes).size !== expectedCount) return;
 
-    const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\\r\\n]/g, " ").trim());
+    const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\r\n]/g, " ").trim());
     if (variableValues.some((value: string) => value.length === 0)) return;
 
     const idempotencyKey = `appointment:${appointmentId}:${templateKey}`;

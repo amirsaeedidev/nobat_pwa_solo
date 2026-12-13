@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
           skipped++;
           continue;
         }
-        const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\\r\\n]/g, " ").trim());
+        const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\r\n]/g, " ").trim());
         if (variableValues.some((value: string) => value.length === 0)) {
           skipped++;
           continue;

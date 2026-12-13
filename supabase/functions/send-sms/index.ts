@@ -262,7 +262,7 @@ Deno.serve(async (req: Request) => {
     if (variables.length !== configuredVariables.length || variables.length === 0) {
       return json({ error: "sms_pattern_variables_mismatch" }, 400);
     }
-    variables = variables.map((value) => value.replace(/[;\\r\\n]/g, " ").trim());
+    variables = variables.map((value) => value.replace(/[;\r\n]/g, " ").trim());
     patternCode = configuredBodyId;
 
     // Verify the BodyID is currently approved in the provider panel.
@@ -291,7 +291,7 @@ Deno.serve(async (req: Request) => {
     if (!approvedBodiesResponse.ok || !approvedBody) {
       return json({ error: "sms_pattern_not_approved" }, 409);
     }
-    const indexes = [...String(approvedBody.Body ?? "").matchAll(/\\{(\\d+)\\}/g)]
+    const indexes = [...String(approvedBody.Body ?? "").matchAll(/\{(\d+)\}/g)]
       .map((match) => Number(match[1]));
     const expectedCount = indexes.length === 0 ? 0 : Math.max(...indexes) + 1;
     const uniqueIndexes = new Set(indexes);

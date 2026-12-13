@@ -132,7 +132,13 @@ class AppointmentsProvider extends DbBoundProvider {
     _busy = true;
     notifyListeners();
     try {
-      final receipt = _receipts.where((item) => item.id == receiptId).firstOrNull;
+      AppointmentReceipt? receipt;
+      for (final item in _receipts) {
+        if (item.id == receiptId) {
+          receipt = item;
+          break;
+        }
+      }
       await _repository.reviewReceipt(receiptId, approved: approved);
       if (receipt != null) {
         await _sendAppointmentSms(

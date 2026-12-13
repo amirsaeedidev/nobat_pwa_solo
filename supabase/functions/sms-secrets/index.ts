@@ -49,7 +49,10 @@ Deno.serve(async (req: Request) => {
     .eq("user_id", user.id)
     .maybeSingle();
   const permissions = membership.data?.permissions as Record<string, unknown> | null;
-  if (membership.error || !membership.data?.is_active || permissions?.["settings.manage"] !== true) {
+  const active = membership.data?.is_active === true;
+  const canManageSettings = active && permissions?.["settings.manage"] === true;
+  const canManageAppointments = active && permissions?.["appointments.manage"] === true;
+  if (membership.error || (!canManageSettings && !(action === "get" && canManageAppointments))) {
     return json({ error: "forbidden" }, 403);
   }
 
@@ -58,14 +61,29 @@ Deno.serve(async (req: Request) => {
       "provider_name,api_key,username,password,sender_number,is_enabled,pattern_mode,status,credit,last_checked_at",
     ).eq("business_id", businessId).maybeSingle();
     if (result.error) return json({ error: "secrets_read_failed" }, 500);
-    return json({ provider: result.data ?? {
+    const provider = result.data ?? {
       provider_name: "", api_key: "", username: "", password: "",
       sender_number: "", is_enabled: false, pattern_mode: true,
       status: "notConfigured", credit: 0, last_checked_at: null,
+    };
+    // Appointment managers need only the non-secret provider mode to trigger
+    // notifications; credentials remain visible only to settings managers.
+    return json({ provider: canManageSettings ? provider : {
+      provider_name: provider.provider_name,
+      is_enabled: provider.is_enabled,
+      pattern_mode: provider.pattern_mode,
+      status: provider.status,
+      credit: provider.credit,
+      last_checked_at: provider.last_checked_at,
+      api_key: "",
+      username: "",
+      password: "",
+      sender_number: "",
     }});
   }
 
   if (action === "save") {
+    if (!canManageSettings) return json({ error: "forbidden" }, 403);
     const providerName = String(body.provider_name ?? "").trim();
     const normalized = providerName.toLowerCase();
     const isKavenegar = normalized.includes("کاوه") || normalized.includes("kavenegar");

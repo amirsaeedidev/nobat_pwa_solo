@@ -511,7 +511,7 @@ function parseReceiptImage(body: Json): ReceiptImage | null {
   };
 }
 
-Deno.async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
+async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? "";
   if (!secret || !token) return false;
   const body = new URLSearchParams({ secret, response: token });
@@ -530,7 +530,7 @@ Deno.async function verifyTurnstile(token: string, remoteIp: string): Promise<bo
   }
 }
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

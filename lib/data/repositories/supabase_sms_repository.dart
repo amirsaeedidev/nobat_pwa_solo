@@ -265,7 +265,7 @@ class SupabaseSmsRepository implements SmsRepository {
             .where((value) => value > 0 && value <= 720)
             .toSet()
             .toList()
-        : const [24, 2];
+        : <int>[24, 2];
     hours.sort((a, b) => b.compareTo(a));
     return NotificationSettings(
       confirmationEnabled: data['confirmation_enabled'] != false,

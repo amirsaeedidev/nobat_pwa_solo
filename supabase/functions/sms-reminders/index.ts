@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
         .filter((value) => Number.isInteger(value) && value > 0 && value <= 720);
       const dueHours = reminderHours.filter((hours) => {
         const dueAt = startsAt.getTime() - hours * 60 * 60 * 1000;
-        return now.getTime() >= dueAt && now.getTime() < dueAt + 10 * 60 * 1000;
+        return now.getTime() >= dueAt && now.getTime() < dueAt + 60 * 60 * 1000;
       });
       if (dueHours.length === 0) {
         skipped++;
@@ -135,25 +135,8 @@ Deno.serve(async (req: Request) => {
           continue;
         }
 
-        const idempotencyKey = `reminder:${appointment.id}:${templateKey}:${appointment.starts_at}`;
-        const content = variableKeys.reduce(
-          (text: string, key: string, index: number) => text.replaceAll(key, variableValues[index]),
-          String(template.body ?? ""),
-        );
-        const logResult = await admin.from("sms_messages").insert({
-          business_id: appointment.business_id,
-          appointment_id: appointment.id,
-          recipient_name: String(customer.full_name ?? ""),
-          phone: String(customer.phone ?? ""),
-          template_key: templateKey,
-          template_label: String(template.label ?? "یادآوری نوبت"),
-          content,
-          status: "pending",
-          idempotency_key: idempotencyKey,
-          created_by: business.created_by,
-        }).select("id").single();
-        if (logResult.error) {
-          // Unique idempotency conflict means this reminder was already attempted.
+        const phone = String(customer.phone ?? "").trim();
+        if (!/^09[0-9]{9}$/.test(phone)) {
           skipped++;
           continue;
         }
@@ -186,6 +169,32 @@ Deno.serve(async (req: Request) => {
           Array.from({ length: expectedCount }, (_, index) => indexes.includes(index)).every(Boolean);
         if (!bodiesResponse.ok || Number(bodiesBase.RetStatus ?? 0) !== 1 ||
             !approvedBody || expectedCount !== variableKeys.length || !indexesAreContiguous) {
+          skipped++;
+          continue;
+        }
+
+        // Log only after the provider confirms this BodyID is approved.
+        // This lets the next cron tick retry temporary panel failures instead
+        // of permanently consuming the idempotency key with a pending row.
+        const idempotencyKey = `reminder:${appointment.id}:${templateKey}:${appointment.starts_at}`;
+        const renderedContent = variableKeys.reduce(
+          (text: string, key: string, index: number) => text.replaceAll(key, variableValues[index]),
+          String(template.body ?? ""),
+        );
+        const logResult = await admin.from("sms_messages").insert({
+          business_id: appointment.business_id,
+          appointment_id: appointment.id,
+          recipient_name: String(customer.full_name ?? ""),
+          phone,
+          template_key: templateKey,
+          template_label: String(template.label ?? "یادآوری نوبت"),
+          content: renderedContent,
+          status: "pending",
+          idempotency_key: idempotencyKey,
+          created_by: business.created_by,
+        }).select("id").single();
+        if (logResult.error) {
+          // A unique idempotency conflict means this reminder was already attempted.
           skipped++;
           continue;
         }

@@ -514,14 +514,8 @@ class SupabaseDashboardRepository implements DashboardRepository {
     }
     final activePeriodCustomers = customerMetrics.where((item) => item.visits > 0).toList();
     final repeatPeriodCustomers = activePeriodCustomers.where((item) => item.visits >= 2).length;
-    final repeatCustomerRate = activePeriodCustomers.isEmpty
-        ? 0.0
-        : repeatPeriodCustomers * 100 / activePeriodCustomers.length;
     final newCustomers = customerMetrics.where((item) => item.isNew).length;
     final oldCustomers = activePeriodCustomers.where((item) => !item.isNew).length;
-    final loyalCustomers = customerMetrics.where((item) => item.isLoyal).length;
-    final inactiveCustomers = customerMetrics.where((item) => item.isInactive).length;
-    final atRiskCustomers = customerMetrics.where((item) => item.isAtRisk).length;
 
     final newCustomerCounts = <DateTime, int>{};
     for (final customer in customerMetrics.where((item) => item.isNew)) {

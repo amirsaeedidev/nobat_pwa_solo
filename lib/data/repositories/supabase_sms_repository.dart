@@ -247,6 +247,37 @@ class SupabaseSmsRepository implements SmsRepository {
   }
 
   @override
+  Future<NotificationSettings> fetchNotifications() async {
+    final businessId = await _businessId;
+    final row = await _client
+        .from('business_settings')
+        .select('settings')
+        .eq('business_id', businessId)
+        .maybeSingle();
+    final root = row?['settings'];
+    final settings = root is Map ? Map<String, dynamic>.from(root) : <String, dynamic>{};
+    final raw = settings['notifications'];
+    final data = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    final hours = data['reminder_hours'] is List
+        ? (data['reminder_hours'] as List)
+            .map((value) => value is num ? value.toInt() : int.tryParse(value.toString()))
+            .whereType<int>()
+            .where((value) => value > 0 && value <= 720)
+            .toSet()
+            .toList()
+        : const [24, 2];
+    hours.sort((a, b) => b.compareTo(a));
+    return NotificationSettings(
+      confirmationEnabled: data['confirmation_enabled'] != false,
+      reminderEnabled: data['reminder_enabled'] != false,
+      cancellationEnabled: data['cancellation_enabled'] != false,
+      rescheduleEnabled: data['reschedule_enabled'] != false,
+      reminderHours: hours,
+      sendToStaff: data['send_to_staff'] == true,
+    );
+  }
+
+  @override
   Future<void> updateNotifications(NotificationSettings notifications) async {
     await _saveOperations({'notifications': _notificationsToJson(notifications)});
   }

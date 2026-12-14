@@ -171,6 +171,22 @@ Deno.serve(async (req: Request) => {
   }
 
   if (appointmentId) {
+    const settingsResult = await secretsClient.from("business_settings")
+      .select("settings")
+      .eq("business_id", businessId)
+      .maybeSingle();
+    const rootSettings = settingsResult.data?.settings as Record<string, unknown> | null;
+    const notificationSettings = (rootSettings?.notifications ?? {}) as Record<string, unknown>;
+    const notificationEnabled = switch (templateKey) {
+      "booking_received" || "confirmation" || "rejection" => notificationSettings.confirmation_enabled !== false,
+      "cancellation" => notificationSettings.cancellation_enabled !== false,
+      "reschedule" => notificationSettings.reschedule_enabled !== false,
+      "reminder" || "reminder-12h" || "reminder-2h" => notificationSettings.reminder_enabled !== false,
+      _ => true,
+    };
+    if (settingsResult.error) return json({ error: "notification_settings_unavailable" }, 500);
+    if (!notificationEnabled) return json({ error: "notification_disabled" }, 409);
+
     const appointment = await secretsClient.from("appointments")
       .select("id,customer_id")
       .eq("business_id", businessId)

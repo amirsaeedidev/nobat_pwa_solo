@@ -511,7 +511,26 @@ function parseReceiptImage(body: Json): ReceiptImage | null {
   };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? "";
+  if (!secret || !token) return false;
+  const body = new URLSearchParams({ secret, response: token });
+  if (remoteIp) body.set("remoteip", remoteIp);
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    if (!response.ok) return false;
+    const result = await response.json() as { success?: boolean };
+    return result.success === true;
+  } catch {
+    return false;
+  }
+}
+
+serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -640,6 +659,8 @@ Deno.serve(async (req: Request) => {
     if (action === "book" && req.method === "POST") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const body = (await req.json().catch(() => ({}))) as Json;
+      const turnstileToken = String(body.turnstile_token ?? "");
+      if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
       let receiptImage: ReceiptImage | null;
       try {
         receiptImage = parseReceiptImage(body);
@@ -767,6 +788,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "lookup") {
+      const turnstileToken = req.headers.get("x-turnstile-token") ?? "";
+      if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
       const reference = (url.searchParams.get("reference") ?? "").trim().toUpperCase();
       if (!/^DT-(?:[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference)) return error("invalid_tracking_code");
       const result = await client

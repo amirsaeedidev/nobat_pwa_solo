@@ -721,8 +721,74 @@ Deno.serve(async (req: Request) => {
       const date = url.searchParams.get("date") ?? "";
       if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return error("invalid_request");
       const result = await buildSlots(client, business, serviceId, date);
-      if ("error" in result) return error(String(result.error ?? "booking_failed"));
+      if ("error" in result) return error(result.error);
       return json(result);
+    }
+
+    if (action === "calendar") {
+      if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
+      const serviceId = (url.searchParams.get("service_id") ?? "").trim();
+      const startDate = (url.searchParams.get("start_date") ?? "").trim();
+      const requestedDays = asInt(url.searchParams.get("days"), 30);
+      if (
+        !serviceId ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
+        !Number.isInteger(requestedDays) ||
+        requestedDays < 1 ||
+        requestedDays > 60
+      ) return error("invalid_request");
+
+      const parsedStart = new Date(`${startDate}T00:00:00Z`);
+      if (
+        Number.isNaN(parsedStart.getTime()) ||
+        parsedStart.toISOString().slice(0, 10) !== startDate
+      ) return error("invalid_request");
+
+      const service = await serviceRow(client, business, serviceId);
+      if (!service) return error("service_not_found", 404);
+
+      const today = dateOnlyInTimezone(new Date(), business.timezone);
+      if (startDate < today) return error("invalid_request");
+      const serviceAdvance = Math.max(
+        0,
+        Math.min(
+          asInt(service.advance_days, business.rules.max_advance_days),
+          business.rules.max_advance_days,
+        ),
+      );
+      const dayCount = Math.min(requestedDays, serviceAdvance + 1);
+      const dates: Array<{ date: string; is_available: boolean; reason: string | null }> = [];
+
+      for (let offset = 0; offset < dayCount; offset += 1) {
+        const date = new Date(parsedStart);
+        date.setUTCDate(date.getUTCDate() + offset);
+        const dateIso = date.toISOString().slice(0, 10);
+        const availability = await buildSlots(client, business, serviceId, dateIso);
+
+        if ("error" in availability) {
+          if (availability.error === "date_out_of_booking_range") {
+            dates.push({ date: dateIso, is_available: false, reason: "خارج از بازه رزرو" });
+            continue;
+          }
+          console.error("public-booking calendar slot lookup failed", {
+            date: dateIso,
+            error: availability.error,
+          });
+          return error("calendar_unavailable", 500);
+        }
+
+        const slots = availability.slots as Slot[];
+        const available = slots.some((slot) => slot.is_available);
+        dates.push({
+          date: dateIso,
+          is_available: available,
+          reason: available
+            ? null
+            : availability.holiday_title || (slots.length === 0 ? "خارج از ساعات کاری" : "تکمیل ظرفیت"),
+        });
+      }
+
+      return json({ dates, max_advance_days: business.rules.max_advance_days });
     }
 
     if (action === "book" && req.method === "POST") {
@@ -748,7 +814,7 @@ Deno.serve(async (req: Request) => {
       if (Number.isNaN(startsAt.getTime())) return error("invalid_request");
       const dateIso = dateOnlyInTimezone(startsAt, business.timezone);
       const availability = await buildSlots(client, business, serviceId, dateIso);
-      if ("error" in availability) return error(String(availability.error ?? "booking_failed"));
+      if ("error" in availability) return error(availability.error);
       const match = (availability.slots as Slot[]).find(
         (slot) => Math.abs(new Date(slot.starts_at).getTime() - startsAt.getTime()) < 60_000,
       );

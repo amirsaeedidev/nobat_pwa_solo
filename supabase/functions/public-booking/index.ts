@@ -124,6 +124,14 @@ async function sendTenantPattern(
 ): Promise<void> {
   try {
     if (!business.ownerUserId) return;
+    const businessSettings = business.settings && typeof business.settings === "object" && !Array.isArray(business.settings)
+      ? business.settings as Record<string, unknown>
+      : {};
+    const notificationSettings = businessSettings.notifications && typeof businessSettings.notifications === "object"
+      ? businessSettings.notifications as Record<string, unknown>
+      : {};
+    if (notificationSettings.confirmation_enabled === false) return;
+
     const [secretResult, templateResult] = await Promise.all([
       client.from("sms_provider_secrets")
         .select("provider_name,username,api_key,is_enabled,pattern_mode")
@@ -204,25 +212,33 @@ async function sendTenantPattern(
       to: phone,
       bodyId,
     });
-    const response = await fetch("https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: form.toString(),
-      redirect: "error",
-      signal: AbortSignal.timeout(10_000),
-    });
-    const raw = (await response.text()).trim().replace(/^"|"$/g, "");
-    if (response.ok && /^[0-9]{16,}$/.test(raw)) {
-      await client.from("sms_messages").update({
-        status: "sent",
-        provider_message_id: raw,
-        sent_at: new Date().toISOString(),
-      }).eq("id", logResult.data.id);
-    } else {
+    try {
+      const response = await fetch("https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: form.toString(),
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+      });
+      const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+      if (response.ok && /^[0-9]{16,}$/.test(raw)) {
+        await client.from("sms_messages").update({
+          status: "sent",
+          provider_message_id: raw,
+          sent_at: new Date().toISOString(),
+        }).eq("id", logResult.data.id);
+      } else {
+        await client.from("sms_messages").update({
+          status: "failed",
+          error: `ارسال پترن ناموفق بود (کد ${raw || response.status}).`,
+        }).eq("id", logResult.data.id);
+      }
+    } catch (sendError) {
       await client.from("sms_messages").update({
         status: "failed",
-        error: `ارسال پترن ناموفق بود (کد ${raw || response.status}).`,
+        error: "ارتباط با درگاه ملی‌پیامک برقرار نشد.",
       }).eq("id", logResult.data.id);
+      console.error("public-booking SMS provider request failed", sendError);
     }
   } catch (smsError) {
     console.error("public-booking transactional SMS failed", smsError);

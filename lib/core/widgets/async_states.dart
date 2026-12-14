@@ -107,7 +107,7 @@ class _PageSkeletonState extends State<PageSkeleton> with SingleTickerProviderSt
       child: SizedBox(height: height, child: _card(child: Row(children: [
         _block(42, width: 42, radius: 22), const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _line(116), const SizedBox(height: 9), _line(178, height: 8),
+          _line(116, height: 8), const SizedBox(height: 6), _line(178, height: 7),
         ])),
         const SizedBox(width: 12), _block(24, width: 52, radius: 8),
       ]))),

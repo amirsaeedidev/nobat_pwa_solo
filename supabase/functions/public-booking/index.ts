@@ -111,6 +111,140 @@ function createTrackingCode(): string {
   return `DT-${Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
+/** Sends one tenant-configured, approved Melipayamak pattern without failing booking. */
+// deno-lint-ignore no-explicit-any
+async function sendTenantPattern(
+  client: any,
+  business: BusinessContext,
+  templateKey: string,
+  phone: string,
+  recipientName: string,
+  appointmentId: string,
+  values: Record<string, string>,
+): Promise<void> {
+  try {
+    if (!business.ownerUserId) return;
+    const businessSettings = business.settings && typeof business.settings === "object" && !Array.isArray(business.settings)
+      ? business.settings as Record<string, unknown>
+      : {};
+    const notificationSettings = businessSettings.notifications && typeof businessSettings.notifications === "object"
+      ? businessSettings.notifications as Record<string, unknown>
+      : {};
+    if (notificationSettings.confirmation_enabled === false) return;
+
+    const [secretResult, templateResult] = await Promise.all([
+      client.from("sms_provider_secrets")
+        .select("provider_name,username,api_key,is_enabled,pattern_mode")
+        .eq("business_id", business.businessId)
+        .maybeSingle(),
+      client.from("sms_templates")
+        .select("label,body,is_enabled,pattern_code,pattern_variables")
+        .eq("business_id", business.businessId)
+        .eq("template_key", templateKey)
+        .maybeSingle(),
+    ]);
+    if (secretResult.error || templateResult.error) return;
+    const secret = secretResult.data;
+    const template = templateResult.data;
+    const providerName = String(secret?.provider_name ?? "").toLowerCase();
+    if (!secret || !secret.is_enabled || secret.pattern_mode === false ||
+        !(providerName.includes("ملی") || providerName.includes("melipayamak"))) return;
+    if (!template || template.is_enabled !== true) return;
+    const bodyId = String(template.pattern_code ?? "").trim();
+    const variableKeys = Array.isArray(template.pattern_variables)
+      ? template.pattern_variables.map((value: unknown) => String(value))
+      : [];
+    if (!/^[0-9]{1,12}$/.test(bodyId) || variableKeys.length === 0) return;
+
+    const bodiesForm = new URLSearchParams({
+      username: String(secret.username ?? ""),
+      password: String(secret.api_key ?? ""),
+      keyword: "",
+      status: "-1",
+    });
+    const bodiesResponse = await fetch("https://rest.payamak-panel.com/api/ShareService/GetBodies", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: bodiesForm.toString(),
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const bodiesPayload = await bodiesResponse.json().catch(() => ({})) as Record<string, unknown>;
+    const bodiesBase = (bodiesPayload.MyBase ?? bodiesPayload) as Record<string, unknown>;
+    const approvedRows = Array.isArray(bodiesPayload.Data) ? bodiesPayload.Data : [];
+    const approvedBody = approvedRows.find((row) => {
+      const item = row as Record<string, unknown>;
+      return String(item.BodyID ?? "") === bodyId && Number(item.BodyStatus ?? 0) === 1;
+    }) as Record<string, unknown> | undefined;
+    if (!bodiesResponse.ok || Number(bodiesBase.RetStatus ?? 0) !== 1 || !approvedBody) return;
+    const patternIndexes = [...String(approvedBody.Body ?? "").matchAll(/\{(\d+)\}/g)]
+      .map((match) => Number(match[1]));
+    const expectedCount = patternIndexes.length === 0 ? 0 : Math.max(...patternIndexes) + 1;
+    if (expectedCount !== variableKeys.length ||
+        new Set(patternIndexes).size !== expectedCount) return;
+
+    const variableValues = variableKeys.map((key: string) => String(values[key] ?? "").replace(/[;\r\n]/g, " ").trim());
+    if (variableValues.some((value: string) => value.length === 0)) return;
+
+    const idempotencyKey = `appointment:${appointmentId}:${templateKey}`;
+    const content = variableKeys.reduce(
+      (text: string, key: string, index: number) => text.replaceAll(key, variableValues[index]),
+      String(template.body ?? ""),
+    );
+    const logResult = await client.from("sms_messages").insert({
+      business_id: business.businessId,
+      appointment_id: appointmentId,
+      recipient_name: recipientName,
+      phone,
+      template_key: templateKey,
+      template_label: String(template.label ?? templateKey),
+      content,
+      status: "pending",
+      idempotency_key: idempotencyKey,
+      created_by: business.ownerUserId,
+    }).select("id").single();
+    if (logResult.error) return;
+
+    const form = new URLSearchParams({
+      username: String(secret.username ?? ""),
+      password: String(secret.api_key ?? ""),
+      text: variableValues.join(";"),
+      to: phone,
+      bodyId,
+    });
+    try {
+      const response = await fetch("https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: form.toString(),
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+      });
+      const raw = (await response.text()).trim().replace(/^"|"$/g, "");
+      if (response.ok && /^[0-9]{16,}$/.test(raw)) {
+        await client.from("sms_messages").update({
+          status: "sent",
+          provider_message_id: raw,
+          sent_at: new Date().toISOString(),
+        }).eq("id", logResult.data.id);
+      } else {
+        await client.from("sms_messages").update({
+          status: "failed",
+          error: `ارسال پترن ناموفق بود (کد ${raw || response.status}).`,
+        }).eq("id", logResult.data.id);
+      }
+    } catch (sendError) {
+      await client.from("sms_messages").update({
+        status: "failed",
+        error: "ارتباط با درگاه ملی‌پیامک برقرار نشد.",
+      }).eq("id", logResult.data.id);
+      console.error("public-booking SMS provider request failed", sendError);
+    }
+  } catch (smsError) {
+    console.error("public-booking transactional SMS failed", smsError);
+  }
+}
+
 interface BusinessContext {
   businessId: string;
   businessName: string;
@@ -603,8 +737,74 @@ Deno.serve(async (req: Request) => {
       const date = url.searchParams.get("date") ?? "";
       if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return error("invalid_request");
       const result = await buildSlots(client, business, serviceId, date);
-      if ("error" in result) return error(result.error);
+      if ("error" in result) return error(String(result.error ?? "slots_unavailable"));
       return json(result);
+    }
+
+    if (action === "calendar") {
+      if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
+      const serviceId = (url.searchParams.get("service_id") ?? "").trim();
+      const startDate = (url.searchParams.get("start_date") ?? "").trim();
+      const requestedDays = asInt(url.searchParams.get("days"), 30);
+      if (
+        !serviceId ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
+        !Number.isInteger(requestedDays) ||
+        requestedDays < 1 ||
+        requestedDays > 60
+      ) return error("invalid_request");
+
+      const parsedStart = new Date(`${startDate}T00:00:00Z`);
+      if (
+        Number.isNaN(parsedStart.getTime()) ||
+        parsedStart.toISOString().slice(0, 10) !== startDate
+      ) return error("invalid_request");
+
+      const service = await serviceRow(client, business, serviceId);
+      if (!service) return error("service_not_found", 404);
+
+      const today = dateOnlyInTimezone(new Date(), business.timezone);
+      if (startDate < today) return error("invalid_request");
+      const serviceAdvance = Math.max(
+        0,
+        Math.min(
+          asInt(service.advance_days, business.rules.max_advance_days),
+          business.rules.max_advance_days,
+        ),
+      );
+      const dayCount = Math.min(requestedDays, serviceAdvance + 1);
+      const dates: Array<{ date: string; is_available: boolean; reason: string | null }> = [];
+
+      for (let offset = 0; offset < dayCount; offset += 1) {
+        const date = new Date(parsedStart);
+        date.setUTCDate(date.getUTCDate() + offset);
+        const dateIso = date.toISOString().slice(0, 10);
+        const availability = await buildSlots(client, business, serviceId, dateIso);
+
+        if ("error" in availability) {
+          if (availability.error === "date_out_of_booking_range") {
+            dates.push({ date: dateIso, is_available: false, reason: "خارج از بازه رزرو" });
+            continue;
+          }
+          console.error("public-booking calendar slot lookup failed", {
+            date: dateIso,
+            error: availability.error,
+          });
+          return error("calendar_unavailable", 500);
+        }
+
+        const slots = availability.slots as Slot[];
+        const available = slots.some((slot) => slot.is_available);
+        dates.push({
+          date: dateIso,
+          is_available: available,
+          reason: available
+            ? null
+            : availability.holiday_title || (slots.length === 0 ? "خارج از ساعات کاری" : "تکمیل ظرفیت"),
+        });
+      }
+
+      return json({ dates, max_advance_days: business.rules.max_advance_days });
     }
 
     if (action === "book" && req.method === "POST") {
@@ -630,7 +830,7 @@ Deno.serve(async (req: Request) => {
       if (Number.isNaN(startsAt.getTime())) return error("invalid_request");
       const dateIso = dateOnlyInTimezone(startsAt, business.timezone);
       const availability = await buildSlots(client, business, serviceId, dateIso);
-      if ("error" in availability) return error(availability.error);
+      if ("error" in availability) return error(String(availability.error ?? "availability_unavailable"));
       const match = (availability.slots as Slot[]).find(
         (slot) => Math.abs(new Date(slot.starts_at).getTime() - startsAt.getTime()) < 60_000,
       );
@@ -729,6 +929,23 @@ Deno.serve(async (req: Request) => {
       }
 
       const payload = await loadAppointmentPayload(client, appointmentId);
+      const smsTemplateKey = receiptImage || business.rules.require_confirmation
+        ? "booking_received"
+        : "confirmation";
+      const appointmentDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        year: "numeric", month: "2-digit", day: "2-digit", timeZone: business.timezone,
+      }).format(startsAt);
+      const appointmentTime = new Intl.DateTimeFormat("fa-IR", {
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: business.timezone,
+      }).format(startsAt);
+      await sendTenantPattern(client, business, smsTemplateKey, phone, name, appointmentId, {
+        "{نام مشتری}": name,
+        "{نام خدمت}": String(service.title ?? ""),
+        "{تاریخ نوبت}": appointmentDate,
+        "{ساعت نوبت}": appointmentTime,
+        "{کد پیگیری}": reference,
+        "{نام مجموعه}": business.businessName,
+      });
       return json({
         appointment: payload,
         receipt: receiptId ? { id: receiptId, status: "pending" } : null,

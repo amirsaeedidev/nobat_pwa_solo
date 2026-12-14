@@ -240,7 +240,7 @@ class SmsTemplatesPage extends StatelessWidget {
                   onTap: () async {
                     await sms.loadProviderBodies();
                     if (!sheetContext.mounted) return;
-                    final selected = await _pickBody(sheetContext, sms, codeController, variablesController);
+                    final selected = await _pickBody(sheetContext, sms, codeController, variablesController, template.key);
                     if (selected != null) setSheetState(() {});
                   },
                 ),
@@ -300,10 +300,12 @@ class SmsTemplatesPage extends StatelessWidget {
     SmsProvider sms,
     TextEditingController codeController,
     TextEditingController variablesController,
+    String templateKey,
   ) async {
     if (!context.mounted) return null;
-    if (sms.bodies.isEmpty) {
-      AppToast.show(context, 'الگویی در پنل یافت نشد؛ ابتدا از پنل ملی‌پیامک الگو ثبت و تأیید کنید.', success: false);
+    final approvedBodies = sms.bodies.where((body) => body.isApproved).toList(growable: false);
+    if (approvedBodies.isEmpty) {
+      AppToast.show(context, 'الگوی تأییدشده‌ای در پنل نیست؛ ابتدا الگو را ثبت و تأیید کنید.', success: false);
       return null;
     }
     return showModalBottomSheet<MelipayamakBody>(
@@ -318,7 +320,7 @@ class SmsTemplatesPage extends StatelessWidget {
             children: [
               const Text('انتخاب الگوی ملی‌پیامک', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              for (final body in sms.bodies)
+              for (final body in approvedBodies)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
@@ -330,14 +332,12 @@ class SmsTemplatesPage extends StatelessWidget {
                   isThreeLine: true,
                   onTap: () {
                     codeController.text = body.bodyId.toString();
-                    if (variablesController.text.trim().isEmpty) {
-                      final count = RegExp(r'\{(\d+)\}')
-                          .allMatches(body.body)
-                          .map((match) => int.parse(match.group(1)!))
-                          .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
-                      variablesController.text =
-                          SmsTemplate.placeholders.take(count).join(', ');
-                    }
+                    final count = RegExp(r'\{(\d+)\}')
+                        .allMatches(body.body)
+                        .map((match) => int.parse(match.group(1)!))
+                        .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
+                    variablesController.text =
+                        SmsTemplate.defaultsFor(templateKey, count).join(', ');
                     Navigator.pop(sheetContext, body);
                   },
                 ),

@@ -197,9 +197,18 @@ Deno.serve(async (req: Request) => {
   const action = String(payload.action ?? "bodies");
   if (!businessId) return json({ error: "invalid_request" }, 400);
 
-  const settingsAccess = await client.from("business_settings")
-    .select("business_id").eq("business_id", businessId).maybeSingle();
-  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
+  const token = authHeader.slice(7).trim();
+  const { data: authData, error: authError } = await client.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: "auth_required" }, 401);
+  const membership = await secretsClient.from("business_memberships")
+    .select("is_active,permissions")
+    .eq("business_id", businessId)
+    .eq("user_id", authData.user.id)
+    .maybeSingle();
+  const permissions = membership.data?.permissions as Record<string, unknown> | null;
+  if (membership.error || !membership.data?.is_active || permissions?.["settings.manage"] !== true) {
+    return json({ error: "forbidden" }, 403);
+  }
   const secretRow = await secretsClient.from("sms_provider_secrets")
     .select("provider_name,username,api_key,is_enabled")
     .eq("business_id", businessId).maybeSingle();
@@ -224,14 +233,17 @@ Deno.serve(async (req: Request) => {
   }
 
   async function shareService(path: string, body: Record<string, unknown>) {
+    const form = new URLSearchParams({
+      username: provider.username,
+      password: provider.apiKey,
+    });
+    for (const [key, value] of Object.entries(body)) {
+      if (value !== null && value !== undefined) form.set(key, String(value));
+    }
     const response = await providerFetch(`${provider.endpoint}/api/ShareService/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8", Accept: "application/json" },
-      body: JSON.stringify({
-        username: provider.username,
-        password: provider.apiKey,
-        ...body,
-      }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: form.toString(),
     });
     const text = await response.text();
     let data: Record<string, unknown> = {};

@@ -61,7 +61,7 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
               children: [
                 Text(
                   'فرم مشتری روی هاست cPanel نصب می‌شود و با همین شناسه به اطلاعات همین سالن در Supabase وصل می‌شود. '
-                  'آدرس فرم را پس از نصب وارد کن تا بتوانی آن را از داخل اپ باز یا کپی کنی.',
+                  'آدرس فرم را پس از نصب وارد کن تا بتوانی آن را از داخل اپ کپی و برای مشتری ارسال کنی.',
                   style: TextStyle(fontSize: 12, color: pal.textSecondary, height: 1.9),
                 ),
                 const SizedBox(height: 16),

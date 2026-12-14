@@ -141,13 +141,19 @@ Future<void> main() async {
         ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
         ChangeNotifierProvider(create: (_) => BusinessSettingsProvider(settingsRepository)),
         ChangeNotifierProvider(create: (_) => DashboardProvider(dashboardRepository, database, appointmentRepository: appointmentRepository)),
-        ChangeNotifierProvider(create: (_) => AppointmentsProvider(appointmentRepository, database)),
+        ChangeNotifierProvider(create: (_) => SmsProvider(smsRepository, database)),
+        ChangeNotifierProvider(
+          create: (context) => AppointmentsProvider(
+            appointmentRepository,
+            database,
+            smsProvider: context.read<SmsProvider>(),
+          ),
+        ),
         ChangeNotifierProvider(
           create: (_) => CalendarProvider(appointmentRepository, serviceRepository, settingsProvider, database),
         ),
         ChangeNotifierProvider(create: (_) => CustomersProvider(customerRepository, database)),
         ChangeNotifierProvider(create: (_) => ServicesProvider(serviceRepository, database)),
-        ChangeNotifierProvider(create: (_) => SmsProvider(smsRepository, database)),
         ChangeNotifierProvider(create: (_) => NotificationsProvider(database, supabaseClient, tenantScope)),
         ChangeNotifierProvider(create: (_) => ReportsProvider(reportsRepository, database)),
         ChangeNotifierProvider(create: (_) => ActivityProvider(activityRepository, database)),

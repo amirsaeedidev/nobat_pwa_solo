@@ -135,26 +135,88 @@ Deno.serve(async (req: Request) => {
   }
 
   const businessId = String(body.business_id ?? "").trim();
+  const token = authHeader.slice(7).trim();
+  const { data: authData, error: authError } = await client.auth.getUser(token);
+  const authenticatedUser = authData.user;
+  if (authError || !authenticatedUser) return json({ error: "auth_required" }, 401);
+  const authenticatedUserId = authenticatedUser.id;
   const isTestConnection = body.test_connection === true;
   const phone = String(body.phone ?? "").trim();
-  const content = String(body.content ?? "").trim();
+  let content = String(body.content ?? "").trim();
   const recipientName = String(body.recipient_name ?? "").trim();
   const templateKey = String(body.template_key ?? "custom");
   const templateLabel = String(body.template_label ?? "پیام دلخواه");
   const appointmentId = body.appointment_id ? String(body.appointment_id) : null;
-  const idempotencyKey = body.idempotency_key ? String(body.idempotency_key) : null;
-  const patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
-  const variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
+  let patternCode = body.pattern_code ? String(body.pattern_code).trim() : "";
+  let variables = Array.isArray(body.variables) ? body.variables.map((value) => String(value)) : [];
+  const idempotencyKey = appointmentId
+    ? `appointment:${appointmentId}:${templateKey}:${variables.join("|")}`
+    : (body.idempotency_key ? String(body.idempotency_key) : null);
 
   if (!businessId) return json({ error: "invalid_request" }, 400);
-  if (!isTestConnection && (phone.length < 5 || content.length < 1)) {
+  if (!isTestConnection && (!/^09[0-9]{9}$/.test(phone) || content.length > 2000)) {
     return json({ error: "invalid_request" }, 400);
   }
 
+  const membership = await secretsClient.from("business_memberships")
+    .select("is_active,permissions")
+    .eq("business_id", businessId)
+    .eq("user_id", authenticatedUserId)
+    .maybeSingle();
+  const permissions = membership.data?.permissions as Record<string, unknown> | null;
+  const canManageSettings = membership.data?.is_active === true && permissions?.["settings.manage"] === true;
+  const canManageAppointments = membership.data?.is_active === true && permissions?.["appointments.manage"] === true;
+  if (membership.error || (isTestConnection ? !canManageSettings : (!canManageSettings && !(appointmentId && canManageAppointments)))) {
+    return json({ error: "forbidden" }, 403);
+  }
+
+  if (appointmentId) {
+    const settingsResult = await secretsClient.from("business_settings")
+      .select("settings")
+      .eq("business_id", businessId)
+      .maybeSingle();
+    const rootSettings = settingsResult.data?.settings as Record<string, unknown> | null;
+    const notificationSettings = (rootSettings?.notifications ?? {}) as Record<string, unknown>;
+    let notificationEnabled = true;
+    switch (templateKey) {
+      case "booking_received":
+      case "confirmation":
+      case "rejection":
+        notificationEnabled = notificationSettings.confirmation_enabled !== false;
+        break;
+      case "cancellation":
+        notificationEnabled = notificationSettings.cancellation_enabled !== false;
+        break;
+      case "reschedule":
+        notificationEnabled = notificationSettings.reschedule_enabled !== false;
+        break;
+      case "reminder":
+      case "reminder-12h":
+      case "reminder-2h":
+        notificationEnabled = notificationSettings.reminder_enabled !== false;
+        break;
+    }
+    if (settingsResult.error) return json({ error: "notification_settings_unavailable" }, 500);
+    if (!notificationEnabled) return json({ error: "notification_disabled" }, 409);
+
+    const appointment = await secretsClient.from("appointments")
+      .select("id,customer_id")
+      .eq("business_id", businessId)
+      .eq("id", appointmentId)
+      .maybeSingle();
+    if (appointment.error || !appointment.data) return json({ error: "appointment_not_found" }, 404);
+    const customer = await secretsClient.from("customers")
+      .select("phone")
+      .eq("business_id", businessId)
+      .eq("id", appointment.data.customer_id)
+      .maybeSingle();
+    const normalize = (value: string) => value.replace(/\\D/g, "");
+    if (customer.error || !customer.data || normalize(String(customer.data.phone ?? "")) !== normalize(phone)) {
+      return json({ error: "recipient_mismatch" }, 403);
+    }
+  }
+
   if (isTestConnection) {
-    const access = await client.from("business_settings")
-      .select("business_id").eq("business_id", businessId).maybeSingle();
-    if (access.error || !access.data) return json({ error: "forbidden" }, 403);
     const secretRow = await secretsClient.from("sms_provider_secrets")
       .select("provider_name,api_key,username,password,sender_number,is_enabled")
       .eq("business_id", businessId).maybeSingle();
@@ -180,7 +242,7 @@ Deno.serve(async (req: Request) => {
 
   // Idempotency: return the existing message instead of sending twice.
   if (idempotencyKey) {
-    const existing = await client
+    const existing = await secretsClient
       .from("sms_messages")
       .select("*")
       .eq("business_id", businessId)
@@ -189,9 +251,6 @@ Deno.serve(async (req: Request) => {
     if (existing.data) return json({ message: existing.data, duplicate: true });
   }
 
-  const settingsAccess = await client.from("business_settings")
-    .select("business_id").eq("business_id", businessId).maybeSingle();
-  if (settingsAccess.error || !settingsAccess.data) return json({ error: "forbidden" }, 403);
   const secretRow = await secretsClient.from("sms_provider_secrets")
     .select("provider_name,api_key,username,password,sender_number,is_enabled,pattern_mode")
     .eq("business_id", businessId).maybeSingle();
@@ -208,8 +267,82 @@ Deno.serve(async (req: Request) => {
     pattern_mode: rawProvider.pattern_mode !== false,
   };
 
+  const providerNameForTemplate = provider.provider_name.toLowerCase();
+  const isMelipayamakProvider = providerNameForTemplate.includes("ملی") ||
+    providerNameForTemplate.includes("melipayamak");
+  if (isMelipayamakProvider) {
+    if (!provider.pattern_mode) {
+      return json({ error: "pattern_mode_required" }, 409);
+    }
+    const templateResult = await secretsClient.from("sms_templates")
+      .select("label,body,is_enabled,pattern_code,pattern_variables")
+      .eq("business_id", businessId)
+      .eq("template_key", templateKey)
+      .maybeSingle();
+    if (templateResult.error || !templateResult.data || templateResult.data.is_enabled !== true) {
+      return json({ error: "sms_template_unavailable" }, 409);
+    }
+    const configuredBodyId = String(templateResult.data.pattern_code ?? "").trim();
+    const configuredVariables = Array.isArray(templateResult.data.pattern_variables)
+      ? templateResult.data.pattern_variables.map((value: unknown) => String(value))
+      : [];
+    if (!/^[0-9]{1,12}$/.test(configuredBodyId)) {
+      return json({ error: "sms_pattern_not_configured" }, 409);
+    }
+    if (variables.length !== configuredVariables.length || variables.length === 0) {
+      return json({ error: "sms_pattern_variables_mismatch" }, 400);
+    }
+    variables = variables.map((value) => value.replace(/[;\r\n]/g, " ").trim());
+    patternCode = configuredBodyId;
+
+    // Verify the BodyID is currently approved in the provider panel.
+    const bodiesForm = new URLSearchParams({
+      username: provider.username,
+      password: provider.api_key,
+      keyword: "",
+      status: "-1",
+    });
+    const approvedBodiesResponse = await providerFetch(`${provider.endpoint}/api/ShareService/GetBodies`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: bodiesForm.toString(),
+    });
+    const approvedBodiesText = await approvedBodiesResponse.text();
+    let approvedBodiesPayload: Record<string, unknown> = {};
+    try {
+      approvedBodiesPayload = JSON.parse(approvedBodiesText) as Record<string, unknown>;
+    } catch (_) {
+      return json({ error: "pattern_status_unavailable" }, 502);
+    }
+    const approvedBase = (approvedBodiesPayload.MyBase ?? approvedBodiesPayload) as Record<string, unknown>;
+    if (Number(approvedBase.RetStatus ?? 0) !== 1) {
+      return json({ error: "pattern_status_unavailable" }, 502);
+    }
+    const approvedRows = Array.isArray(approvedBodiesPayload.Data) ? approvedBodiesPayload.Data : [];
+    const approvedBody = approvedRows.find((row) => {
+      const item = row as Record<string, unknown>;
+      return String(item.BodyID ?? "") === configuredBodyId && Number(item.BodyStatus ?? 0) === 1;
+    }) as Record<string, unknown> | undefined;
+    if (!approvedBodiesResponse.ok || !approvedBody) {
+      return json({ error: "sms_pattern_not_approved" }, 409);
+    }
+    const indexes = [...String(approvedBody.Body ?? "").matchAll(/\{(\d+)\}/g)]
+      .map((match) => Number(match[1]));
+    const expectedCount = indexes.length === 0 ? 0 : Math.max(...indexes) + 1;
+    const uniqueIndexes = new Set(indexes);
+    if (expectedCount !== configuredVariables.length ||
+        uniqueIndexes.size !== expectedCount ||
+        Array.from({ length: expectedCount }, (_, index) => uniqueIndexes.has(index)).some((present) => !present)) {
+      return json({ error: "sms_pattern_variables_mismatch" }, 400);
+    }
+    content = String(templateResult.data.body ?? "");
+    configuredVariables.forEach((placeholder, index) => {
+      content = content.replaceAll(placeholder, variables[index]);
+    });
+  }
+
   async function store(status: string, extra: Record<string, unknown> = {}) {
-    const insert = await client
+    const insert = await secretsClient
       .from("sms_messages")
       .insert({
         business_id: businessId,
@@ -221,6 +354,7 @@ Deno.serve(async (req: Request) => {
         content,
         status,
         idempotency_key: idempotencyKey,
+        created_by: authenticatedUserId,
         ...extra,
       })
       .select("*")

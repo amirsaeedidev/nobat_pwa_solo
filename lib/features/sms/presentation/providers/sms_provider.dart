@@ -19,6 +19,7 @@ class SmsProvider extends DbBoundProvider {
   SmsStats? _stats;
   List<SmsTemplate> _templates = const [];
   SmsProviderSettings _provider = const SmsProviderSettings();
+  NotificationSettings _notifications = const NotificationSettings();
   String _query = '';
   SmsStatus? _statusFilter;
   int _pageNumber = 1;
@@ -55,6 +56,7 @@ class SmsProvider extends DbBoundProvider {
       _stats = await _repository.fetchStats();
       _templates = await _repository.fetchTemplates();
       _provider = await _repository.fetchProviderSettings();
+      _notifications = await _repository.fetchNotifications();
     } catch (error) {
       _error = 'دریافت اطلاعات پیامک از سامانه ممکن نشد؛ اتصال و دسترسی حساب را بررسی کنید.';
       if (!isCloud) {
@@ -62,10 +64,12 @@ class SmsProvider extends DbBoundProvider {
         _page = PageResult(items: db.smsMessages, total: db.smsMessages.length, page: 1, pageSize: 8);
         _templates = db.smsTemplates;
         _provider = db.settings.smsProvider;
+        _notifications = db.settings.notifications;
       } else {
         _page = PageResult.empty(pageSize: 8);
         _templates = const [];
         _provider = const SmsProviderSettings();
+        _notifications = db.settings.notifications;
         _stats = null;
       }
     } finally {
@@ -85,6 +89,7 @@ class SmsProvider extends DbBoundProvider {
       _stats = await _repository.fetchStats();
       _templates = await _repository.fetchTemplates();
       _provider = await _repository.fetchProviderSettings();
+      _notifications = await _repository.fetchNotifications();
     } catch (_) {
       // Realtime refreshes keep the previous state on transient failures.
     }
@@ -108,10 +113,11 @@ class SmsProvider extends DbBoundProvider {
     load();
   }
 
-  NotificationSettings get dbSettingsNotifications => db.settings.notifications;
+  NotificationSettings get dbSettingsNotifications => _notifications;
 
   Future<void> saveNotifications(NotificationSettings settings) async {
     await _repository.updateNotifications(settings);
+    _notifications = settings;
     notifyListeners();
   }
 
@@ -174,6 +180,66 @@ class SmsProvider extends DbBoundProvider {
     }
   }
 
+  /// مقادیر متغیرهای یک قالب بر اساس ترتیب ثبت‌شده در پنل ملی‌پیامک.
+  List<String> _variablesFor(SmsTemplate template, Map<String, String> values) =>
+      template.patternVariables.map((placeholder) => values[placeholder] ?? '').toList(growable: false);
+
+  SmsTemplate? _templateByKey(String key) {
+    for (final template in _templates) {
+      if (template.key == key) return template;
+    }
+    return null;
+  }
+
+  String _renderTemplate(SmsTemplate template, Map<String, String> values) {
+    var rendered = template.body;
+    for (final placeholder in template.patternVariables) {
+      rendered = rendered.replaceAll(placeholder, values[placeholder] ?? '');
+    }
+    return rendered;
+  }
+
+  bool _notificationAllows(String templateKey) => switch (templateKey) {
+        'booking_received' || 'confirmation' || 'rejection' => _notifications.confirmationEnabled,
+        'cancellation' => _notifications.cancellationEnabled,
+        'reschedule' => _notifications.rescheduleEnabled,
+        'reminder' || 'reminder-12h' || 'reminder-2h' => _notifications.reminderEnabled,
+        _ => true,
+      };
+
+  /// ارسال هر نوع پیام تراکنشی با قالب و BodyID ذخیره‌شده برای همین مجموعه.
+  /// اگر قالب خاموش باشد، پیامکی ارسال نمی‌شود؛ خطای ارسال هم به عملیات نوبت لطمه نمی‌زند.
+  Future<SmsMessage?> sendTemplate({
+    required String templateKey,
+    required String recipient,
+    required String phone,
+    required Map<String, String> values,
+    String? appointmentId,
+  }) async {
+    if (_loading || _templates.isEmpty) await load();
+    final template = _templateByKey(templateKey);
+    if (template == null || !template.isEnabled || (appointmentId != null && !_notificationAllows(templateKey))) return null;
+    final usePattern = _provider.isMelipayamak && _provider.patternMode;
+    if (usePattern && !template.hasPattern) {
+      throw StateError('برای قالب «${template.label}» هنوز BodyID تأییدشده ثبت نشده است.');
+    }
+    final variables = usePattern ? _variablesFor(template, values) : const <String>[];
+    if (usePattern && variables.any((value) => value.trim().isEmpty)) {
+      throw StateError('یکی از مقادیر متغیرهای پترن «${template.label}» خالی است.');
+    }
+    return await _repository.sendMock(
+      recipientName: recipient,
+      phone: phone,
+      templateKey: template.key,
+      templateLabel: template.label,
+      content: _renderTemplate(template, values),
+      appointmentId: appointmentId,
+      patternCode: usePattern ? template.patternCode : null,
+      variables: variables,
+    );
+  }
+
+  /// پیامک آزمایشی از پترن تأیید نوبت ارسال می‌شود تا BodyID و ترتیب متغیرها واقعاً تست شوند.
   Future<SmsMessage> sendTest({
     required String phone,
     required String recipient,
@@ -184,6 +250,28 @@ class SmsProvider extends DbBoundProvider {
     _sendingTest = true;
     notifyListeners();
     try {
+      final template = _templateByKey('confirmation');
+      if (_provider.isMelipayamak) {
+        if (template == null || !template.hasPattern) {
+          throw StateError('ابتدا الگوی تأیید نوبت را در پنل ملی‌پیامک تأیید و BodyID آن را در قالب‌ها ثبت کنید.');
+        }
+        final values = <String, String>{
+          '{نام مشتری}': recipient,
+          '{نام خدمت}': 'خدمت آزمایشی',
+          '{تاریخ نوبت}': '1405/09/25',
+          '{ساعت نوبت}': '10:30',
+          '{کد پیگیری}': 'TEST-123',
+          '{نام مجموعه}': db.settings.name,
+        };
+        final message = await sendTemplate(
+          templateKey: 'confirmation',
+          recipient: recipient,
+          phone: phone,
+          values: values,
+        );
+        if (message == null) throw StateError('قالب تأیید نوبت غیرفعال است.');
+        return message;
+      }
       return await _repository.sendMock(
         recipientName: recipient,
         phone: phone,
@@ -199,18 +287,7 @@ class SmsProvider extends DbBoundProvider {
     }
   }
 
-  /// مقادیر متغیرهای یک قالب بر اساس اطلاعات نوبت.
-  List<String> _variablesFor(SmsTemplate template, Map<String, String> values) =>
-      template.patternVariables.map((placeholder) => values[placeholder] ?? '').toList(growable: false);
-
-  SmsTemplate? _templateByKey(String key) {
-    for (final template in _templates) {
-      if (template.key == key) return template;
-    }
-    return null;
-  }
-
-  /// ارسال پیامک تأیید برای یک نوبت (شبیه‌سازی).
+  /// ارسال پیامک تأیید برای سازگاری با فراخوان‌های قدیمی.
   Future<SmsMessage> sendConfirmation({
     required String recipient,
     required String phone,
@@ -218,17 +295,14 @@ class SmsProvider extends DbBoundProvider {
     required String appointmentId,
     Map<String, String> values = const {},
   }) async {
-    final template = _templateByKey('confirmation');
-    final usePattern = template != null && template.hasPattern;
-    return _repository.sendMock(
-      recipientName: recipient,
-      phone: phone,
+    final message = await sendTemplate(
       templateKey: 'confirmation',
-      templateLabel: 'تأیید نوبت',
-      content: content,
+      recipient: recipient,
+      phone: phone,
+      values: values,
       appointmentId: appointmentId,
-      patternCode: usePattern ? template.patternCode : null,
-      variables: usePattern ? _variablesFor(template, values) : const [],
     );
+    if (message == null) throw StateError('قالب تأیید نوبت فعال نیست.');
+    return message;
   }
 }

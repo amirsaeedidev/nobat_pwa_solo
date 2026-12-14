@@ -175,7 +175,7 @@ class _PageSkeletonState extends State<PageSkeleton> with SingleTickerProviderSt
             key: const ValueKey('reports-breakdown-skeleton'),
             child: _card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _line(104), const SizedBox(height: 14), _block(126, radius: 14),
-              const SizedBox(height: 10), _rows(count: 2, height: 54),
+              const SizedBox(height: 10), _rows(count: 2, height: 70),
             ])),
           ),
         ]);

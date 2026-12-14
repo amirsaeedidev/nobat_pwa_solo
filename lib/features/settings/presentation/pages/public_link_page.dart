@@ -88,7 +88,7 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                   onPressed: () async {
                     if (business == null) return;
                     final value = _slug.text.trim();
-                    if (!RegExp(r'^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]
+                    if (!RegExp(r'^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$').hasMatch(value.toLowerCase())) {
                       AppToast.show(context, 'شناسه باید فقط شامل حروف لاتین، عدد و خط تیره باشد.', success: false);
                       return;
                     }
@@ -122,43 +122,6 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                   child: Text(
                     'فرم و اپلیکیشن از یک پروژه Supabase و یک شناسه سالن استفاده می‌کنند. تغییر خدمات، قیمت، ساعات کاری، تعطیلات، تم، موقعیت و گالری در همان داده‌های مشترک ذخیره می‌شود. '
                     'برای به‌روزرسانی لحظه‌ای فرم، Migration مربوط به Broadcast و نسخه جدید Edge Function باید روی پروژه فعال باشد.',
-                    style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.9),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-).hasMatch(value.toLowerCase())) {
-                      AppToast.show(context, 'شناسه باید فقط شامل حروف لاتین، عدد و خط تیره باشد.', success: false);
-                      return;
-                    }
-                    await settings.saveBusiness(
-                      business.copyWith(publicSlug: value),
-                      logTitle: 'تغییر شناسه اتصال فرم خارجی',
-                      logDescription: 'شناسه اتصال فرم رزرو Cloudflare به‌روزرسانی شد.',
-                    );
-                    if (context.mounted) AppToast.show(context, 'شناسه اتصال ذخیره شد');
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          AppCard(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline_rounded, color: pal.primaryBright, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'هیچ فرم رزرو عمومی در این اپلیکیشن اجرا نمی‌شود. رابط مشتری روی Cloudflare ساخته خواهد شد؛ '
-                    'ثبت نوبت همچنان از طریق API موجود Supabase انجام می‌شود.',
                     style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.9),
                   ),
                 ),

@@ -597,6 +597,36 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "calendar") {
+      if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
+      const serviceId = url.searchParams.get("service_id") ?? "";
+      const startDate = url.searchParams.get("start_date") ?? "";
+      const requestedDays = asInt(url.searchParams.get("days"), 30);
+      if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !Number.isInteger(requestedDays) || requestedDays < 1 || requestedDays > 60) {
+        return error("invalid_request");
+      }
+      const service = await serviceRow(client, business, serviceId);
+      if (!service) return error("service_not_found", 404);
+      const maxDays = Math.min(requestedDays, Math.max(0, Math.min(asInt(service.advance_days, business.rules.max_advance_days), business.rules.max_advance_days)) + 1);
+      const start = new Date(startDate + "T00:00:00Z");
+      if (Number.isNaN(start.getTime()) || start.toISOString().slice(0, 10) !== startDate) return error("invalid_request");
+      const dates: Array<{ date: string; is_available: boolean; reason: string | null }> = [];
+      for (let offset = 0; offset < maxDays; offset += 1) {
+        const date = new Date(start);
+        date.setUTCDate(date.getUTCDate() + offset);
+        const dateIso = date.toISOString().slice(0, 10);
+        const availability = await buildSlots(client, business, serviceId, dateIso);
+        if ("error" in availability) {
+          dates.push({ date: dateIso, is_available: false, reason: availability.error === "date_out_of_booking_range" ? "خارج از بازه رزرو" : "دریافت ظرفیت ناموفق بود" });
+          continue;
+        }
+        const slots = availability.slots as Slot[];
+        const available = slots.some((slot) => slot.is_available);
+        dates.push({ date: dateIso, is_available: available, reason: available ? null : availability.holiday_title || (slots.length ? "تکمیل ظرفیت" : "خارج از ساعات کاری") });
+      }
+      return json({ dates });
+    }
+
     if (action === "slots") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const serviceId = url.searchParams.get("service_id") ?? "";

@@ -48,6 +48,8 @@ abstract class SmsRepository {
 
   Future<SmsConnectionStatus> testConnection(SmsProviderSettings settings);
 
+  Future<NotificationSettings> fetchNotifications();
+
   Future<void> updateNotifications(NotificationSettings notifications);
 }
 
@@ -157,6 +159,9 @@ class MockSmsRepository implements SmsRepository {
 
   @override
   Future<int> refreshDeliveryStatuses() async => 0;
+
+  @override
+  Future<NotificationSettings> fetchNotifications() async => _db.settings.notifications;
 
   @override
   Future<void> updateNotifications(NotificationSettings notifications) async {

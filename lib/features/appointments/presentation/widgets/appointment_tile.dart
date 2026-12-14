@@ -41,64 +41,57 @@ class AppointmentTile extends StatelessWidget {
       accentColor: accent,
       accentWidth: 4,
       radius: AppRadius.lg,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _TimeChip(time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute), accent: accent, dense: dense),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  onTap: onCustomerTap,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 1),
-                    child: Text(
-                      appointment.customerName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: dense ? 13 : 14,
-                        fontWeight: FontWeight.w700,
-                        color: onCustomerTap == null ? pal.textPrimary : pal.primaryBright,
-                        height: 1.5,
-                      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final details = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: onCustomerTap,
+                borderRadius: BorderRadius.circular(6),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  child: Text(
+                    appointment.customerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: dense ? 13 : 14,
+                      fontWeight: FontWeight.w700,
+                      color: onCustomerTap == null ? pal.textPrimary : pal.primaryBright,
+                      height: 1.5,
                     ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Icon(_serviceIcon(appointment.serviceName), size: 12, color: pal.textMuted),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        appointment.serviceName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: dense ? 10.5 : 11.5, color: pal.textSecondary),
-                      ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Icon(_serviceIcon(appointment.serviceName), size: 12, color: pal.textMuted),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      appointment.serviceName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: dense ? 10.5 : 11.5, color: pal.textSecondary),
                     ),
-                  ],
-                ),
-                if (showReference) ...[
-                  const SizedBox(height: 2),
-                  Text('کد پیگیری: ${FaNum.convert(appointment.reference)}',
-                    style: TextStyle(fontSize: 10, color: pal.textMuted)),
+                  ),
                 ],
+              ),
+              if (showReference) ...[
+                const SizedBox(height: 2),
+                Text('کد پیگیری: ${FaNum.convert(appointment.reference)}',
+                  style: TextStyle(fontSize: 10, color: pal.textMuted)),
               ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          _ReceiptOrAdmin(
+            ],
+          );
+          final receipt = _ReceiptOrAdmin(
             isAdmin: appointment.bookingSource == 'admin',
             imageUrl: receiptImageUrl,
-          ),
-          const SizedBox(width: 8),
-          Column(
+          );
+          final statusAndDate = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -107,13 +100,53 @@ class AppointmentTile extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 10.5, color: pal.textSecondary, fontWeight: FontWeight.w600),
                 ),
               ],
-
             ],
-          ),
-        ],
+          );
+
+          // On narrow phones, move status/date to a second row instead of
+          // squeezing the customer, service, receipt and time into one line.
+          if (constraints.maxWidth < 430) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _TimeChip(time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute), accent: accent, dense: dense),
+                    const SizedBox(width: 10),
+                    Expanded(child: details),
+                    const SizedBox(width: 8),
+                    receipt,
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: statusAndDate,
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _TimeChip(time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute), accent: accent, dense: dense),
+              const SizedBox(width: 10),
+              Expanded(child: details),
+              const SizedBox(width: 8),
+              receipt,
+              const SizedBox(width: 8),
+              statusAndDate,
+            ],
+          );
+        },
       ),
     );
   }

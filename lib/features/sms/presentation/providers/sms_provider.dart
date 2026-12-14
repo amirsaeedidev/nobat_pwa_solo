@@ -218,7 +218,7 @@ class SmsProvider extends DbBoundProvider {
   }) async {
     if (_loading || _templates.isEmpty) await load();
     final template = _templateByKey(templateKey);
-    if (template == null || !template.isEnabled || !_notificationAllows(templateKey)) return null;
+    if (template == null || !template.isEnabled || (appointmentId != null && !_notificationAllows(templateKey))) return null;
     final usePattern = _provider.isMelipayamak && _provider.patternMode;
     if (usePattern && !template.hasPattern) {
       throw StateError('برای قالب «${template.label}» هنوز BodyID تأییدشده ثبت نشده است.');

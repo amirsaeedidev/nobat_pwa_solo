@@ -33,7 +33,75 @@ class AppointmentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final accents = [pal.primaryBright, pal.success, pal.purple];
-    final accent = accents[appointment.serviceIds.isEmpty ? appointment.id.hashCode.abs() % accents.length : appointment.serviceIds.first.hashCode.abs() % accents.length];
+    final accent = accents[appointment.serviceIds.isEmpty
+        ? appointment.id.hashCode.abs() % accents.length
+        : appointment.serviceIds.first.hashCode.abs() % accents.length];
+
+    final customerInfo = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: onCustomerTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Text(
+              appointment.customerName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: dense ? 13 : 14,
+                fontWeight: FontWeight.w700,
+                color: onCustomerTap == null ? pal.textPrimary : pal.primaryBright,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Icon(_serviceIcon(appointment.serviceName), size: 12, color: pal.textMuted),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                appointment.serviceName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: dense ? 10.5 : 11.5, color: pal.textSecondary),
+              ),
+            ),
+          ],
+        ),
+        if (showReference) ...[
+          const SizedBox(height: 2),
+          Text(
+            'کد پیگیری: ${FaNum.convert(appointment.reference)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10, color: pal.textMuted),
+          ),
+        ],
+      ],
+    );
+
+    final statusInfo = Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StatusBadge.appointment(appointment.status, dense: true),
+        if (appointment.createdAt != null) ...[
+          const SizedBox(height: 5),
+          Text(
+            'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10.5, color: pal.textSecondary, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ],
+    );
 
     return AppCard(
       onTap: onTap,
@@ -41,79 +109,50 @@ class AppointmentTile extends StatelessWidget {
       accentColor: accent,
       accentWidth: 4,
       radius: AppRadius.lg,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _TimeChip(time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute), accent: accent, dense: dense),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compactLayout = constraints.maxWidth < 500;
+          if (compactLayout) {
+            return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                InkWell(
-                  onTap: onCustomerTap,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 1),
-                    child: Text(
-                      appointment.customerName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: dense ? 13 : 14,
-                        fontWeight: FontWeight.w700,
-                        color: onCustomerTap == null ? pal.textPrimary : pal.primaryBright,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(_serviceIcon(appointment.serviceName), size: 12, color: pal.textMuted),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        appointment.serviceName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: dense ? 10.5 : 11.5, color: pal.textSecondary),
-                      ),
+                    _TimeChip(
+                      time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute),
+                      accent: accent,
+                      dense: true,
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(child: customerInfo),
                   ],
                 ),
-                if (showReference) ...[
-                  const SizedBox(height: 2),
-                  Text('کد پیگیری: ${FaNum.convert(appointment.reference)}',
-                    style: TextStyle(fontSize: 10, color: pal.textMuted)),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          _ReceiptOrAdmin(
-            isAdmin: appointment.bookingSource == 'admin',
-            imageUrl: receiptImageUrl,
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              StatusBadge.appointment(appointment.status, dense: true),
-              if (appointment.createdAt != null) ...[
-                const SizedBox(height: 5),
-                Text(
-                  'ثبت: ${_appointmentCreatedAtLabel(appointment.createdAt!)}',
-                  style: TextStyle(fontSize: 10.5, color: pal.textSecondary, fontWeight: FontWeight.w600),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _ReceiptOrAdmin(isAdmin: appointment.bookingSource == 'admin', imageUrl: receiptImageUrl, compact: true),
+                    const SizedBox(width: 8),
+                    Expanded(child: Align(alignment: Alignment.centerRight, child: statusInfo)),
+                  ],
                 ),
               ],
+            );
+          }
 
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _TimeChip(time: Fmt.time(appointment.startAt.hour, appointment.startAt.minute), accent: accent, dense: dense),
+              const SizedBox(width: 10),
+              Expanded(child: customerInfo),
+              const SizedBox(width: 8),
+              _ReceiptOrAdmin(isAdmin: appointment.bookingSource == 'admin', imageUrl: receiptImageUrl),
+              const SizedBox(width: 8),
+              statusInfo,
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -178,17 +217,18 @@ class AdminConfirmationTag extends StatelessWidget {
 }
 
 class _ReceiptOrAdmin extends StatelessWidget {
-  const _ReceiptOrAdmin({required this.isAdmin, this.imageUrl});
+  const _ReceiptOrAdmin({required this.isAdmin, this.imageUrl, this.compact = false});
 
   final bool isAdmin;
   final String? imageUrl;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    if (isAdmin) return const AdminConfirmationTag();
+    if (isAdmin) return AdminConfirmationTag(compact: compact);
     if (imageUrl == null || imageUrl!.isEmpty) {
-      return const SizedBox(width: 70, height: 48);
+      return SizedBox(width: compact ? 48 : 70, height: compact ? 32 : 48);
     }
     return GestureDetector(
       onLongPress: () => showDialog<void>(
@@ -207,8 +247,8 @@ class _ReceiptOrAdmin extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(5),
         child: SizedBox(
-          width: 70,
-          height: 48,
+          width: compact ? 48 : 70,
+          height: compact ? 36 : 48,
           child: Image.network(
             imageUrl!,
             fit: BoxFit.cover,

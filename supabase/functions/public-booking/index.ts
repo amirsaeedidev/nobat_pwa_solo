@@ -511,6 +511,25 @@ function parseReceiptImage(body: Json): ReceiptImage | null {
   };
 }
 
+async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? "";
+  if (!secret || !token) return false;
+  const body = new URLSearchParams({ secret, response: token });
+  if (remoteIp) body.set("remoteip", remoteIp);
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    if (!response.ok) return false;
+    const result = await response.json() as { success?: boolean };
+    return result.success === true;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -597,19 +616,51 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "calendar") {
+      if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
+      const serviceId = url.searchParams.get("service_id") ?? "";
+      const startDate = url.searchParams.get("start_date") ?? "";
+      const requestedDays = asInt(url.searchParams.get("days"), 30);
+      if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !Number.isInteger(requestedDays) || requestedDays < 1 || requestedDays > 60) {
+        return error("invalid_request");
+      }
+      const service = await serviceRow(client, business, serviceId);
+      if (!service) return error("service_not_found", 404);
+      const maxDays = Math.min(requestedDays, Math.max(0, Math.min(asInt(service.advance_days, business.rules.max_advance_days), business.rules.max_advance_days)) + 1);
+      const start = new Date(startDate + "T00:00:00Z");
+      if (Number.isNaN(start.getTime()) || start.toISOString().slice(0, 10) !== startDate) return error("invalid_request");
+      const dates: Array<{ date: string; is_available: boolean; reason: string | null }> = [];
+      for (let offset = 0; offset < maxDays; offset += 1) {
+        const date = new Date(start);
+        date.setUTCDate(date.getUTCDate() + offset);
+        const dateIso = date.toISOString().slice(0, 10);
+        const availability = await buildSlots(client, business, serviceId, dateIso);
+        if ("error" in availability) {
+          dates.push({ date: dateIso, is_available: false, reason: availability.error === "date_out_of_booking_range" ? "خارج از بازه رزرو" : "دریافت ظرفیت ناموفق بود" });
+          continue;
+        }
+        const slots = availability.slots as Slot[];
+        const available = slots.some((slot) => slot.is_available);
+        dates.push({ date: dateIso, is_available: available, reason: available ? null : availability.holiday_title || (slots.length ? "تکمیل ظرفیت" : "خارج از ساعات کاری") });
+      }
+      return json({ dates });
+    }
+
     if (action === "slots") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const serviceId = url.searchParams.get("service_id") ?? "";
       const date = url.searchParams.get("date") ?? "";
       if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return error("invalid_request");
       const result = await buildSlots(client, business, serviceId, date);
-      if ("error" in result) return error(result.error);
+      if ("error" in result) return error(String(result.error ?? "slots_unavailable"));
       return json(result);
     }
 
     if (action === "book" && req.method === "POST") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const body = (await req.json().catch(() => ({}))) as Json;
+      const turnstileToken = String(body.turnstile_token ?? "");
+      if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
       let receiptImage: ReceiptImage | null;
       try {
         receiptImage = parseReceiptImage(body);
@@ -630,7 +681,7 @@ Deno.serve(async (req: Request) => {
       if (Number.isNaN(startsAt.getTime())) return error("invalid_request");
       const dateIso = dateOnlyInTimezone(startsAt, business.timezone);
       const availability = await buildSlots(client, business, serviceId, dateIso);
-      if ("error" in availability) return error(availability.error);
+      if ("error" in availability) return error(String(availability.error ?? "availability_unavailable"));
       const match = (availability.slots as Slot[]).find(
         (slot) => Math.abs(new Date(slot.starts_at).getTime() - startsAt.getTime()) < 60_000,
       );
@@ -737,6 +788,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "lookup") {
+      const turnstileToken = req.headers.get("x-turnstile-token") ?? "";
+      if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
       const reference = (url.searchParams.get("reference") ?? "").trim().toUpperCase();
       if (!/^DT-(?:[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference)) return error("invalid_tracking_code");
       const result = await client

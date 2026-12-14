@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -9,7 +10,7 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../providers/settings_provider.dart';
 
-/// تنظیم شناسه اتصال فرم رزرو مستقلی که روی Cloudflare میزبانی می‌شود.
+/// تنظیم شناسه سالن و نشانی فرم رزرو مستقل روی هاست cPanel.
 class PublicLinkPage extends StatefulWidget {
   const PublicLinkPage({super.key});
 
@@ -19,6 +20,7 @@ class PublicLinkPage extends StatefulWidget {
 
 class _PublicLinkPageState extends State<PublicLinkPage> {
   final _slug = TextEditingController();
+  final _formUrl = TextEditingController();
   bool _prefilled = false;
 
   @override
@@ -26,12 +28,15 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
     super.didChangeDependencies();
     if (_prefilled) return;
     _prefilled = true;
-    _slug.text = context.read<SettingsProvider>().settings?.publicSlug ?? '';
+    final business = context.read<SettingsProvider>().settings;
+    _slug.text = business?.publicSlug ?? '';
+    _formUrl.text = business?.publicFormUrl ?? '';
   }
 
   @override
   void dispose() {
     _slug.dispose();
+    _formUrl.dispose();
     super.dispose();
   }
 
@@ -43,9 +48,9 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
     final pal = context.pal;
 
     return PageScaffold(
-      title: 'اتصال فرم Cloudflare',
-      subtitle: 'فرم رزرو مشتریان خارج از اپلیکیشن میزبانی می‌شود',
-      icon: Icons.cloud_outlined,
+      title: 'اتصال فرم رزرو',
+      subtitle: 'فرم مستقل PHP روی هاست cPanel و متصل به همین Supabase',
+      icon: Icons.link_rounded,
       showBackButton: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,8 +60,8 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'فرم رزرو مشتریان از این پس به‌صورت مستقل روی Cloudflare قرار می‌گیرد. '
-                  'این شناسه برای اتصال درخواست‌های فرم خارجی به اطلاعات همین سالن استفاده می‌شود.',
+                  'فرم مشتری روی هاست cPanel نصب می‌شود و با همین شناسه به اطلاعات همین سالن در Supabase وصل می‌شود. '
+                  'آدرس فرم را پس از نصب وارد کن تا بتوانی آن را از داخل اپ کپی و برای مشتری ارسال کنی.',
                   style: TextStyle(fontSize: 12, color: pal.textSecondary, height: 1.9),
                 ),
                 const SizedBox(height: 16),
@@ -64,29 +69,59 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                   controller: _slug,
                   label: 'شناسه سالن (slug)',
                   icon: Icons.tag_rounded,
-                  helper: 'فقط حروف لاتین، عدد و خط تیره',
+                  helper: '۳ تا ۶۴ کاراکتر؛ حروف لاتین، عدد و خط تیره',
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: _formUrl,
+                  label: 'آدرس عمومی فرم رزرو',
+                  icon: Icons.language_rounded,
+                  helper: 'آدرس HTTPS فرم نصب‌شده روی هاست؛ مثال: https://salon.example.com',
+                  keyboardType: TextInputType.url,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
                 SolidButton(
-                  label: 'ذخیره شناسه اتصال',
+                  label: 'ذخیره اتصال فرم',
                   icon: Icons.save_rounded,
                   height: 46,
                   onPressed: () async {
                     if (business == null) return;
                     final value = _slug.text.trim();
-                    if (value.isEmpty || !RegExp(r'^[a-zA-Z0-9-]+$').hasMatch(value)) {
+                    if (!RegExp(r'^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$').hasMatch(value.toLowerCase())) {
                       AppToast.show(context, 'شناسه باید فقط شامل حروف لاتین، عدد و خط تیره باشد.', success: false);
                       return;
                     }
+                    final formUrl = _formUrl.text.trim();
+                    if (formUrl.isNotEmpty) {
+                      final uri = Uri.tryParse(formUrl);
+                      if (uri == null || uri.scheme != 'https' || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
+                        AppToast.show(context, 'آدرس فرم باید یک URL معتبر با HTTPS باشد.', success: false);
+                        return;
+                      }
+                    }
                     await settings.saveBusiness(
-                      business.copyWith(publicSlug: value),
-                      logTitle: 'تغییر شناسه اتصال فرم خارجی',
-                      logDescription: 'شناسه اتصال فرم رزرو Cloudflare به‌روزرسانی شد.',
+                      business.copyWith(publicSlug: value.toLowerCase(), publicFormUrl: formUrl),
+                      logTitle: 'به‌روزرسانی اتصال فرم رزرو',
+                      logDescription: 'شناسه سالن و آدرس فرم cPanel ذخیره شد.',
                     );
-                    if (context.mounted) AppToast.show(context, 'شناسه اتصال ذخیره شد');
+                    if (context.mounted) AppToast.show(context, 'اتصال فرم ذخیره شد');
                   },
                 ),
+                if ((business?.publicFormUrl ?? '').trim().isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  SolidButton(
+                    label: 'کپی لینک فرم رزرو',
+                    icon: Icons.copy_rounded,
+                    outlined: true,
+                    height: 44,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: business!.publicFormUrl.trim()));
+                      if (context.mounted) AppToast.show(context, 'لینک فرم کپی شد');
+                    },
+                  ),
+                ],
               ],
             ),
           ),
@@ -99,8 +134,8 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'هیچ فرم رزرو عمومی در این اپلیکیشن اجرا نمی‌شود. رابط مشتری روی Cloudflare ساخته خواهد شد؛ '
-                    'ثبت نوبت همچنان از طریق API موجود Supabase انجام می‌شود.',
+                    'فرم و اپلیکیشن از یک پروژه Supabase و یک شناسه سالن استفاده می‌کنند. تغییر خدمات، قیمت، ساعات کاری، تعطیلات، تم، موقعیت و گالری در همان داده‌های مشترک ذخیره می‌شود. '
+                    'برای به‌روزرسانی لحظه‌ای فرم، Migration مربوط به Broadcast و نسخه جدید Edge Function باید روی پروژه فعال باشد.',
                     style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.9),
                   ),
                 ),

@@ -219,6 +219,7 @@ class BusinessSettings {
     this.whatsapp = 'https://wa.me/989121234567',
     this.website = 'https://datetime.app',
     this.publicSlug = 'datetime-salon',
+    this.publicFormUrl = '',
     this.currency = 'تومان',
     this.logoText = 'DT',
     this.logoUrl = '',
@@ -251,6 +252,7 @@ class BusinessSettings {
   final String whatsapp;
   final String website;
   final String publicSlug;
+  final String publicFormUrl;
   final String currency;
   final String logoText;
   final String logoUrl;
@@ -272,8 +274,8 @@ class BusinessSettings {
   final NotificationSettings notifications;
   final BookingRules bookingRules;
 
-  String get publicUrl => publicSlug.trim().isEmpty ? '' : 'datetime.app/book/$publicSlug';
-  String get fullUrl => publicSlug.trim().isEmpty ? '' : 'https://datetime.app/book/$publicSlug';
+  String get publicUrl => publicFormUrl.trim();
+  String get fullUrl => publicFormUrl.trim();
 
   BusinessSettings copyWith({
     String? name,
@@ -295,6 +297,7 @@ class BusinessSettings {
     String? whatsapp,
     String? website,
     String? publicSlug,
+    String? publicFormUrl,
     String? currency,
     String? logoText,
     String? logoUrl,
@@ -327,6 +330,7 @@ class BusinessSettings {
       whatsapp: whatsapp ?? this.whatsapp,
       website: website ?? this.website,
       publicSlug: publicSlug ?? this.publicSlug,
+      publicFormUrl: publicFormUrl ?? this.publicFormUrl,
       currency: currency ?? this.currency,
       logoText: logoText ?? this.logoText,
       logoUrl: logoUrl ?? this.logoUrl,

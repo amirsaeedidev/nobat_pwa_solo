@@ -323,6 +323,8 @@ class SupabaseSmsRepository implements SmsRepository {
 
   String _errorLabel(String code) => switch (code) {
         'sms_provider_not_configured' => 'پنل پیامک فعال یا پیکربندی نشده است؛ کلید و نام کاربری را در تنظیمات بررسی کنید.',
+        'notification_disabled' => 'ارسال این نوع پیامک در تنظیمات اطلاع‌رسانی غیرفعال است.',
+        'notification_settings_unavailable' => 'تنظیمات اطلاع‌رسانی از سامانه دریافت نشد؛ دوباره تلاش کنید.',
         'sms_send_failed' => 'سرویس‌دهنده پیامک درخواست را نپذیرفت؛ جزئیات در تاریخچه پیام‌ها ثبت شد.',
         'auth_required' => 'برای ارسال پیامک باید وارد حساب شوید.',
         'forbidden' => 'حساب شما مجوز ارسال این پیامک را ندارد.',

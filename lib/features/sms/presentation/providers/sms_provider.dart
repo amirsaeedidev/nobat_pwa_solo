@@ -272,7 +272,7 @@ class SmsProvider extends DbBoundProvider {
         if (message == null) throw StateError('قالب تأیید نوبت غیرفعال است.');
         return message;
       }
-      return _repository.sendMock(
+      return await _repository.sendMock(
         recipientName: recipient,
         phone: phone,
         templateKey: 'test',

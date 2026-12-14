@@ -228,11 +228,13 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       'jpg' || 'jpeg' => 'image/jpeg',
       _ => 'image/webp',
     };
-    final objectPath = '$businessId/logo.$ext';
+    // Use a fresh path for each profile image so the upload only needs INSERT.
+    // The old fixed-path upsert required SELECT + UPDATE policies as well.
+    final objectPath = '$businessId/logo-${DateTime.now().microsecondsSinceEpoch}.$ext';
     await _client.storage.from('business-logos').uploadBinary(
       objectPath,
       bytes,
-      fileOptions: FileOptions(contentType: contentType, upsert: true),
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
     );
     return _client.storage.from('business-logos').getPublicUrl(objectPath);
   }

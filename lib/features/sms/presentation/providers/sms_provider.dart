@@ -213,7 +213,7 @@ class SmsProvider extends DbBoundProvider {
     if (usePattern && variables.any((value) => value.trim().isEmpty)) {
       throw StateError('یکی از مقادیر متغیرهای پترن «${template.label}» خالی است.');
     }
-    return _repository.sendMock(
+    return await _repository.sendMock(
       recipientName: recipient,
       phone: phone,
       templateKey: template.key,

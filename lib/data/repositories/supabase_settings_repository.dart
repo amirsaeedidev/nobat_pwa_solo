@@ -188,6 +188,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       address: _string(location['address']),
       postalCode: _string(location['postal_code']),
       bankCardNumber: _string(payment['card_number']),
+      bankLogoUrl: _string(payment['bank_logo_url']),
       latitude: (location['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (location['longitude'] as num?)?.toDouble() ?? 0,
       instagram: _string(profile['instagram']),
@@ -232,6 +233,31 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       objectPath,
       bytes,
       fileOptions: FileOptions(contentType: contentType, upsert: true),
+    );
+    return _client.storage.from('business-logos').getPublicUrl(objectPath);
+  }
+
+  @override
+  Future<String> uploadBankLogo(Uint8List bytes, String extension) async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (!['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw ArgumentError('فرمت لوگوی بانک باید PNG، JPG یا WEBP باشد.');
+    }
+    if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
+      throw ArgumentError('حجم تصویر باید کمتر از ۵ مگابایت باشد.');
+    }
+    final contentType = switch (ext) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'image/webp',
+    };
+    final objectPath = '$businessId/bank-logo-${DateTime.now().microsecondsSinceEpoch}.$ext';
+    await _client.storage.from('business-logos').uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
     );
     return _client.storage.from('business-logos').getPublicUrl(objectPath);
   }
@@ -291,6 +317,79 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
   }
 
   @override
+  Future<List<String>> fetchBookingFormGallery() async {
+    final business = await _activeBusiness();
+    final row = await _client
+        .from('business_settings')
+        .select('booking_form')
+        .eq('business_id', business['id'])
+        .maybeSingle();
+    final form = _asMap(row?['booking_form']);
+    final gallery = form['gallery'];
+    if (gallery is! List) return const [];
+    return gallery.map((value) => value.toString()).where((value) => value.isNotEmpty).take(12).toList(growable: true);
+  }
+
+  @override
+  Future<String> uploadGalleryImage(Uint8List bytes, String extension) async {
+    final business = await _activeBusiness();
+    final businessId = business['id'] as String;
+    final ext = extension.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    if (!['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw ArgumentError('فرمت تصویر باید PNG، JPG یا WEBP باشد.');
+    }
+    if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
+      throw ArgumentError('حجم هر تصویر باید کمتر از ۵ مگابایت باشد.');
+    }
+    final contentType = switch (ext) {
+      'png' => 'image/png',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'image/webp',
+    };
+    final objectPath = '$businessId/${DateTime.now().microsecondsSinceEpoch}.$ext';
+    await _client.storage.from('business-gallery').uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType, upsert: false),
+    );
+    return objectPath;
+  }
+
+  @override
+  Future<void> saveBookingFormGallery(List<String> imagePaths) async {
+    if (imagePaths.length > 12 || imagePaths.any((path) => path.isEmpty || path.length > 512 || path.startsWith('http'))) {
+      throw ArgumentError('گالری حداکثر می‌تواند ۱۲ تصویر معتبر داشته باشد.');
+    }
+    final business = await _activeBusiness();
+    final row = await _client
+        .from('business_settings')
+        .select('booking_form')
+        .eq('business_id', business['id'])
+        .maybeSingle();
+    final bookingForm = _asMap(row?['booking_form']);
+    bookingForm['gallery'] = imagePaths;
+    await _client.rpc('save_business_booking_form', params: {
+      'p_business_id': business['id'],
+      'p_booking_form': bookingForm,
+    });
+  }
+
+  @override
+  Future<void> deleteGalleryImage(String imagePath) async {
+    final business = await _activeBusiness();
+    if (!imagePath.startsWith('${business['id']}/')) {
+      throw StateError('مسیر تصویر متعلق به این مجموعه نیست.');
+    }
+    await _client.storage.from('business-gallery').remove([imagePath]);
+  }
+
+  @override
+  String galleryImageUrl(String imagePath) {
+    if (imagePath.startsWith('https://')) return imagePath;
+    return _client.storage.from('business-gallery').getPublicUrl(imagePath);
+  }
+
+  @override
   Future<void> saveSettings(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     final business = await _activeBusiness();
     await _client.rpc('save_business_profile', params: {
@@ -323,6 +422,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
         },
         'payment': {
           'card_number': settings.bankCardNumber.trim(),
+          'bank_logo_url': settings.bankLogoUrl,
         },
       },
     });

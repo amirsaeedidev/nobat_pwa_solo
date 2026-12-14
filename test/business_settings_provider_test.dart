@@ -61,6 +61,12 @@ class _FakeBusinessSettingsRepository implements BusinessSettingsRepository {
     return 'https://example.test/logo.$extension';
   }
 
+  @override
+  Future<String> uploadBankLogo(Uint8List bytes, String extension) async {
+    if (fail) throw StateError('remote unavailable');
+    return 'https://example.test/bank-logo.$extension';
+  }
+
   Future<void> dispose() => events.close();
 }
 
@@ -107,7 +113,7 @@ void main() {
     await provider.load();
 
     expect(provider.settings, isNull);
-    expect(provider.loadError, contains('remote unavailable'));
+    expect(provider.loadError, 'دریافت اطلاعات مجموعه ناموفق بود. دوباره تلاش کنید.');
   });
 
   test('reloads the business profile after an auth change', () async {

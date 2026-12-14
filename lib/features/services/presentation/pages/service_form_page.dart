@@ -116,14 +116,34 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     try {
       final businessId = await SupabaseEmployeeTenantScope(client).businessId;
       final bytes = await picked.readAsBytes();
-      final name = picked.name.trim();
-      final dotIndex = name.lastIndexOf('.');
-      final extension = dotIndex > 0 ? name.substring(dotIndex + 1).toLowerCase() : 'jpg';
-      final path = '$businessId/${DateTime.now().millisecondsSinceEpoch}.$extension';
+      final mimeType = picked.mimeType?.toLowerCase();
+      final sourceExtension = picked.name.contains('.')
+          ? picked.name.split('.').last.toLowerCase()
+          : '';
+      final extension = switch (mimeType) {
+        'image/png' => 'png',
+        'image/jpeg' || 'image/jpg' => 'jpg',
+        'image/webp' => 'webp',
+        _ => const {'png', 'jpg', 'jpeg', 'webp'}.contains(sourceExtension)
+            ? sourceExtension
+            : null,
+      };
+      if (extension == null) {
+        throw ArgumentError('فرمت تصویر باید PNG، JPG یا WEBP باشد.');
+      }
+      if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
+        throw ArgumentError('حجم تصویر باید کمتر از ۵ مگابایت باشد.');
+      }
+      final contentType = switch (extension) {
+        'png' => 'image/png',
+        'jpg' || 'jpeg' => 'image/jpeg',
+        _ => 'image/webp',
+      };
+      final path = '$businessId/${DateTime.now().microsecondsSinceEpoch}.$extension';
       await client.storage.from('service-images').uploadBinary(
             path,
             bytes,
-            fileOptions: FileOptions(contentType: picked.mimeType ?? 'image/jpeg', upsert: false),
+            fileOptions: FileOptions(contentType: contentType, upsert: false),
           );
       final url = client.storage.from('service-images').getPublicUrl(path);
       if (!mounted) return;
@@ -134,6 +154,19 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     } finally {
       if (mounted) setState(() => _uploadingImage = false);
     }
+  }
+
+  Future<void> _deleteStoredImage(String url) async {
+    final client = SupabaseService.client;
+    if (client == null) return;
+    final uri = Uri.tryParse(url);
+    const marker = '/storage/v1/object/public/service-images/';
+    if (uri == null || !uri.path.contains(marker)) return;
+    final businessId = await SupabaseEmployeeTenantScope(client).businessId;
+    final markerIndex = uri.path.indexOf(marker);
+    final objectPath = Uri.decodeComponent(uri.path.substring(markerIndex + marker.length));
+    if (!objectPath.startsWith('$businessId/')) return;
+    await client.storage.from('service-images').remove([objectPath]);
   }
 
   Future<void> _save() async {
@@ -174,6 +207,14 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     try {
       if (_existing != null) {
         await provider.update(service);
+        final oldImage = _existing!.imageUrl?.trim() ?? '';
+        if (oldImage.isNotEmpty && oldImage != (_imageUrl.text.trim())) {
+          try {
+            await _deleteStoredImage(oldImage);
+          } catch (error) {
+            debugPrint('[DateTime][ServiceImage] Old image cleanup failed: $error');
+          }
+        }
       } else {
         await provider.create(service);
       }
@@ -292,6 +333,14 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                                   errorBuilder: (_, __, ___) => const SizedBox.shrink())
                               : Image.asset(_imageUrl.text.trim(), height: 150, width: double.infinity, fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _uploadingImage || _saving ? null : () => setState(() => _imageUrl.clear()),
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            label: const Text('حذف تصویر از خدمت'),
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),

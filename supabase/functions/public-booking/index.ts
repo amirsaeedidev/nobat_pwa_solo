@@ -555,11 +555,19 @@ Deno.serve(async (req: Request) => {
       const profile = (business.settings.profile ?? {}) as Json;
       const location = (business.settings.location ?? {}) as Json;
       const payment = (business.settings.payment ?? {}) as Json;
-      const gallery = Array.isArray(business.bookingForm.gallery)
+      const gallerySource = Array.isArray(business.bookingForm.gallery)
         ? business.bookingForm.gallery
         : Array.isArray(business.settings.gallery)
           ? business.settings.gallery
           : Array.isArray(profile.gallery) ? profile.gallery : [];
+      const gallery = gallerySource
+        .map((item) => {
+          const value = typeof item === "string" ? item : "";
+          if (!value) return null;
+          if (/^https:\/\//i.test(value)) return value;
+          return client.storage.from("business-gallery").getPublicUrl(value).data.publicUrl;
+        })
+        .filter((value): value is string => Boolean(value));
       return json({
         business: {
           name: business.businessName,
@@ -580,6 +588,7 @@ Deno.serve(async (req: Request) => {
             card_holder: String(payment.card_holder ?? ""),
             sheba: String(payment.sheba ?? ""),
             instructions: String(payment.instructions ?? ""),
+            bank_logo_url: String(payment.bank_logo_url ?? ""),
           },
         },
         services: servicesResult.data ?? [],

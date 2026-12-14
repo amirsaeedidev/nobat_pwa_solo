@@ -26,6 +26,7 @@ import '../../features/settings/presentation/pages/advanced_settings_page.dart';
 import '../../features/settings/presentation/pages/appearance_settings_page.dart';
 import '../../features/settings/presentation/pages/booking_rules_page.dart';
 import '../../features/settings/presentation/pages/business_settings_page.dart';
+import '../../features/settings/presentation/pages/business_gallery_page.dart';
 import '../../features/settings/presentation/pages/location_settings_page.dart';
 import '../../features/settings/presentation/pages/notifications_page.dart';
 import '../../features/settings/presentation/pages/public_link_page.dart';
@@ -122,6 +123,7 @@ GoRouter buildRouter(AppDatabase database) {
             pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage()),
             routes: [
               GoRoute(path: 'business', builder: (context, state) => const BusinessSettingsPage()),
+              GoRoute(path: 'gallery', builder: (context, state) => const BusinessGalleryPage()),
               GoRoute(path: 'hours', builder: (context, state) => const AdvancedSettingsPage()),
               GoRoute(path: 'rules', builder: (context, state) => const BookingRulesPage()),
               GoRoute(path: 'location', builder: (context, state) => const LocationSettingsPage()),

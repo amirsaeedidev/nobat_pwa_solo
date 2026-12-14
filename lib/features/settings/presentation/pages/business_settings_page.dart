@@ -30,7 +30,9 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
 
   bool _saving = false;
   bool _uploadingLogo = false;
+  bool _uploadingBankLogo = false;
   String _logoUrl = '';
+  String _bankLogoUrl = '';
   Object? _lastPrefilledSettings;
 
   @override
@@ -48,6 +50,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _address.text = settings.address;
     _instagram.text = settings.instagram;
     _logoUrl = settings.logoUrl;
+    _bankLogoUrl = settings.bankLogoUrl;
   }
 
   @override
@@ -89,6 +92,49 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       if (mounted) AppToast.showError(context, error, fallback: 'بارگذاری لوگو ناموفق بود');
     } finally {
       if (mounted) setState(() => _uploadingLogo = false);
+    }
+  }
+
+  Future<void> _pickBankLogo() async {
+    final provider = context.read<BusinessSettingsProvider>();
+    try {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 88,
+        maxWidth: 1000,
+      );
+      if (image == null || !mounted) return;
+      setState(() => _uploadingBankLogo = true);
+      final bytes = await image.readAsBytes();
+      final mimeType = image.mimeType?.toLowerCase();
+      final sourceExtension = image.name.contains('.')
+          ? image.name.split('.').last.toLowerCase()
+          : '';
+      final extension = switch (mimeType) {
+        'image/png' => 'png',
+        'image/jpeg' || 'image/jpg' => 'jpg',
+        'image/webp' => 'webp',
+        _ => const {'png', 'jpg', 'jpeg', 'webp'}.contains(sourceExtension)
+            ? sourceExtension
+            : null,
+      };
+      if (extension == null) {
+        throw ArgumentError('فرمت لوگوی بانک باید PNG، JPG یا WEBP باشد.');
+      }
+      final url = await provider.uploadBankLogo(bytes, extension);
+      final current = provider.settings;
+      if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
+      await provider.saveBusiness(current.copyWith(bankLogoUrl: url));
+      if (!mounted) return;
+      setState(() {
+        _bankLogoUrl = url;
+        _lastPrefilledSettings = provider.settings;
+      });
+      AppToast.show(context, 'لوگوی بانک با موفقیت بارگذاری شد');
+    } catch (error) {
+      if (mounted) AppToast.showError(context, error, fallback: 'بارگذاری لوگوی بانک ناموفق بود');
+    } finally {
+      if (mounted) setState(() => _uploadingBankLogo = false);
     }
   }
 
@@ -212,6 +258,44 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   numericFa: true,
                   keyboardType: TextInputType.number,
                 ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: pal.surfaceAlt,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: pal.border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _bankLogoUrl.isEmpty
+                          ? Icon(Icons.account_balance_rounded, color: pal.textMuted)
+                          : Image.network(
+                              _bankLogoUrl,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Icon(Icons.account_balance_rounded, color: pal.textMuted),
+                            ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('لوگوی بانک', style: TextStyle(color: pal.textPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
+                          Text('این تصویر در فرم رزرو کنار اطلاعات کارت نمایش داده می‌شود.',
+                            style: TextStyle(color: pal.textMuted, fontSize: 10, height: 1.5)),
+                        ],
+                      ),
+                    ),
+                    SoftButton(
+                      label: _uploadingBankLogo ? 'در حال بارگذاری...' : 'آپلود لوگو',
+                      icon: Icons.upload_rounded,
+                      onTap: _uploadingBankLogo || provider.settings == null ? null : _pickBankLogo,
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 AppTextField(controller: _address, label: 'آدرس', icon: Icons.location_on_outlined, maxLines: 3),
               ],
@@ -230,7 +314,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
               label: 'ذخیره تغییرات',
               icon: Icons.save_rounded,
               loading: _saving,
-              onPressed: _saving || _uploadingLogo || provider.settings == null ? null : _save,
+              onPressed: _saving || _uploadingLogo || _uploadingBankLogo || provider.settings == null ? null : _save,
             ),
           ],
         ),

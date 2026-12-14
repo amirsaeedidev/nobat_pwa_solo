@@ -40,7 +40,7 @@ void main() {
     await tester.pump();
 
     expect(customerProfileOpened, isTrue);
-    expect(find.text('تأیید ادمین'), findsOneWidget);
+    expect(find.text('تأیید\nادمین'), findsOneWidget);
     expect(find.textContaining('ثبت:'), findsOneWidget);
   });
 }

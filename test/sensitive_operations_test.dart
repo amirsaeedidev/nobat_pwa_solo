@@ -12,7 +12,6 @@ import 'package:datetime/features/activity_logs/presentation/providers/activity_
 import 'package:datetime/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:datetime/features/activity_logs/presentation/pages/activity_logs_page.dart';
 import 'package:datetime/data/repositories/appointment_repository.dart';
-import 'package:datetime/data/repositories/customer_repository.dart';
 import 'package:datetime/data/repositories/dashboard_repository.dart';
 import 'package:datetime/data/repositories/service_repository.dart';
 import 'package:datetime/features/services/presentation/providers/services_provider.dart';

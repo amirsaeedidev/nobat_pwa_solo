@@ -18,7 +18,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final db = testDatabase();
     final settings = SettingsProvider(MockSettingsRepository(db), db);
-    await settings.load();
 
     await tester.pumpWidget(
       ChangeNotifierProvider<SettingsProvider>.value(

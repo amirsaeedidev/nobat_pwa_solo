@@ -19,6 +19,7 @@ class SmsProvider extends DbBoundProvider {
   SmsStats? _stats;
   List<SmsTemplate> _templates = const [];
   SmsProviderSettings _provider = const SmsProviderSettings();
+  NotificationSettings _notifications = const NotificationSettings();
   String _query = '';
   SmsStatus? _statusFilter;
   int _pageNumber = 1;
@@ -55,6 +56,8 @@ class SmsProvider extends DbBoundProvider {
       _stats = await _repository.fetchStats();
       _templates = await _repository.fetchTemplates();
       _provider = await _repository.fetchProviderSettings();
+      _notifications = await _repository.fetchNotifications();
+      _notifications = await _repository.fetchNotifications();
     } catch (error) {
       _error = 'دریافت اطلاعات پیامک از سامانه ممکن نشد؛ اتصال و دسترسی حساب را بررسی کنید.';
       if (!isCloud) {
@@ -66,6 +69,7 @@ class SmsProvider extends DbBoundProvider {
         _page = PageResult.empty(pageSize: 8);
         _templates = const [];
         _provider = const SmsProviderSettings();
+        _notifications = db.settings.notifications;
         _stats = null;
       }
     } finally {
@@ -108,10 +112,11 @@ class SmsProvider extends DbBoundProvider {
     load();
   }
 
-  NotificationSettings get dbSettingsNotifications => db.settings.notifications;
+  NotificationSettings get dbSettingsNotifications => _notifications;
 
   Future<void> saveNotifications(NotificationSettings settings) async {
     await _repository.updateNotifications(settings);
+    _notifications = settings;
     notifyListeners();
   }
 
@@ -193,6 +198,14 @@ class SmsProvider extends DbBoundProvider {
     return rendered;
   }
 
+  bool _notificationAllows(String templateKey) => switch (templateKey) {
+        'booking_received' || 'confirmation' || 'rejection' => _notifications.confirmationEnabled,
+        'cancellation' => _notifications.cancellationEnabled,
+        'reschedule' => _notifications.rescheduleEnabled,
+        'reminder' || 'reminder-12h' || 'reminder-2h' => _notifications.reminderEnabled,
+        _ => true,
+      };
+
   /// ارسال هر نوع پیام تراکنشی با قالب و BodyID ذخیره‌شده برای همین مجموعه.
   /// اگر قالب خاموش باشد، پیامکی ارسال نمی‌شود؛ خطای ارسال هم به عملیات نوبت لطمه نمی‌زند.
   Future<SmsMessage?> sendTemplate({
@@ -204,7 +217,7 @@ class SmsProvider extends DbBoundProvider {
   }) async {
     if (_loading || _templates.isEmpty) await load();
     final template = _templateByKey(templateKey);
-    if (template == null || !template.isEnabled) return null;
+    if (template == null || !template.isEnabled || !_notificationAllows(templateKey)) return null;
     final usePattern = _provider.isMelipayamak && _provider.patternMode;
     if (usePattern && !template.hasPattern) {
       throw StateError('برای قالب «${template.label}» هنوز BodyID تأییدشده ثبت نشده است.');

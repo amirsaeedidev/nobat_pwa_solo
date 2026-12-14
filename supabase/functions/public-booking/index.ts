@@ -652,7 +652,7 @@ Deno.serve(async (req: Request) => {
       const date = url.searchParams.get("date") ?? "";
       if (!serviceId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return error("invalid_request");
       const result = await buildSlots(client, business, serviceId, date);
-      if ("error" in result) return error(result.error);
+      if ("error" in result) return error(String(result.error ?? "slots_unavailable"));
       return json(result);
     }
 
@@ -681,7 +681,7 @@ Deno.serve(async (req: Request) => {
       if (Number.isNaN(startsAt.getTime())) return error("invalid_request");
       const dateIso = dateOnlyInTimezone(startsAt, business.timezone);
       const availability = await buildSlots(client, business, serviceId, dateIso);
-      if ("error" in availability) return error(availability.error);
+      if ("error" in availability) return error(String(availability.error ?? "availability_unavailable"));
       const match = (availability.slots as Slot[]).find(
         (slot) => Math.abs(new Date(slot.starts_at).getTime() - startsAt.getTime()) < 60_000,
       );

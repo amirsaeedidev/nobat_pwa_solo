@@ -113,7 +113,7 @@ void main() {
     await provider.load();
 
     expect(provider.settings, isNull);
-    expect(provider.loadError, contains('remote unavailable'));
+    expect(provider.loadError, 'دریافت اطلاعات مجموعه ناموفق بود. دوباره تلاش کنید.');
   });
 
   test('reloads the business profile after an auth change', () async {

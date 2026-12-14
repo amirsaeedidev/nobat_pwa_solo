@@ -39,8 +39,17 @@ void main() {
     expect(find.byType(ErrorWidget), findsNothing);
 
     final addRestriction = find.text('افزودن محدودیت تاریخ‌دار');
-    await tester.ensureVisible(addRestriction);
-    await tester.tapAt(tester.getCenter(addRestriction));
+    final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    for (var attempt = 0; attempt < 4; attempt++) {
+      final rect = tester.getRect(addRestriction);
+      if (rect.top >= 0 && rect.bottom <= screenHeight) break;
+      await tester.drag(
+        find.byType(Scrollable).first,
+        Offset(0, rect.bottom > screenHeight ? -420 : 420),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await tester.tap(addRestriction, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pump();
 

@@ -45,13 +45,12 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<AppointmentsProvider>();
-    final receipts = context.select<AppointmentsProvider, List<AppointmentReceipt>>((p) => p.receipts);
+    context.select<AppointmentsProvider, List<AppointmentReceipt>>((p) => p.receipts);
     // Appointment list tracks only the current result page and its query controls.
     context.select<AppointmentsProvider, Object?>((p) => (
       p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize,
     ));
     final services = context.watch<ServicesProvider>();
-    final db = context.watch<AppDatabase>();
     final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 

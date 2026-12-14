@@ -15,14 +15,12 @@ import '../../../../core/widgets/badges.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../core/widgets/sensitive_operation_dialog.dart';
 import '../../../../core/widgets/pagination_bar.dart';
-import '../../../../data/mock/app_database.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../data/repositories/operations_repository.dart';
 import '../../../services/presentation/providers/services_provider.dart';
 import '../providers/appointments_provider.dart';
 import '../widgets/appointment_tile.dart';
-import '../../../../data/models/appointment_receipt.dart';
 
 /// مدیریت نوبت‌ها با جست‌وجو، فیلتر، صفحه‌بندی و نمای جدول در دسکتاپ.
 class AppointmentsPage extends StatefulWidget {
@@ -45,13 +43,11 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<AppointmentsProvider>();
-    final receipts = context.select<AppointmentsProvider, List<AppointmentReceipt>>((p) => p.receipts);
     // Appointment list tracks only the current result page and its query controls.
     context.select<AppointmentsProvider, Object?>((p) => (
       p.page, p.filter, p.loading, p.loadNotice, p.busy, p.pageNumber, p.pageSize,
     ));
     final services = context.watch<ServicesProvider>();
-    final db = context.watch<AppDatabase>();
     final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 

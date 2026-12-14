@@ -4,7 +4,6 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
-import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/badges.dart';
@@ -34,7 +33,6 @@ class SettingsPage extends StatelessWidget {
       _SettingEntry('اطلاع‌رسانی', 'پیامک‌های خودکار و زمان‌بندی', HugeIcons.strokeRoundedNotification01, pal.warning, '/settings/notifications'),
       _SettingEntry('موقعیت مکانی', 'نقشه، مختصات و آدرس', HugeIcons.strokeRoundedLocation01, pal.danger, '/settings/location'),
       _SettingEntry('مدیریت خدمات', 'خدمات، قیمت و زمان‌بندی', HugeIcons.strokeRoundedScissor, pal.primaryBright, '/services'),
-      _SettingEntry('اتصال فرم Cloudflare', 'شناسه اتصال فرم رزرو خارجی', HugeIcons.strokeRoundedCloud, pal.success, '/settings/link'),
       _SettingEntry('گزارش فعالیت‌ها', 'ردگیری رویدادهای سیستم', HugeIcons.strokeRoundedActivity01, pal.textSecondary, '/activity'),
     ];
 

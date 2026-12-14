@@ -185,7 +185,7 @@ class AppToast {
           duration: const Duration(seconds: 3),
           dismissDirection: DismissDirection.down,
           showCloseIcon: true,
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 34),
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           backgroundColor: Colors.transparent,
           elevation: 0,
           padding: EdgeInsets.zero,

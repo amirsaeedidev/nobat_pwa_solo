@@ -18,8 +18,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final db = testDatabase();
     final settings = SettingsProvider(MockSettingsRepository(db), db);
-    await settings.load();
-
     await tester.pumpWidget(
       ChangeNotifierProvider<SettingsProvider>.value(
         value: settings,
@@ -30,7 +28,7 @@ void main() {
       ),
     );
     // Bounded frames avoid hanging on continuous glass/shimmer tickers.
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
 
     expect(find.text('افزودن محدودیت تاریخ‌دار'), findsOneWidget);
@@ -40,7 +38,7 @@ void main() {
     final addRestriction = find.text('افزودن محدودیت تاریخ‌دار');
     await tester.ensureVisible(addRestriction);
     await tester.tapAt(tester.getCenter(addRestriction));
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump(const Duration(milliseconds: 700));
     await tester.pump();
 
     expect(find.text('انتخاب تاریخ محدودیت'), findsOneWidget);

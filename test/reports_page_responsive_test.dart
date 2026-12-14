@@ -37,7 +37,9 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      // Liquid-glass surfaces keep an animation ticker active; use bounded frames.
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump();
       expect(tester.takeException(), isNull, reason: 'reports dashboard overflow at width $width');
     }
 

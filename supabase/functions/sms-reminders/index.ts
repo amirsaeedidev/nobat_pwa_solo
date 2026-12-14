@@ -179,7 +179,7 @@ Deno.serve(async (req: Request) => {
           return String(item.BodyID ?? "") === bodyId && Number(item.BodyStatus ?? 0) === 1;
         }) as Record<string, unknown> | undefined;
         const indexes = approvedBody
-          ? [...String(approvedBody.Body ?? "").matchAll(/\\{(\\d+)\\}/g)].map((match) => Number(match[1]))
+          ? [...String(approvedBody.Body ?? "").matchAll(/\{(\d+)\}/g)].map((match) => Number(match[1]))
           : [];
         const expectedCount = indexes.length === 0 ? 0 : Math.max(...indexes) + 1;
         const indexesAreContiguous = new Set(indexes).size === expectedCount &&

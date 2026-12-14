@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -60,7 +61,7 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
               children: [
                 Text(
                   'فرم مشتری روی هاست cPanel نصب می‌شود و با همین شناسه به اطلاعات همین سالن در Supabase وصل می‌شود. '
-                  'آدرس فرم را پس از نصب وارد کن تا از داخل اپ قابل مشاهده و اشتراک‌گذاری باشد.',
+                  'آدرس فرم را پس از نصب وارد کن تا بتوانی آن را از داخل اپ باز یا کپی کنی.',
                   style: TextStyle(fontSize: 12, color: pal.textSecondary, height: 1.9),
                 ),
                 const SizedBox(height: 16),
@@ -108,6 +109,19 @@ class _PublicLinkPageState extends State<PublicLinkPage> {
                     if (context.mounted) AppToast.show(context, 'اتصال فرم ذخیره شد');
                   },
                 ),
+                if ((business?.publicFormUrl ?? '').trim().isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  SolidButton(
+                    label: 'کپی لینک فرم رزرو',
+                    icon: Icons.copy_rounded,
+                    outlined: true,
+                    height: 44,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: business!.publicFormUrl.trim()));
+                      if (context.mounted) AppToast.show(context, 'لینک فرم کپی شد');
+                    },
+                  ),
+                ],
               ],
             ),
           ),

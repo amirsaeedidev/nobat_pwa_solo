@@ -196,6 +196,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       whatsapp: _string(profile['whatsapp']),
       website: _string(profile['website']),
       publicSlug: _string(profile['public_slug']),
+      publicFormUrl: _string(profile['public_form_url']),
       currency: _string(profile['currency']).isEmpty
           ? 'تومان'
           : _string(profile['currency']),
@@ -407,6 +408,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'whatsapp': settings.whatsapp,
           'website': settings.website,
           'public_slug': settings.publicSlug,
+          'public_form_url': settings.publicFormUrl,
           'currency': settings.currency,
           'logo_text': settings.logoText,
           'logo_url': settings.logoUrl,

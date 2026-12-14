@@ -78,6 +78,17 @@ void main() {
         rescheduleEnabled: false,
       ),
     ));
+    for (final key in [
+      'booking_received',
+      'confirmation',
+      'cancellation',
+      'reschedule',
+      'reminder',
+      'reminder-12h',
+      'reminder-2h',
+    ]) {
+      db.updateTemplate(SmsTemplate(key: key, label: key, body: 'test'));
+    }
     final provider = SmsProvider(MockSmsRepository(db), db);
     await provider.load();
 

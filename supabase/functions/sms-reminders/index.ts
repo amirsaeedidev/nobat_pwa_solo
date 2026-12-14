@@ -158,6 +158,38 @@ Deno.serve(async (req: Request) => {
           continue;
         }
 
+        const bodiesForm = new URLSearchParams({
+          username: String(secret.username ?? ""),
+          password: String(secret.api_key ?? ""),
+          keyword: "",
+          status: "-1",
+        });
+        const bodiesResponse = await fetch("https://rest.payamak-panel.com/api/ShareService/GetBodies", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+          body: bodiesForm.toString(),
+          redirect: "error",
+          signal: AbortSignal.timeout(10_000),
+        });
+        const bodiesPayload = await bodiesResponse.json().catch(() => ({})) as Record<string, unknown>;
+        const bodiesBase = (bodiesPayload.MyBase ?? bodiesPayload) as Record<string, unknown>;
+        const approvedRows = Array.isArray(bodiesPayload.Data) ? bodiesPayload.Data : [];
+        const approvedBody = approvedRows.find((row) => {
+          const item = row as Record<string, unknown>;
+          return String(item.BodyID ?? "") === bodyId && Number(item.BodyStatus ?? 0) === 1;
+        }) as Record<string, unknown> | undefined;
+        const indexes = approvedBody
+          ? [...String(approvedBody.Body ?? "").matchAll(/\\{(\\d+)\\}/g)].map((match) => Number(match[1]))
+          : [];
+        const expectedCount = indexes.length === 0 ? 0 : Math.max(...indexes) + 1;
+        const indexesAreContiguous = new Set(indexes).size === expectedCount &&
+          Array.from({ length: expectedCount }, (_, index) => indexes.includes(index)).every(Boolean);
+        if (!bodiesResponse.ok || Number(bodiesBase.RetStatus ?? 0) !== 1 ||
+            !approvedBody || expectedCount !== variableKeys.length || !indexesAreContiguous) {
+          skipped++;
+          continue;
+        }
+
         const form = new URLSearchParams({
           username: String(secret.username ?? ""),
           password: String(secret.api_key ?? ""),

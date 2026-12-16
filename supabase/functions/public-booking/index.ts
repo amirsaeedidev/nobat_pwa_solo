@@ -556,6 +556,11 @@ Deno.serve(async (req: Request) => {
     const business = await resolveBusiness(client, slug);
     if (!business) return error("public_booking_not_found", 404);
 
+    if (action === "config") {
+      const security = (business.settings.security ?? {}) as Json;
+      return json({ turnstile_enabled: asBool(security.turnstile_enabled, true) });
+    }
+
     if (action === "catalog") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const servicesResult = await client
@@ -613,6 +618,7 @@ Deno.serve(async (req: Request) => {
         services: servicesResult.data ?? [],
         slot_interval_minutes: business.rules.slot_interval_minutes,
         max_advance_days: business.rules.max_advance_days,
+        security: { turnstile_enabled: asBool((business.settings.security as Json | undefined)?.turnstile_enabled, true) },
       });
     }
 
@@ -659,8 +665,10 @@ Deno.serve(async (req: Request) => {
     if (action === "book" && req.method === "POST") {
       if (!business.rules.allow_online_booking) return error("online_booking_disabled", 403);
       const body = (await req.json().catch(() => ({}))) as Json;
+      const security = (business.settings.security ?? {}) as Json;
+      const turnstileEnabled = asBool(security.turnstile_enabled, true);
       const turnstileToken = String(body.turnstile_token ?? "");
-      if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
+      if (turnstileEnabled && !await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
       let receiptImage: ReceiptImage | null;
       try {
         receiptImage = parseReceiptImage(body);
@@ -788,8 +796,11 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "lookup") {
-      const turnstileToken = req.headers.get("x-turnstile-token") ?? "";
-      if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
+      const security = (business.settings.security ?? {}) as Json;
+      if (asBool(security.turnstile_enabled, true)) {
+        const turnstileToken = req.headers.get("x-turnstile-token") ?? "";
+        if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
+      }
       const reference = (url.searchParams.get("reference") ?? "").trim().toUpperCase();
       if (!/^DT-(?:[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference)) return error("invalid_tracking_code");
       const result = await client

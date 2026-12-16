@@ -81,6 +81,29 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Card(
+            color: pal.backgroundAlt,
+            child: SwitchListTile(
+              secondary: Icon(Icons.shield_outlined, color: pal.primaryBright),
+              title: const Text('تأیید ضدربات Cloudflare'),
+              subtitle: const Text('برای جلوگیری از رزروهای خودکار و رباتی در فرم عمومی'),
+              value: context.watch<SettingsProvider>().settings?.cloudflareTurnstileEnabled ?? true,
+              onChanged: _saving ? null : (enabled) async {
+                setState(() => _saving = true);
+                try {
+                  await context.read<SettingsProvider>().updateCloudflareTurnstile(enabled);
+                  if (mounted) AppToast.show(context, enabled
+                    ? 'تأیید ضدربات فعال شد؛ فرم به‌روزرسانی می‌شود.'
+                    : 'تأیید ضدربات غیرفعال شد؛ فرم به‌روزرسانی می‌شود.');
+                } catch (error) {
+                  if (mounted) AppToast.show(context, 'ذخیره تنظیم امنیتی ناموفق بود: $error');
+                } finally {
+                  if (mounted) setState(() => _saving = false);
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
           _ExpandablePanel(
             title: 'زمان‌بندی فعالیت',
             subtitle: 'برای بستن کلیک کنید',

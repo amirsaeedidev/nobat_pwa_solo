@@ -107,6 +107,18 @@ class SettingsProvider extends DbBoundProvider {
     }
   }
 
+  Future<void> updateCloudflareTurnstile(bool enabled) async {
+    final current = _settings;
+    if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
+    await _repository.saveOperations(
+      current.copyWith(cloudflareTurnstileEnabled: enabled),
+      logTitle: 'تغییر تأیید ضدربات فرم رزرو',
+      logDescription: enabled ? 'تأیید Cloudflare Turnstile فعال شد.' : 'تأیید Cloudflare Turnstile غیرفعال شد.',
+    );
+    _settings = await _repository.fetchSettings();
+    notifyListeners();
+  }
+
   Future<void> updateRules(BookingRules rules) async {
     final current = _settings;
     if (current == null) return;

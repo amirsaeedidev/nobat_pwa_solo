@@ -213,6 +213,9 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       smsProvider: _parseSmsProvider(data['sms']),
       notifications: _parseNotifications(data['notifications']),
       bookingRules: _parseRules(data['booking_rules']),
+      cloudflareTurnstileEnabled: _asMap(data['security'])['turnstile_enabled'] is bool
+          ? _asMap(data['security'])['turnstile_enabled'] as bool
+          : true,
     );
   }
 
@@ -459,6 +462,9 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'cancellation_enabled': settings.notifications.cancellationEnabled,
           'reschedule_enabled': settings.notifications.rescheduleEnabled,
           'reminder_hours': settings.notifications.reminderHours,
+        },
+        'security': {
+          'turnstile_enabled': settings.cloudflareTurnstileEnabled,
         },
         'booking_rules': {
           'allow_online_booking': settings.bookingRules.allowOnlineBooking,

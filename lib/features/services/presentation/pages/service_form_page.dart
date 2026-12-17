@@ -42,10 +42,15 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
   final _buffer = TextEditingController(text: '5');
   final _maxPerDay = TextEditingController();
   final _advanceDays = TextEditingController(text: '30');
+  final _depositToman = TextEditingController(text: '0');
 
   String _category = 'مو';
   bool _isActive = true;
   bool _requiresConfirmation = false;
+  bool _onlinePaymentEnabled = false;
+  bool _cardTransferEnabled = true;
+  bool _receiptUploadEnabled = false;
+  bool _receiptRequired = false;
   bool _saving = false;
   bool _uploadingImage = false;
   bool _prefilled = false;
@@ -77,6 +82,11 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
         _category = service.category;
         _isActive = service.isActive;
         _requiresConfirmation = service.requiresConfirmation;
+        _onlinePaymentEnabled = service.onlinePaymentEnabled;
+        _cardTransferEnabled = service.cardTransferEnabled;
+        _receiptUploadEnabled = service.receiptUploadEnabled;
+        _receiptRequired = service.receiptRequired;
+        _depositToman.text = service.depositToman.toString();
       }
     }
   }
@@ -96,6 +106,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     _buffer.dispose();
     _maxPerDay.dispose();
     _advanceDays.dispose();
+    _depositToman.dispose();
     super.dispose();
   }
 
@@ -202,6 +213,11 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       category: _category,
       isActive: _isActive,
       requiresConfirmation: _requiresConfirmation,
+      onlinePaymentEnabled: _onlinePaymentEnabled,
+      cardTransferEnabled: _cardTransferEnabled,
+      receiptUploadEnabled: _receiptUploadEnabled,
+      receiptRequired: _receiptRequired,
+      depositToman: int.tryParse(FaNum.toLatin(_depositToman.text)) ?? 0,
       employeeIds: context.read<AppDatabase>().employees.map((e) => e.id).toList(),
     );
     try {
@@ -473,6 +489,55 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                         onChanged: (v) => setState(() => _isActive = v),
                         icon: Icons.toggle_on_outlined,
                       ),
+                      const SizedBox(height: 18),
+                      const SectionHeader(title: 'پرداخت و رسید این خدمت'),
+                      const SizedBox(height: 12),
+                      AppTextField(
+                        controller: _depositToman,
+                        label: 'مبلغ پیش‌پرداخت (تومان)',
+                        icon: Icons.payments_outlined,
+                        keyboardType: TextInputType.number,
+                        numericFa: true,
+                        helper: '۰ = بدون پیش‌پرداخت',
+                        validator: (v) {
+                          final amount = int.tryParse(FaNum.toLatin(v ?? '0')) ?? 0;
+                          return amount < 0 ? 'مبلغ پیش‌پرداخت معتبر نیست.' : null;
+                        },
+                      ),
+                      AppSwitchRow(
+                        title: 'پرداخت آنلاین',
+                        description: 'فعال‌سازی پرداخت آنلاین برای این خدمت (درگاه باید جداگانه متصل باشد).',
+                        value: _onlinePaymentEnabled,
+                        onChanged: (v) => setState(() => _onlinePaymentEnabled = v),
+                        icon: Icons.language_rounded,
+                      ),
+                      AppSwitchRow(
+                        title: 'پرداخت کارت‌به‌کارت',
+                        description: 'نمایش اطلاعات کارت مجموعه برای این خدمت.',
+                        value: _cardTransferEnabled,
+                        onChanged: (v) => setState(() => _cardTransferEnabled = v),
+                        icon: Icons.credit_card_rounded,
+                      ),
+                      AppSwitchRow(
+                        title: 'امکان ارسال رسید',
+                        description: 'مشتری بتواند تصویر رسید پرداخت را ارسال کند.',
+                        value: _receiptUploadEnabled,
+                        onChanged: (v) => setState(() {
+                          _receiptUploadEnabled = v;
+                          if (!v) _receiptRequired = false;
+                        }),
+                        icon: Icons.receipt_long_rounded,
+                      ),
+                      AppSwitchRow(
+                        title: 'رسید اجباری است',
+                        description: 'در صورت فعال بودن، مشتری باید رسید را ارسال کند تا نوبت ثبت شود.',
+                        value: _receiptRequired,
+                        onChanged: (v) => setState(() {
+                          _receiptRequired = _receiptUploadEnabled && v;
+                        }),
+                        icon: Icons.fact_check_outlined,
+                      ),
+                      const SizedBox(height: 14),
                       AppSwitchRow(
                         title: 'نیاز به تأیید دستی',
                         description: 'نوبت‌های این خدمت در وضعیت «در انتظار» ثبت می‌شوند.',

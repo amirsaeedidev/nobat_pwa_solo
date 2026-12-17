@@ -114,22 +114,51 @@ class _ReceiptReviewCard extends StatelessWidget {
   }
 
   Future<void> _review(BuildContext context, {required bool approved}) async {
-    final verb = approved ? 'تأیید' : 'رد';
-    final confirm = await showConfirmDialog(
-      context,
-      title: '$verb رسید پرداخت',
-      message: approved
-          ? 'با تأیید این رسید، نوبت مشتری به وضعیت «تأیید شده» تغییر می‌کند.'
-          : 'با رد این رسید، نوبت مشتری رد می‌شود و در فهرست نوبت‌های فعال قرار نمی‌گیرد.',
-      confirmLabel: '$verb رسید',
-      destructive: !approved,
-      icon: approved ? Icons.verified_rounded : Icons.block_rounded,
-    );
-    if (!confirm || !context.mounted) return;
+    String? rejectionReason;
+    if (approved) {
+      final confirm = await showConfirmDialog(
+        context,
+        title: 'تأیید رسید پرداخت',
+        message: 'رسید تأیید می‌شود؛ وضعیت نوبت جداگانه در سامانه ثبت خواهد شد.',
+        confirmLabel: 'تأیید رسید',
+        icon: Icons.verified_rounded,
+      );
+      if (!confirm || !context.mounted) return;
+    } else {
+      final controller = TextEditingController();
+      rejectionReason = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('رد رسید پرداخت'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 500,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'علت رد رسید (اجباری)',
+              hintText: 'مثلاً مبلغ واریزی با پیش‌پرداخت مطابقت ندارد.',
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('انصراف')),
+            FilledButton(
+              onPressed: () {
+                final reason = controller.text.trim();
+                if (reason.isNotEmpty) Navigator.pop(dialogContext, reason);
+              },
+              child: const Text('ثبت رد رسید'),
+            ),
+          ],
+        ),
+      );
+      controller.dispose();
+      if (rejectionReason == null || rejectionReason!.trim().isEmpty || !context.mounted) return;
+    }
     try {
-      await provider.reviewReceipt(receipt.id, approved: approved);
+      await provider.reviewReceipt(receipt.id, approved: approved, rejectionReason: rejectionReason);
       if (context.mounted) {
-        AppToast.show(context, approved ? 'رسید تأیید و نوبت مشتری تأیید شد.' : 'رسید رد شد و نوبت نیز رد شد.');
+        AppToast.show(context, approved ? 'رسید تأیید شد.' : 'رسید با ثبت علت رد شد.');
       }
     } catch (error) {
       if (context.mounted) AppToast.showError(context, error, fallback: 'بررسی رسید انجام نشد.');
@@ -225,10 +254,10 @@ class _ReceiptReviewCard extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: GestureDetector(
-                onLongPress: () => _showFullImage(context),
+                onTap: () => _showFullImage(context),
                 child: Container(
                   width: double.infinity,
-                  height: 176,
+                  height: 260,
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: pal.surface,
@@ -267,7 +296,7 @@ class _ReceiptReviewCard extends StatelessWidget {
                               children: [
                                 Icon(Icons.touch_app_rounded, color: Colors.white, size: 12),
                                 SizedBox(width: 4),
-                                Text('برای بزرگ‌نمایی نگه دارید', style: TextStyle(fontSize: 9, color: Colors.white)),
+                                Text('برای مشاهده کامل لمس کنید', style: TextStyle(fontSize: 9, color: Colors.white)),
                               ],
                             ),
                           ),

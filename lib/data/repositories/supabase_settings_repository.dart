@@ -527,11 +527,6 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
     });
   }
 }
-).hasMatch(objectPath)) {
-      throw ArgumentError('دسترسی حذف این لوگو مجاز نیست.');
-    }
-    await _client.storage.from('business-logos').remove([objectPath]);
-  }
 
   @override
   Future<String> uploadBankLogo(Uint8List bytes, String extension) async {

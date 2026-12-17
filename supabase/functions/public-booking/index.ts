@@ -827,6 +827,13 @@ Deno.serve(async (req: Request) => {
       if (!result.data) return error("booking_not_found", 404);
       const row = result.data;
       const services = (row.appointment_services ?? []) as Json[];
+      const latestReceipt = await client.from("appointment_receipts")
+        .select("status,rejection_reason,submitted_at")
+        .eq("business_id", business.businessId)
+        .eq("appointment_id", row.id)
+        .order("submitted_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
       return json({
         appointments: [{
           reference: String(row.reference),
@@ -836,6 +843,8 @@ Deno.serve(async (req: Request) => {
           price_toman: Number(row.price_toman ?? 0),
           service_title: services.map((item) => String(item.title_snapshot ?? "")).filter(Boolean).join("، "),
           duration_minutes: services.reduce((sum, item) => sum + asInt(item.duration_minutes, 0), 0),
+          receipt_status: latestReceipt.data?.status ?? null,
+          receipt_rejection_reason: latestReceipt.data?.rejection_reason ?? null,
         }],
       });
     }

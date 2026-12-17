@@ -19,12 +19,14 @@ class BusinessSettingsPage extends StatefulWidget {
   State<BusinessSettingsPage> createState() => _BusinessSettingsPageState();
 }
 
-class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
+class _BusinessSettingsPageState extends State<BusinessSettingsPage> {\n  bool _validCardLuhn(String digits) {\n    var sum = 0;\n    var doubleDigit = false;\n    for (var i = digits.length - 1; i >= 0; i--) {\n      var digit = int.parse(digits[i]);\n      if (doubleDigit) { digit *= 2; if (digit > 9) digit -= 9; }\n      sum += digit;\n      doubleDigit = !doubleDigit;\n    }\n    return sum % 10 == 0;\n  }
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _slogan = TextEditingController();
   final _phone = TextEditingController();
   final _bankCardNumber = TextEditingController();
+  final _bankCardHolder = TextEditingController();
+  bool _paymentCardEnabled = false;
   final _address = TextEditingController();
   final _instagram = TextEditingController();
 
@@ -47,6 +49,8 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _slogan.text = settings.slogan;
     _phone.text = settings.phone;
     _bankCardNumber.text = settings.bankCardNumber;
+    _bankCardHolder.text = settings.bankCardHolder;
+    _paymentCardEnabled = settings.paymentCardEnabled;
     _address.text = settings.address;
     _instagram.text = settings.instagram;
     _logoUrl = settings.logoUrl;
@@ -59,6 +63,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _slogan.dispose();
     _phone.dispose();
     _bankCardNumber.dispose();
+    _bankCardHolder.dispose();
     _address.dispose();
     _instagram.dispose();
     super.dispose();
@@ -152,7 +157,9 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         name: _name.text.trim(),
         slogan: _slogan.text.trim(),
         phone: _phone.text.trim(),
-        bankCardNumber: _bankCardNumber.text.trim(),
+        bankCardNumber: _bankCardNumber.text.replaceAll(RegExp(r'\\D'), ''),
+        bankCardHolder: _bankCardHolder.text.trim(),
+        paymentCardEnabled: _paymentCardEnabled,
         address: _address.text.trim(),
         instagram: _instagram.text.trim(),
         logoUrl: _logoUrl,
@@ -257,8 +264,11 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   icon: Icons.credit_card_rounded,
                   numericFa: true,
                   keyboardType: TextInputType.number,
+                  validator: (v) {\n                    final digits = v?.replaceAll(RegExp(r'\\D'), '') ?? '';\n                    if (digits.isEmpty) return null;\n                    if (digits.length != 16) return 'شماره کارت باید ۱۶ رقم باشد';\n                    if (!_validCardLuhn(digits)) return 'شماره کارت معتبر نیست';\n                    return null;\n                  },
                 ),
                 const SizedBox(height: 10),
+                AppTextField(controller: _bankCardHolder, label: 'نام صاحب کارت', icon: Icons.person_outline_rounded),
+                SwitchListTile.adaptive(\n                  contentPadding: EdgeInsets.zero,\n                  title: const Text('نمایش اطلاعات پرداخت در فرم رزرو'),\n                  subtitle: const Text('با خاموش کردن، اطلاعات کارت از فرم عمومی مخفی می‌شود.'),\n                  value: _paymentCardEnabled,\n                  onChanged: (value) => setState(() => _paymentCardEnabled = value),\n                ),
                 Row(
                   children: [
                     Container(

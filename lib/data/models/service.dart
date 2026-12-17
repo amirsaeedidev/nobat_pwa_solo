@@ -20,6 +20,11 @@ class Service {
     this.maxPerDay,
     this.advanceDays = 30,
     this.requiresConfirmation = false,
+    this.onlinePaymentEnabled = false,
+    this.cardTransferEnabled = true,
+    this.receiptUploadEnabled = false,
+    this.receiptRequired = false,
+    this.depositToman = 0,
     this.order = 0,
   });
 
@@ -45,6 +50,11 @@ class Service {
   final int? maxPerDay;
   final int advanceDays;
   final bool requiresConfirmation;
+  final bool onlinePaymentEnabled;
+  final bool cardTransferEnabled;
+  final bool receiptUploadEnabled;
+  final bool receiptRequired;
+  final int depositToman;
   final int order;
 
   int get totalMinutes => prepMinutes + durationMinutes + bufferMinutes;
@@ -84,6 +94,11 @@ class Service {
     int? maxPerDay,
     int? advanceDays,
     bool? requiresConfirmation,
+    bool? onlinePaymentEnabled,
+    bool? cardTransferEnabled,
+    bool? receiptUploadEnabled,
+    bool? receiptRequired,
+    int? depositToman,
     int? order,
   }) {
     return Service(
@@ -106,6 +121,11 @@ class Service {
       maxPerDay: maxPerDay ?? this.maxPerDay,
       advanceDays: advanceDays ?? this.advanceDays,
       requiresConfirmation: requiresConfirmation ?? this.requiresConfirmation,
+      onlinePaymentEnabled: onlinePaymentEnabled ?? this.onlinePaymentEnabled,
+      cardTransferEnabled: cardTransferEnabled ?? this.cardTransferEnabled,
+      receiptUploadEnabled: receiptUploadEnabled ?? this.receiptUploadEnabled,
+      receiptRequired: receiptRequired ?? this.receiptRequired,
+      depositToman: depositToman ?? this.depositToman,
       order: order ?? this.order,
     );
   }
@@ -130,6 +150,11 @@ class Service {
         'max_per_day': maxPerDay,
         'advance_days': advanceDays,
         'requires_confirmation': requiresConfirmation,
+        'online_payment_enabled': onlinePaymentEnabled,
+        'card_transfer_enabled': cardTransferEnabled,
+        'receipt_upload_enabled': receiptUploadEnabled,
+        'receipt_required': receiptRequired,
+        'deposit_toman': depositToman,
         'order': order,
       };
 
@@ -153,6 +178,11 @@ class Service {
         maxPerDay: (json['max_per_day'] as num?)?.toInt(),
         advanceDays: (json['advance_days'] as num?)?.toInt() ?? 30,
         requiresConfirmation: json['requires_confirmation'] as bool? ?? false,
+        onlinePaymentEnabled: json['online_payment_enabled'] as bool? ?? false,
+        cardTransferEnabled: json['card_transfer_enabled'] as bool? ?? true,
+        receiptUploadEnabled: json['receipt_upload_enabled'] as bool? ?? false,
+        receiptRequired: json['receipt_required'] as bool? ?? false,
+        depositToman: (json['deposit_toman'] as num?)?.toInt() ?? 0,
         order: (json['order'] as num?)?.toInt() ?? 0,
       );
 }

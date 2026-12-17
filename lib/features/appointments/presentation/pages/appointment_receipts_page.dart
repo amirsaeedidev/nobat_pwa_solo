@@ -122,67 +122,62 @@ class _PendingReceiptsListState extends State<_PendingReceiptsList> {
   }
 }
 
-class _ReceiptHistoryList extends StatefulWidget {
+class _ReceiptHistoryList extends StatelessWidget {
   const _ReceiptHistoryList({required this.provider, required this.status});
 
   final AppointmentsProvider provider;
   final String status;
 
   @override
-  State<_ReceiptHistoryList> createState() => _ReceiptHistoryListState();
-}
-
-class _ReceiptHistoryListState extends State<_ReceiptHistoryList> {
-  late Future<List<AppointmentReceipt>> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = widget.provider.receiptsByStatus(widget.status);
-  }
-
-  @override
-  void didUpdateWidget(covariant _ReceiptHistoryList oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.status != widget.status) {
-      _future = widget.provider.receiptsByStatus(widget.status);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    return FutureBuilder<List<AppointmentReceipt>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return AnimatedBuilder(
+      animation: provider,
+      builder: (context, _) {
+        final receipts = provider.receipts
+            .where((receipt) => receipt.status == status)
+            .toList(growable: false);
+        if (provider.receiptsLoading && receipts.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) {
-          return Center(child: Text('بارگذاری رسیدها انجام نشد.', style: TextStyle(color: pal.danger)));
+        if (provider.receiptLoadNotice != null && receipts.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  provider.receiptLoadNotice!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: pal.danger, fontSize: 11),
+                ),
+                TextButton.icon(
+                  onPressed: provider.refreshReceipts,
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: const Text('تلاش مجدد'),
+                ),
+              ],
+            ),
+          );
         }
-        final receipts = snapshot.data ?? const <AppointmentReceipt>[];
         if (receipts.isEmpty) {
           return Center(
             child: Text(
-              widget.status == 'approved' ? 'رسید تأییدشده‌ای ثبت نشده است.' : 'رسید ردشده‌ای ثبت نشده است.',
+              status == 'approved'
+                  ? 'رسید تأییدشده‌ای ثبت نشده است.'
+                  : 'رسید ردشده‌ای ثبت نشده است.',
               style: TextStyle(fontSize: 12, color: pal.textMuted),
             ),
           );
         }
         return RefreshIndicator(
-          onRefresh: () async {
-            final next = widget.provider.receiptsByStatus(widget.status);
-            setState(() => _future = next);
-            await next;
-          },
+          onRefresh: provider.refreshReceipts,
           child: ListView.separated(
             padding: const EdgeInsets.only(bottom: 20),
             itemCount: receipts.length,
             separatorBuilder: (_, __) => const SizedBox(height: 9),
             itemBuilder: (context, index) => _ReceiptHistoryCard(
               receipt: receipts[index],
-              approved: widget.status == 'approved',
+              approved: status == 'approved',
             ),
           ),
         );

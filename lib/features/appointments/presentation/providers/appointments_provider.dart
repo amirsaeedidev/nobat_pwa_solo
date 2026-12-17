@@ -78,11 +78,11 @@ class AppointmentsProvider extends DbBoundProvider {
     return _repository.fetchReceiptsByStatus(status);
   }
 
-  Future<void> reviewReceipt(String receiptId, {required bool approved}) async {
+  Future<void> reviewReceipt(String receiptId, {required bool approved, String? rejectionReason}) async {
     _busy = true;
     notifyListeners();
     try {
-      await _repository.reviewReceipt(receiptId, approved: approved);
+      await _repository.reviewReceipt(receiptId, approved: approved, rejectionReason: rejectionReason);
       await Future.wait([load(), refreshReceipts()]);
     } finally {
       _busy = false;

@@ -105,10 +105,12 @@ function normalizePhone(value: unknown): string {
   return String(value ?? "").replace(/[^0-9+]/g, "");
 }
 
+/** Six-digit numeric reference. Always a string so leading zeroes survive. */
 function createTrackingCode(): string {
-  const bytes = new Uint8Array(8);
+  const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
-  return `DT-${Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  const value = new DataView(bytes.buffer).getUint32(0, false) % 1_000_000;
+  return value.toString().padStart(6, "0");
 }
 
 interface BusinessContext {
@@ -703,8 +705,6 @@ Deno.serve(async (req: Request) => {
       if (!customer?.id) return error("invalid_phone");
 
       const appointmentId = crypto.randomUUID();
-      const reference = createTrackingCode();
-      const idempotencyKey = `public-${reference}`;
       const receiptPath = receiptImage
         ? `${business.businessId}/${appointmentId}/${crypto.randomUUID()}.${receiptImage.extension}`
         : null;
@@ -723,30 +723,40 @@ Deno.serve(async (req: Request) => {
         }
       }
 
-      const insert = await client
-        .from("appointments")
-        .insert({
-          id: appointmentId,
-          business_id: business.businessId,
-          reference,
-          customer_id: customer.id,
-          employee_id: business.ownerId,
-          starts_at: match.starts_at,
-          ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
-          status: receiptImage || business.rules.require_confirmation ? "pending" : "confirmed",
-          booking_source: "public_form",
-          note,
-          price_toman: availability.price_toman,
-          idempotency_key: idempotencyKey,
-          created_by: business.ownerUserId,
-        })
-        .select("id")
-        .single();
-      if (insert.error) {
-        if (receiptPath) {
-          await client.storage.from("appointment-receipts").remove([receiptPath]);
-        }
-        if (String(insert.error.code) === "23P01") return error("slot_conflict", 409);
+      // The database unique constraint arbitrates simultaneous requests. On a
+      // reference collision, generate another code and retry the insert.
+      let reference = "";
+      let insert: { data: { id: string } | null; error: { code?: string; message?: string } | null } = { data: null, error: null };
+      for (let attempt = 0; attempt < 12; attempt += 1) {
+        reference = createTrackingCode();
+        const idempotencyKey = `public-${reference}`;
+        insert = await client
+          .from("appointments")
+          .insert({
+            id: appointmentId,
+            business_id: business.businessId,
+            reference,
+            customer_id: customer.id,
+            employee_id: business.ownerId,
+            starts_at: match.starts_at,
+            ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
+            status: receiptImage || business.rules.require_confirmation ? "pending" : "confirmed",
+            booking_source: "public_form",
+            note,
+            price_toman: availability.price_toman,
+            idempotency_key: idempotencyKey,
+            created_by: business.ownerUserId,
+          })
+          .select("id")
+          .single();
+        if (!insert.error) break;
+        if (String(insert.error.code) === "23505") continue;
+        break;
+      }
+      if (insert.error || !insert.data) {
+        if (receiptPath) await client.storage.from("appointment-receipts").remove([receiptPath]);
+        if (String(insert.error?.code) === "23P01") return error("slot_conflict", 409);
+        if (String(insert.error?.code) === "23505") return error("tracking_code_generation_failed", 503);
         console.error("public-booking insert failed", insert.error);
         return error("booking_failed", 500);
       }
@@ -802,7 +812,8 @@ Deno.serve(async (req: Request) => {
         if (!await verifyTurnstile(turnstileToken, ip)) return error("human_verification_failed", 403);
       }
       const reference = (url.searchParams.get("reference") ?? "").trim().toUpperCase();
-      if (!/^DT-(?:[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference)) return error("invalid_tracking_code");
+      // New numeric references and legacy DT-/alphanumeric references remain searchable.
+      if (!/^(?:\d{6}|DT-[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference)) return error("invalid_tracking_code");
       const result = await client
         .from("appointments")
         .select("id, reference, starts_at, ends_at, status, price_toman, appointment_services(title_snapshot, duration_minutes)")

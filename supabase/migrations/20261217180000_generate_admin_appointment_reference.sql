@@ -3,6 +3,7 @@
 DO $migration$
 DECLARE
   v_definition text;
+  v_insert_marker text;
 BEGIN
   v_definition := pg_get_functiondef(
     'public.create_appointment(uuid,uuid,uuid,timestamp with time zone,uuid[],text,text,text)'::regprocedure
@@ -16,13 +17,21 @@ BEGIN
   v_definition := replace(
     v_definition,
     '  v_status text;',
-    '  v_status text;\n  v_reference text;'
+    '  v_status text;' || chr(10) || '  v_reference text;'
   );
+
+  v_insert_marker := '  insert into public.appointments(' || chr(10) ||
+    '    business_id,reference,customer_id,employee_id,starts_at,ends_at,status,note,' || chr(10) ||
+    '    price_toman,discount_toman,idempotency_key,created_by' || chr(10) ||
+    '  ) values (';
+  IF position(v_insert_marker in v_definition) = 0 THEN
+    RAISE EXCEPTION 'Could not locate appointment INSERT statement; migration aborted';
+  END IF;
 
   v_definition := replace(
     v_definition,
-    '  insert into public.appointments(\n    business_id,reference,customer_id,employee_id,starts_at,ends_at,status,note,\n    price_toman,discount_toman,idempotency_key,created_by\n  ) values (',
-    '  v_reference := lpad(floor(random() * 1000000)::integer::text, 6, ''0'');\n\n  insert into public.appointments(\n    business_id,reference,customer_id,employee_id,starts_at,ends_at,status,note,\n    price_toman,discount_toman,idempotency_key,created_by\n  ) values ('
+    v_insert_marker,
+    '  v_reference := lpad(floor(random() * 1000000)::integer::text, 6, ''0'');' || chr(10) || chr(10) || v_insert_marker
   );
 
   v_definition := replace(

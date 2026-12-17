@@ -153,7 +153,7 @@ class AppointmentReceiptReviewCard extends StatelessWidget {
         ),
       );
       controller.dispose();
-      if (rejectionReason == null || rejectionReason!.trim().isEmpty || !context.mounted) return;
+      if (rejectionReason == null || rejectionReason.trim().isEmpty || !context.mounted) return;
     }
     try {
       await provider.reviewReceipt(receipt.id, approved: approved, rejectionReason: rejectionReason);

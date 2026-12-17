@@ -56,6 +56,8 @@ class BusinessSettingsProvider extends ChangeNotifier {
   Future<String> uploadLogo(Uint8List bytes, String extension) =>
       _repository.uploadLogo(bytes, extension);
 
+  Future<void> deleteLogo(String publicUrl) => _repository.deleteLogo(publicUrl);
+
   Future<String> uploadBankLogo(Uint8List bytes, String extension) =>
       _repository.uploadBankLogo(bytes, extension);
 

@@ -66,4 +66,4 @@ end; $$;
 
 -- Ensure the server-side retry loop is concurrency-safe.
 CREATE UNIQUE INDEX IF NOT EXISTS appointments_reference_unique_idx
-  ON public.appointments (reference);
+  ON public.appointments (business_id, reference);

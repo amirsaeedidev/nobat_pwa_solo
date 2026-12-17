@@ -273,8 +273,12 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       throw ArgumentError('آدرس لوگو معتبر نیست.');
     }
     final objectPath = uri.path.split('/storage/v1/object/public/business-logos/').last;
-    if (!objectPath.startsWith(businessId + '/') ||
-        !RegExp(r'^logo\.(png|jpg|jpeg|webp)
+    if (!objectPath.startsWith('$businessId/') ||
+        !RegExp(r'^logo\.(png|jpg|jpeg|webp)$').hasMatch(objectPath.split('/').last)) {
+      throw ArgumentError('دسترسی حذف این لوگو مجاز نیست.');
+    }
+    await _client.storage.from('business-logos').remove([objectPath]);
+  }
 
   @override
   Future<String> uploadBankLogo(Uint8List bytes, String extension) async {

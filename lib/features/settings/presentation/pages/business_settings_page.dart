@@ -288,7 +288,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   if (_pendingLogoBytes != null) ...[
                     const SizedBox(height: 8),
                     SoftButton(label: _uploadingLogo ? 'در حال ذخیره...' : 'ذخیره لوگو', icon: Icons.save_rounded, onTap: _uploadingLogo ? null : _saveLogo),
-                  ),
+                  ],
                   if (_logoUrl.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     SoftButton(label: 'حذف لوگو', icon: Icons.delete_outline_rounded, onTap: _uploadingLogo ? null : _deleteLogo),

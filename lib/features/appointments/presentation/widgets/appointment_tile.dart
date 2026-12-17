@@ -224,7 +224,7 @@ class _ReceiptOrAdmin extends StatelessWidget {
       return const SizedBox(width: 70, height: 48);
     }
     return GestureDetector(
-      onLongPress: () => showDialog<void>(
+      onTap: () => showDialog<void>(
         context: context,
         builder: (_) => Dialog(
           child: Padding(

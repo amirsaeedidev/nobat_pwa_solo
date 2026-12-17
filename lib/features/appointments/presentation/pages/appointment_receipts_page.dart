@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/formatters.dart';\nimport '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_page.dart';

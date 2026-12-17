@@ -1,4 +1,5 @@
-import '../../core/utils/jalali.dart';\nimport '../../core/utils/fa_num.dart';
+import '../../core/utils/jalali.dart';
+import '../../core/utils/fa_num.dart';
 import 'enums.dart';
 
 /// نوبت — جدول appointments.

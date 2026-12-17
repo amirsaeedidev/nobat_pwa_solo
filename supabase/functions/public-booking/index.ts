@@ -18,7 +18,8 @@
 //   POST ?action=cancel      body: { reference, phone, reason }
 //   POST ?action=reschedule  body: { reference, phone, starts_at }
 
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";\nimport { createTrackingCode } from "./tracking-code.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createTrackingCode from "./tracking-code.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

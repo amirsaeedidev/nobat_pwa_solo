@@ -164,10 +164,18 @@ class _ReceiptHistoryCard extends StatelessWidget {
             'دریافت: ${JalaliDate.fromDateTime(local).long} · ${Fmt.time(local.hour, local.minute)}',
             style: TextStyle(fontSize: 10, color: pal.textMuted),
           ),
+          if (!approved && (receipt.rejectionReason?.trim().isNotEmpty ?? false)) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: pal.danger.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Text('علت رد: ${receipt.rejectionReason}', style: TextStyle(fontSize: 11, color: pal.danger)),
+            ),
+          ],
           const SizedBox(height: 10),
           Center(
             child: GestureDetector(
-              onLongPress: () => showDialog<void>(
+              onTap: () => showDialog<void>(
                 context: context,
                 builder: (dialogContext) => Dialog(
                   child: Padding(
@@ -183,8 +191,8 @@ class _ReceiptHistoryCard extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: SizedBox(
-                  width: 190,
-                  height: 126,
+                  width: double.infinity,
+                  height: 230,
                   child: Image.network(receipt.imageUrl, fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => Center(
                       child: Icon(Icons.broken_image_outlined, color: pal.textMuted),

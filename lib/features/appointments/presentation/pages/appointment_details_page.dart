@@ -171,6 +171,22 @@ class AppointmentDetailsPage extends StatelessWidget {
                       icon: Icons.payments_rounded,
                       valueColor: pal.success,
                     ),
+                    if (appointment.receiptStatus != null)
+                      InfoRow(
+                        label: 'وضعیت رسید',
+                        value: switch (appointment.receiptStatus) {
+                          'pending' => 'در انتظار بررسی',
+                          'approved' => 'تأیید شده',
+                          'rejected' => 'رد شده',
+                          _ => appointment.receiptStatus!,
+                        },
+                        icon: Icons.receipt_long_rounded,
+                        valueColor: appointment.receiptStatus == 'approved'
+                            ? pal.success
+                            : appointment.receiptStatus == 'rejected'
+                                ? pal.danger
+                                : pal.warning,
+                      ),
                     InfoRow(label: 'ثبت توسط', value: appointment.createdBy, icon: Icons.person_outline_rounded),
                     if (appointment.createdAt != null)
                       InfoRow(

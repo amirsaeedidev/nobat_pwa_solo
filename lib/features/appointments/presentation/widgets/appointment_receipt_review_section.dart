@@ -81,7 +81,7 @@ class AppointmentReceiptReviewSection extends StatelessWidget {
             )
           else
             for (final receipt in provider.pendingReceipts) ...[
-              _ReceiptReviewCard(
+              AppointmentReceiptReviewCard(
                 receipt: receipt,
                 provider: provider,
                 canApprove: canApprove,
@@ -95,8 +95,8 @@ class AppointmentReceiptReviewSection extends StatelessWidget {
   }
 }
 
-class _ReceiptReviewCard extends StatelessWidget {
-  const _ReceiptReviewCard({
+class AppointmentReceiptReviewCard extends StatelessWidget {
+  const AppointmentReceiptReviewCard({
     required this.receipt,
     required this.provider,
     required this.canApprove,

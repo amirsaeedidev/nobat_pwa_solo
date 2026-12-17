@@ -6,7 +6,7 @@ ALTER TABLE public.appointments
 
 -- This is the concurrency-safe uniqueness guarantee used by the Edge Function's retry loop.
 CREATE UNIQUE INDEX IF NOT EXISTS appointments_reference_unique_idx
-  ON public.appointments (reference);
+  ON public.appointments (business_id, reference);
 
 COMMENT ON COLUMN public.appointments.reference IS
   'Unique appointment tracking identifier stored as text. New public bookings use six numeric digits; legacy formats remain valid.';

@@ -270,7 +270,11 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                     icon: Icons.upload_rounded,
                     onTap: _uploadingLogo || provider.settings == null ? null : _pickLogo,
                   ),
-                  Text('PNG، JPG یا WEBP · حداکثر ۵ مگابایت',
+                  if (_logoUrl.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    SoftButton(label: 'حذف لوگو', icon: Icons.delete_outline_rounded, onTap: _uploadingLogo ? null : _deleteLogo),
+                  ],
+                  Text('PNG، JPG یا WEBP · حداکثر ۵ مگابایت · تصویر به ۵۱۲ پیکسل بهینه می‌شود',
                     style: TextStyle(fontSize: 10, color: pal.textMuted)),
                 ])),
                 const SizedBox(height: 18),

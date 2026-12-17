@@ -84,11 +84,6 @@ begin
     raise exception 'APPOINTMENT_RECEIPT_ALREADY_REVIEWED' using errcode='22023';
   end if;
 
-  perform public.set_appointment_status(
-    v_appointment_id,
-    case when p_decision='approved' then 'confirmed' else 'rejected' end,
-    case when p_decision='rejected' then 'رسید پرداخت رد شد: ' || v_reason else null end
-  );
   update public.appointment_receipts
   set status=p_decision,rejection_reason=v_reason,reviewed_at=now(),reviewed_by=auth.uid()
   where id=p_receipt_id;

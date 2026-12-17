@@ -428,7 +428,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'image_url': settings.locationImageUrl,
         },
         'payment': {
-          'card_number': settings.bankCardNumber.replaceAll(RegExp(r'\\D'), ''),
+          'card_number': settings.bankCardNumber.replaceAll(RegExp(r'\D'), ''),
           'card_holder': settings.bankCardHolder.trim(),
           'enabled': settings.paymentCardEnabled,
           'bank_logo_url': settings.bankLogoUrl,

@@ -603,7 +603,7 @@ Deno.serve(async (req: Request) => {
           payment: {
             enabled: payment.enabled === true,
             bank_name: payment.enabled === true ? String(payment.bank_name ?? "") : "",
-            card_number: payment.enabled === true ? String(payment.card_number ?? "").replace(/\\D/g, "") : "",
+            card_number: payment.enabled === true ? String(payment.card_number ?? "").replace(/\D/g, "") : "",
             card_holder: payment.enabled === true ? String(payment.card_holder ?? "") : "",
             sheba: payment.enabled === true ? String(payment.sheba ?? "") : "",
             instructions: payment.enabled === true ? String(payment.instructions ?? "") : "",

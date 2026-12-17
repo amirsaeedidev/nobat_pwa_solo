@@ -1,4 +1,4 @@
-import '../../core/utils/jalali.dart';
+import '../../core/utils/jalali.dart';\nimport '../../core/utils/fa_num.dart';
 import 'enums.dart';
 
 /// نوبت — جدول appointments.
@@ -216,7 +216,7 @@ class AppointmentFilter {
     final j = a.jalali;
     if (fromDate != null && j.isBefore(fromDate!)) return false;
     if (toDate != null && j.isAfter(toDate!)) return false;
-    final q = query.trim();
+    final q = FaNum.toLatin(query.trim());
     if (q.isNotEmpty) {
       final haystack = '${a.customerName} ${a.customerPhone} ${a.serviceName} ${a.employeeName} ${a.reference}';
       if (!haystack.contains(q)) return false;

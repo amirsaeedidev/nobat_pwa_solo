@@ -226,6 +226,7 @@ class BusinessSettings {
     this.logoText = 'DT',
     this.logoUrl = '',
     this.locationImageUrl = '',
+    this.navigationServices = const {'google_maps': true, 'waze': true, 'snapp': true, 'tapsi': true, 'balad': true, 'neshan': true},
     this.workingHours = const {},
     this.holidays = const [],
     this.smsProvider = const SmsProviderSettings(),
@@ -262,6 +263,7 @@ class BusinessSettings {
   final String logoText;
   final String logoUrl;
   final String locationImageUrl;
+  final Map<String, bool> navigationServices;
 
   /// ساعات کاری مجموعه (کلید = روز هفته، ۰ = شنبه).
   final Map<int, List<Shift>> workingHours;
@@ -310,6 +312,7 @@ class BusinessSettings {
     String? logoText,
     String? logoUrl,
     String? locationImageUrl,
+    Map<String, bool>? navigationServices,
     Map<int, List<Shift>>? workingHours,
     List<int>? holidays,
     Map<int, List<Shift>>? workSchedules,
@@ -346,6 +349,7 @@ class BusinessSettings {
       logoText: logoText ?? this.logoText,
       logoUrl: logoUrl ?? this.logoUrl,
       locationImageUrl: locationImageUrl ?? this.locationImageUrl,
+      navigationServices: navigationServices ?? this.navigationServices,
       workingHours: workingHours ?? this.workingHours,
       holidays: holidays ?? this.holidays,
       workSchedules: workSchedules ?? this.workSchedules,

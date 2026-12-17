@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,8 +13,9 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/appointment_receipt.dart';
 import '../providers/appointments_provider.dart';
+import '../widgets/appointment_receipt_review_section.dart';
 
-/// تاریخچه رسیدهای بررسی‌شده؛ رسیدهای در انتظار بررسی در کارت همان نوبت قرار دارند.
+/// همه رسیدهای پرداخت: در انتظار بررسی، تأییدشده و ردشده.
 class AppointmentReceiptsPage extends StatelessWidget {
   const AppointmentReceiptsPage({super.key});
 
@@ -20,7 +23,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.read<AppointmentsProvider>();
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: PageScaffold(
         title: 'رسیدها',
         subtitle: 'سوابق رسیدهای تأییدشده و ردشده',
@@ -33,6 +36,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
               padding: const EdgeInsets.all(5),
               child: TabBar(
                 tabs: const [
+                  Tab(text: 'در انتظار'),
                   Tab(text: 'تأیید شده'),
                   Tab(text: 'رد شده'),
                 ],
@@ -47,6 +51,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
               height: MediaQuery.sizeOf(context).height * 0.62,
               child: TabBarView(
                 children: [
+                  _PendingReceiptsList(provider: provider),
                   _ReceiptHistoryList(provider: provider, status: 'approved'),
                   _ReceiptHistoryList(provider: provider, status: 'rejected'),
                 ],
@@ -55,6 +60,65 @@ class AppointmentReceiptsPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+class _PendingReceiptsList extends StatefulWidget {
+  const _PendingReceiptsList({required this.provider});
+  final AppointmentsProvider provider;
+
+  @override
+  State<_PendingReceiptsList> createState() => _PendingReceiptsListState();
+}
+
+class _PendingReceiptsListState extends State<_PendingReceiptsList> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.provider.refreshReceipts());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    return AnimatedBuilder(
+      animation: widget.provider,
+      builder: (context, _) {
+        final receipts = widget.provider.pendingReceipts;
+        if (widget.provider.receiptsLoading && receipts.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (widget.provider.receiptLoadNotice != null && receipts.isEmpty) {
+          return Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(widget.provider.receiptLoadNotice!, textAlign: TextAlign.center,
+                style: TextStyle(color: pal.danger, fontSize: 11)),
+              TextButton.icon(onPressed: widget.provider.refreshReceipts,
+                icon: const Icon(Icons.refresh_rounded, size: 16), label: const Text('تلاش مجدد')),
+            ]),
+          );
+        }
+        if (receipts.isEmpty) {
+          return Center(child: Text('رسید جدیدی برای بررسی وجود ندارد.',
+            style: TextStyle(fontSize: 12, color: pal.textMuted)));
+        }
+        return RefreshIndicator(
+          onRefresh: widget.provider.refreshReceipts,
+          child: ListView.separated(
+            padding: const EdgeInsets.only(bottom: 20),
+            itemCount: receipts.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, index) => AppointmentReceiptReviewCard(
+              receipt: receipts[index],
+              provider: widget.provider,
+              canApprove: true,
+              canReject: true,
+            ),
+          ),
+        );
+      },
     );
   }
 }

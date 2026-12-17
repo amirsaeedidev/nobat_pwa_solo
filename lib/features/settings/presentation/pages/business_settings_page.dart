@@ -106,10 +106,14 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         'image/webp' => 'webp',
         _ => extension,
       };
+      final previousLogoUrl = _logoUrl;
       final url = await provider.uploadLogo(bytes, detectedExtension);
       final current = provider.settings;
       if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
       await provider.saveBusiness(current.copyWith(logoUrl: url));
+      if (previousLogoUrl.isNotEmpty && Uri.tryParse(previousLogoUrl)?.path != Uri.tryParse(url)?.path) {
+        try { await provider.deleteLogo(previousLogoUrl); } catch (error) { debugPrint('[DateTime][BusinessLogo] Old logo cleanup failed: $error'); }
+      }
       if (!mounted) return;
       setState(() {
         _logoUrl = url;

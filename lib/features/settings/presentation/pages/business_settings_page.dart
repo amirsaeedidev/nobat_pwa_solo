@@ -97,7 +97,14 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       final extension = image.name.contains('.')
           ? image.name.split('.').last.toLowerCase()
           : 'jpg';
-      final mimeType = image.mimeType?.toLowerCase();\n      final detectedExtension = switch (mimeType) {\n        'image/png' => 'png',\n        'image/jpeg' => 'jpg',\n        'image/webp' => 'webp',\n        _ => extension,\n      };\n      final url = await provider.uploadLogo(bytes, detectedExtension);
+      final mimeType = image.mimeType?.toLowerCase();
+      final detectedExtension = switch (mimeType) {
+        'image/png' => 'png',
+        'image/jpeg' => 'jpg',
+        'image/webp' => 'webp',
+        _ => extension,
+      };
+      final url = await provider.uploadLogo(bytes, detectedExtension);
       final current = provider.settings;
       if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
       await provider.saveBusiness(current.copyWith(logoUrl: url));

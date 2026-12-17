@@ -94,5 +94,6 @@ begin
   where id=p_receipt_id;
 end;
 $function$;
+drop function if exists public.review_appointment_receipt(uuid,text);
 revoke all on function public.review_appointment_receipt(uuid,text,text) from public,anon;
 grant execute on function public.review_appointment_receipt(uuid,text,text) to authenticated;

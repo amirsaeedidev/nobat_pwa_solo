@@ -42,17 +42,21 @@ const DEFAULT_RULES = {
   slot_interval_minutes: 15,
 };
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
+// deno-lint-ignore no-explicit-any
+async function rateLimited(client: any, ip: string): Promise<boolean> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const keyHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const result = await client.rpc("consume_public_booking_rate_limit", {
+    p_key_hash: keyHash,
+    p_limit: 60,
+    p_window_seconds: 60,
+  });
+  // Fail closed: if the durable limiter is unavailable, do not allow unthrottled public traffic.
+  if (result.error) {
+    console.error("public-booking rate limiter unavailable");
+    return true;
   }
-  bucket.count += 1;
-  return bucket.count > 60;
+  return result.data !== true;
 }
 
 function json(body: Json, status = 200): Response {
@@ -533,8 +537,10 @@ Deno.serve(async (req: Request) => {
   const contentLength = Number(req.headers.get("content-length") ?? 0);
   if (req.method === "POST" && contentLength > 8_000_000) return error("request_too_large", 413);
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) return error("rate_limit_exceeded", 429);
+  const ip = req.headers.get("cf-connecting-ip")?.trim()
+    ?? req.headers.get("x-real-ip")?.trim()
+    ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    ?? "unknown";
 
   const url = new URL(req.url);
   const action = url.searchParams.get("action") ?? "";
@@ -546,6 +552,8 @@ Deno.serve(async (req: Request) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
+
+  if (await rateLimited(client, ip)) return error("rate_limit_exceeded", 429);
 
   try {
     const business = await resolveBusiness(client, slug);

@@ -177,8 +177,6 @@ class AppToast {
   const AppToast._();
 
   static const Duration defaultDuration = Duration(seconds: 3);
-  static const Duration _enterDuration = Duration(milliseconds: 420);
-  static const Duration _exitDuration = Duration(milliseconds: 300);
 
   /// پیام سازگار با فراخوانی‌های قدیمی success/error.
   static void show(
@@ -243,9 +241,6 @@ class AppToast {
         backgroundColor: Colors.transparent,
         elevation: 0,
         padding: EdgeInsets.zero,
-        animationStyle: media.disableAnimations
-            ? AnimationStyle.noAnimation
-            : AnimationStyle(duration: _enterDuration, reverseDuration: _exitDuration),
         content: LiquidGlassLayer(
           settings: LiquidGlassSettings.ios27Regular(
             brightness: brightness,

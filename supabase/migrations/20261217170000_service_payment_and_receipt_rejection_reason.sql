@@ -21,11 +21,11 @@ begin
     'prep_minutes,buffer_minutes,max_per_day,advance_days,requires_confirmation',
     'prep_minutes,buffer_minutes,max_per_day,advance_days,requires_confirmation,online_payment_enabled,card_transfer_enabled,receipt_upload_enabled,receipt_required,deposit_toman');
   v_new := replace(v_new,
-    'coalesce((p_service->>''requires_confirmation'')::boolean,false)',
-    'coalesce((p_service->>''requires_confirmation'')::boolean,false),coalesce((p_service->>''online_payment_enabled'')::boolean,false),coalesce((p_service->>''card_transfer_enabled'')::boolean,true),coalesce((p_service->>''receipt_upload_enabled'')::boolean,false),coalesce((p_service->>''receipt_required'')::boolean,false),greatest(coalesce((p_service->>''deposit_toman'')::bigint,0),0)');
+    '      coalesce((p_service->>''requires_confirmation'')::boolean,false)' || chr(10) || '    ) returning id into v_service_id;',
+    '      coalesce((p_service->>''requires_confirmation'')::boolean,false),coalesce((p_service->>''online_payment_enabled'')::boolean,false),coalesce((p_service->>''card_transfer_enabled'')::boolean,true),coalesce((p_service->>''receipt_upload_enabled'')::boolean,false),coalesce((p_service->>''receipt_required'')::boolean,false),greatest(coalesce((p_service->>''deposit_toman'')::bigint,0),0)' || chr(10) || '    ) returning id into v_service_id;');
   v_new := replace(v_new,
-    'requires_confirmation=coalesce((p_service->>''requires_confirmation'')::boolean,false)',
-    'requires_confirmation=coalesce((p_service->>''requires_confirmation'')::boolean,false),online_payment_enabled=coalesce((p_service->>''online_payment_enabled'')::boolean,false),card_transfer_enabled=coalesce((p_service->>''card_transfer_enabled'')::boolean,true),receipt_upload_enabled=coalesce((p_service->>''receipt_upload_enabled'')::boolean,false),receipt_required=coalesce((p_service->>''receipt_required'')::boolean,false),deposit_toman=greatest(coalesce((p_service->>''deposit_toman'')::bigint,0),0)');
+    '      requires_confirmation=coalesce((p_service->>''requires_confirmation'')::boolean,false)' || chr(10) || '    where business_id=p_business_id and id=p_service_id',
+    '      requires_confirmation=coalesce((p_service->>''requires_confirmation'')::boolean,false),online_payment_enabled=coalesce((p_service->>''online_payment_enabled'')::boolean,false),card_transfer_enabled=coalesce((p_service->>''card_transfer_enabled'')::boolean,true),receipt_upload_enabled=coalesce((p_service->>''receipt_upload_enabled'')::boolean,false),receipt_required=coalesce((p_service->>''receipt_required'')::boolean,false),deposit_toman=greatest(coalesce((p_service->>''deposit_toman'')::bigint,0),0)' || chr(10) || '    where business_id=p_business_id and id=p_service_id');
   if v_new = v_def then
     raise exception 'Could not extend save_service_catalog_item for service payment settings';
   end if;

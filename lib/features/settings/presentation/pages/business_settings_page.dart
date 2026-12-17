@@ -39,6 +39,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   final _bankCardNumber = TextEditingController();
   final _bankCardHolder = TextEditingController();
   bool _paymentCardEnabled = false;
+  final Map<String, bool> _navigationServices = {'google_maps': true, 'waze': true, 'snapp': true, 'tapsi': true, 'balad': true, 'neshan': true};
   final _address = TextEditingController();
   final _instagram = TextEditingController();
 
@@ -67,6 +68,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _instagram.text = settings.instagram;
     _logoUrl = settings.logoUrl;
     _bankLogoUrl = settings.bankLogoUrl;
+    _navigationServices.addAll(settings.navigationServices);
   }
 
   @override
@@ -173,6 +175,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         bankCardHolder: _bankCardHolder.text.trim(),
         paymentCardEnabled: _paymentCardEnabled,
         address: _address.text.trim(),
+        navigationServices: Map<String, bool>.from(_navigationServices),
         instagram: _instagram.text.trim(),
         logoUrl: _logoUrl,
         logoText: _name.text.trim().isEmpty
@@ -332,6 +335,31 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                 ),
                 const SizedBox(height: 12),
                 AppTextField(controller: _address, label: 'آدرس', icon: Icons.location_on_outlined, maxLines: 3),
+              ],
+            )),
+            const SizedBox(height: 12),
+            AppCard(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionHeader(title: 'مسیریابی و سرویس‌های نقشه'),
+                const SizedBox(height: 6),
+                Text('هر سرویس را مستقل فعال کنید. فقط گزینه‌های فعال در فرم عمومی نمایش داده می‌شوند.',
+                  style: TextStyle(fontSize: 11, height: 1.6, color: pal.textMuted)),
+                for (final item in const [
+                  ('google_maps', 'Google Maps', Icons.map_outlined),
+                  ('waze', 'Waze', Icons.navigation_rounded),
+                  ('snapp', 'اسنپ', Icons.local_taxi_rounded),
+                  ('tapsi', 'تپسی', Icons.local_taxi_outlined),
+                  ('balad', 'بلد', Icons.location_on_outlined),
+                  ('neshan', 'نشان', Icons.explore_outlined),
+                ])
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(item.$2),
+                    secondary: Icon(item.$3, color: pal.primary),
+                    value: _navigationServices[item.$1] ?? true,
+                    onChanged: (value) => setState(() => _navigationServices[item.$1] = value),
+                  ),
               ],
             )),
             const SizedBox(height: 12),

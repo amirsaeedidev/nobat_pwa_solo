@@ -29,3 +29,5 @@ jobs:
           deno-version: v2.x
       - name: Type check public booking function
         run: deno check supabase/functions/public-booking/index.ts
+      - name: Test tracking code format and leading zeroes
+        run: deno test supabase/functions/public-booking/tracking-code.test.ts

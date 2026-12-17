@@ -62,6 +62,11 @@ class _FakeBusinessSettingsRepository implements BusinessSettingsRepository {
   }
 
   @override
+  Future<void> deleteLogo(String publicUrl) async {
+    if (fail) throw StateError('remote unavailable');
+  }
+
+  @override
   Future<String> uploadBankLogo(Uint8List bytes, String extension) async {
     if (fail) throw StateError('remote unavailable');
     return 'https://example.test/bank-logo.$extension';

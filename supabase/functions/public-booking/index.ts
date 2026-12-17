@@ -849,6 +849,78 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if ((action === "receipt-upload" || action === "receipt-delete") && req.method === "POST") {
+      const body = (await req.json().catch(() => ({}))) as Json;
+      const reference = String(body.reference ?? "").trim().toUpperCase();
+      const phone = normalizePhone(body.phone);
+      if (!/^(?:\d{6}|DT-[A-F0-9]{16}|[0-9A-Z]{9,12})$/.test(reference) || phone.length < 10 || phone.length > 16) {
+        return error("invalid_receipt_owner", 400);
+      }
+      const appointmentResult = await client.from("appointments")
+        .select("id,customer_id,status")
+        .eq("business_id", business.businessId)
+        .eq("reference", reference)
+        .maybeSingle();
+      if (appointmentResult.error || !appointmentResult.data) return error("booking_not_found", 404);
+      const appointment = appointmentResult.data;
+      const customerResult = await client.from("customers").select("phone")
+        .eq("business_id", business.businessId).eq("id", appointment.customer_id).maybeSingle();
+      if (!customerResult.data || normalizePhone(customerResult.data.phone) !== phone) return error("receipt_owner_verification_failed", 403);
+      const serviceLinks = await client.from("appointment_services").select("service_id")
+        .eq("business_id", business.businessId).eq("appointment_id", appointment.id).limit(5);
+      const serviceId = String(serviceLinks.data?.[0]?.service_id ?? "");
+      const service = serviceId ? await serviceRow(client, business, serviceId) : null;
+      if (!service || !asBool(service.receipt_upload_enabled, false)) return error("receipt_upload_disabled", 403);
+      const existing = await client.from("appointment_receipts").select("id,storage_path,status")
+        .eq("business_id", business.businessId).eq("appointment_id", appointment.id)
+        .order("submitted_at", { ascending: false }).limit(1).maybeSingle();
+      if (existing.data?.status === "approved") return error("receipt_already_approved", 409);
+      if (action === "receipt-delete") {
+        if (!existing.data || !["pending", "rejected"].includes(String(existing.data.status))) return error("receipt_not_editable", 409);
+        const removed = await client.storage.from("appointment-receipts").remove([String(existing.data.storage_path)]);
+        if (removed.error) return error("receipt_delete_failed", 500);
+        const recordDelete = await client.from("appointment_receipts").delete()
+          .eq("business_id", business.businessId).eq("id", existing.data.id);
+        if (recordDelete.error) return error("receipt_delete_failed", 500);
+        return json({ success: true, receipt_status: null });
+      }
+      if (appointment.status === "confirmed" || appointment.status === "completed" || appointment.status === "cancelled") {
+        return error("receipt_not_editable", 409);
+      }
+      let receiptImage: ReceiptImage;
+      try {
+        const parsed = parseReceiptImage(body);
+        if (!parsed) return error("receipt_image_required", 400);
+        receiptImage = parsed;
+      } catch (receiptError) {
+        const code = receiptError instanceof Error ? receiptError.message : "INVALID_RECEIPT_IMAGE";
+        return error(code, code === "RECEIPT_TOO_LARGE" ? 413 : 400);
+      }
+      const path = `${business.businessId}/${appointment.id}/${crypto.randomUUID()}.${receiptImage.extension}`;
+      const upload = await client.storage.from("appointment-receipts").upload(
+        path, receiptImage.bytes.buffer as ArrayBuffer,
+        { contentType: receiptImage.mimeType, cacheControl: "3600", upsert: false },
+      );
+      if (upload.error) return error("receipt_upload_failed", 500);
+      const inserted = await client.from("appointment_receipts").insert({
+        business_id: business.businessId, appointment_id: appointment.id, storage_path: path,
+        mime_type: receiptImage.mimeType, file_size_bytes: receiptImage.bytes.length, status: "pending",
+      }).select("id").single();
+      if (inserted.error) {
+        await client.storage.from("appointment-receipts").remove([path]);
+        return error("receipt_save_failed", 500);
+      }
+      if (existing.data) {
+        await client.storage.from("appointment-receipts").remove([String(existing.data.storage_path)]);
+        await client.from("appointment_receipts").delete().eq("business_id", business.businessId).eq("id", existing.data.id);
+      }
+      if (appointment.status === "rejected") {
+        await client.from("appointments").update({ status: "pending", cancel_reason: null })
+          .eq("business_id", business.businessId).eq("id", appointment.id);
+      }
+      return json({ success: true, receipt_status: "pending" });
+    }
+
     if (action === "cancel" || action === "reschedule") {
       return error("customer_changes_disabled", 403);
     }

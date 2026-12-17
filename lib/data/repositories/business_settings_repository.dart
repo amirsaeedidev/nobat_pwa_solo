@@ -12,7 +12,7 @@ abstract class BusinessSettingsRepository {
 
   Future<void> saveSettings(BusinessSettings settings);
 
-  Future<String> uploadLogo(Uint8List bytes, String extension);
+  Future<String> uploadLogo(Uint8List bytes, String extension);\n  Future<void> deleteLogo(String publicUrl);
   Future<String> uploadBankLogo(Uint8List bytes, String extension);
 }
 
@@ -31,7 +31,7 @@ class UnavailableBusinessSettingsRepository implements BusinessSettingsRepositor
   Future<void> saveSettings(BusinessSettings settings) async => throw _unavailable();
 
   @override
-  Future<String> uploadLogo(Uint8List bytes, String extension) async => throw _unavailable();
+  Future<String> uploadLogo(Uint8List bytes, String extension) async => throw _unavailable();\n  @override\n  Future<void> deleteLogo(String publicUrl) async => throw _unavailable();
   @override
   Future<String> uploadBankLogo(Uint8List bytes, String extension) async => throw _unavailable();
 }

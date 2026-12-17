@@ -350,7 +350,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
     final rows = await client
         .from('appointment_receipts')
         .select(
-          'id,storage_path,mime_type,file_size_bytes,submitted_at,'
+          'id,storage_path,mime_type,file_size_bytes,submitted_at,status,rejection_reason,'
           'appointments!inner(id,reference,customer_id,employee_id,starts_at,ends_at,status,note,'
           'price_toman,created_by,created_at,updated_at,booking_source,cancel_reason,reschedule_count,'
           'customers(full_name,phone),employees(full_name),'
@@ -380,17 +380,19 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
         fileSizeBytes: (row['file_size_bytes'] as num? ?? 0).toInt(),
         submittedAt: DateTime.parse(row['submitted_at'].toString()).toLocal(),
         status: row['status']?.toString() ?? status,
+        rejectionReason: row['rejection_reason']?.toString(),
       );
     }));
   }
 
   @override
-  Future<void> reviewReceipt(String receiptId, {required bool approved}) async {
+  Future<void> reviewReceipt(String receiptId, {required bool approved, String? rejectionReason}) async {
     await client.rpc(
       'review_appointment_receipt',
       params: {
         'p_receipt_id': _uuid(receiptId, 'receiptId'),
         'p_decision': approved ? 'approved' : 'rejected',
+        'p_rejection_reason': approved ? null : rejectionReason?.trim(),
       },
     );
   }

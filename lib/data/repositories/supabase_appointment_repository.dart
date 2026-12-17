@@ -1,3 +1,4 @@
+import '../../../../core/utils/fa_num.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/models/page_result.dart';
@@ -155,7 +156,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
     final from = filter.fromDate?.toDateTime();
     final to = filter.toDate?.addDays(1).toDateTime();
     return _list(
-      query: filter.query,
+      query: FaNum.toLatin(filter.query),
       status: filter.status,
       serviceId: filter.serviceId,
       employeeId: filter.employeeId,

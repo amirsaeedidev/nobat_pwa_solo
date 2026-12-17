@@ -33,8 +33,11 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    // Let the entrance transition finish before measuring the visible duration.
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(milliseconds: 500));
+    // Allow the dismissal transition to finish.
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('اطلاعات ذخیره شد'), findsNothing);
   });
 
@@ -56,8 +59,10 @@ void main() {
     expect(find.text('پیام اول'), findsOneWidget);
     expect(find.text('پیام دوم طولانی برای تست صف'), findsNothing);
 
+    // The queued snackbar starts its own three-second timer after entrance.
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('پیام دوم طولانی برای تست صف'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

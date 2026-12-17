@@ -152,6 +152,33 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     }
   }
 
+  Future<void> _deleteLogo() async {
+    final provider = context.read<BusinessSettingsProvider>();
+    final current = provider.settings;
+    if (current == null || _logoUrl.isEmpty) return;
+    setState(() => _uploadingLogo = true);
+    try {
+      final oldUrl = _logoUrl;
+      await provider.saveBusiness(current.copyWith(logoUrl: ''));
+      try {
+        await provider.deleteLogo(oldUrl);
+      } catch (error) {
+        debugPrint('[DateTime][BusinessLogo] Logo object cleanup failed: $error');
+      }
+      if (!mounted) return;
+      setState(() {
+        _logoUrl = '';
+        _pendingLogoBytes = null;
+        _lastPrefilledSettings = provider.settings;
+      });
+      AppToast.show(context, 'لوگوی مجموعه حذف شد؛ فرم از تصویر پیش‌فرض استفاده می‌کند.');
+    } catch (error) {
+      if (mounted) AppToast.showError(context, error, fallback: 'حذف لوگو ناموفق بود');
+    } finally {
+      if (mounted) setState(() => _uploadingLogo = false);
+    }
+  }
+
   Future<void> _pickBankLogo() async {
     final provider = context.read<BusinessSettingsProvider>();
     try {

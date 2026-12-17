@@ -102,6 +102,23 @@ class GradientCta extends StatelessWidget {
   }
 }
 
+/// دکمه بازگشت مشترک برای رابط فارسی RTL؛ از آیکون جهت‌دار HugeIcons استفاده می‌کند.
+/// این ویجت فقط ظاهر/کلیک را ارائه می‌دهد و منطق Navigator را به صفحه واگذار می‌کند.
+class RtlBackButton extends StatelessWidget {
+  const RtlBackButton({super.key, required this.onTap, this.size = 40});
+
+  final VoidCallback onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => HugeIconCircleButton(
+        icon: HugeIcons.strokeRoundedArrowRight01,
+        size: size,
+        tooltip: 'بازگشت',
+        onTap: onTap,
+      );
+}
+
 /// دکمه دایره‌ای آیکونی برای نوار بالا.
 class CircleIconButton extends StatelessWidget {
   const CircleIconButton({

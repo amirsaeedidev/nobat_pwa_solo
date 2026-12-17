@@ -88,12 +88,14 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     try {
       final image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
-        imageQuality: 88,
-        maxWidth: 1400,
+        imageQuality: 90,
+        maxWidth: 512,
+        maxHeight: 512,
       );
       if (image == null || !mounted) return;
       setState(() => _uploadingLogo = true);
       final bytes = await image.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) throw ArgumentError('حجم لوگو باید حداکثر ۵ مگابایت باشد.');
       final extension = image.name.contains('.')
           ? image.name.split('.').last.toLowerCase()
           : 'jpg';

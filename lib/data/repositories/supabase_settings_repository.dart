@@ -205,6 +205,10 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       logoText: _string(profile['logo_text']),
       logoUrl: _string(profile['logo_url']),
       locationImageUrl: _string(location['image_url']),
+      navigationServices: {
+        for (final key in const ['google_maps', 'waze', 'snapp', 'tapsi', 'balad', 'neshan'])
+          key: (_asMap(location['navigation_services'])[key] as bool?) ?? true,
+      },
       workingHours: _parseShifts(data['working_hours']),
       workSchedules: _parseShifts(data['work_schedules']),
       holidays: (data['holidays'] as List? ?? const [])
@@ -426,6 +430,10 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'latitude': settings.latitude,
           'longitude': settings.longitude,
           'image_url': settings.locationImageUrl,
+          'navigation_services': {
+            for (final key in const ['google_maps', 'waze', 'snapp', 'tapsi', 'balad', 'neshan'])
+              key: settings.navigationServices[key] ?? true,
+          },
         },
         'payment': {
           'card_number': settings.bankCardNumber.replaceAll(RegExp(r'\D'), ''),

@@ -1,4 +1,4 @@
-import '../../../../core/utils/fa_num.dart';
+import '../../core/utils/fa_num.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/models/page_result.dart';

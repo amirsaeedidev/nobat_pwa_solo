@@ -19,7 +19,18 @@ class BusinessSettingsPage extends StatefulWidget {
   State<BusinessSettingsPage> createState() => _BusinessSettingsPageState();
 }
 
-class _BusinessSettingsPageState extends State<BusinessSettingsPage> {\n  bool _validCardLuhn(String digits) {\n    var sum = 0;\n    var doubleDigit = false;\n    for (var i = digits.length - 1; i >= 0; i--) {\n      var digit = int.parse(digits[i]);\n      if (doubleDigit) { digit *= 2; if (digit > 9) digit -= 9; }\n      sum += digit;\n      doubleDigit = !doubleDigit;\n    }\n    return sum % 10 == 0;\n  }
+class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
+  bool _validCardLuhn(String digits) {
+    var sum = 0;
+    var doubleDigit = false;
+    for (var i = digits.length - 1; i >= 0; i--) {
+      var digit = int.parse(digits[i]);
+      if (doubleDigit) { digit *= 2; if (digit > 9) digit -= 9; }
+      sum += digit;
+      doubleDigit = !doubleDigit;
+    }
+    return sum % 10 == 0;
+  }
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _slogan = TextEditingController();
@@ -264,11 +275,23 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {\n  bool _
                   icon: Icons.credit_card_rounded,
                   numericFa: true,
                   keyboardType: TextInputType.number,
-                  validator: (v) {\n                    final digits = v?.replaceAll(RegExp(r'\\D'), '') ?? '';\n                    if (digits.isEmpty) return null;\n                    if (digits.length != 16) return 'شماره کارت باید ۱۶ رقم باشد';\n                    if (!_validCardLuhn(digits)) return 'شماره کارت معتبر نیست';\n                    return null;\n                  },
+                  validator: (v) {
+                    final digits = v?.replaceAll(RegExp(r'\\D'), '') ?? '';
+                    if (digits.isEmpty) return null;
+                    if (digits.length != 16) return 'شماره کارت باید ۱۶ رقم باشد';
+                    if (!_validCardLuhn(digits)) return 'شماره کارت معتبر نیست';
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 10),
                 AppTextField(controller: _bankCardHolder, label: 'نام صاحب کارت', icon: Icons.person_outline_rounded),
-                SwitchListTile.adaptive(\n                  contentPadding: EdgeInsets.zero,\n                  title: const Text('نمایش اطلاعات پرداخت در فرم رزرو'),\n                  subtitle: const Text('با خاموش کردن، اطلاعات کارت از فرم عمومی مخفی می‌شود.'),\n                  value: _paymentCardEnabled,\n                  onChanged: (value) => setState(() => _paymentCardEnabled = value),\n                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('نمایش اطلاعات پرداخت در فرم رزرو'),
+                  subtitle: const Text('با خاموش کردن، اطلاعات کارت از فرم عمومی مخفی می‌شود.'),
+                  value: _paymentCardEnabled,
+                  onChanged: (value) => setState(() => _paymentCardEnabled = value),
+                ),
                 Row(
                   children: [
                     Container(

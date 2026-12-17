@@ -11,6 +11,7 @@ class AppointmentReceipt {
     required this.fileSizeBytes,
     required this.submittedAt,
     this.status = 'pending',
+    this.rejectionReason,
   });
 
   final String id;
@@ -21,4 +22,5 @@ class AppointmentReceipt {
   final int fileSizeBytes;
   final DateTime submittedAt;
   final String status;
+  final String? rejectionReason;
 }

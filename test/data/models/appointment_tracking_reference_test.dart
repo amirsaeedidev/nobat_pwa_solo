@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nobat_pwa_solo/data/models/appointment.dart';
+import 'package:datetime/data/models/appointment.dart';
 
 Appointment appointmentWithReference(String reference) => Appointment(
       id: 'test-id',

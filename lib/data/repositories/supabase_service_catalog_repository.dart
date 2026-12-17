@@ -59,6 +59,11 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
       maxPerDay: (row['max_per_day'] as num?)?.toInt(),
       advanceDays: (row['advance_days'] as num? ?? 30).toInt(),
       requiresConfirmation: row['requires_confirmation'] as bool? ?? false,
+      onlinePaymentEnabled: row['online_payment_enabled'] as bool? ?? false,
+      cardTransferEnabled: row['card_transfer_enabled'] as bool? ?? true,
+      receiptUploadEnabled: row['receipt_upload_enabled'] as bool? ?? false,
+      receiptRequired: row['receipt_required'] as bool? ?? false,
+      depositToman: (row['deposit_toman'] as num? ?? 0).toInt(),
       order: (row['sort_order'] as num? ?? 0).toInt(),
     );
   }
@@ -72,7 +77,7 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
           'id,title,category,description,duration_minutes,price_toman,is_active,'
           'sort_order,direct_cost_toman,image_url,discount_price_toman,'
           'discount_starts_on,discount_ends_on,prep_minutes,buffer_minutes,'
-          'max_per_day,advance_days,requires_confirmation,archived_at,'
+          'max_per_day,advance_days,requires_confirmation,online_payment_enabled,card_transfer_enabled,receipt_upload_enabled,receipt_required,deposit_toman,archived_at,'
           'employee_services(employee_id,is_active)',
         )
         .eq('business_id', businessId)
@@ -125,6 +130,11 @@ class SupabaseServiceCatalogRepository implements ServiceRepository {
         'max_per_day': service.maxPerDay,
         'advance_days': service.advanceDays,
         'requires_confirmation': service.requiresConfirmation,
+        'online_payment_enabled': service.onlinePaymentEnabled,
+        'card_transfer_enabled': service.cardTransferEnabled,
+        'receipt_upload_enabled': service.receiptUploadEnabled,
+        'receipt_required': service.receiptRequired,
+        'deposit_toman': service.depositToman,
         'category': service.category.trim(),
       };
 

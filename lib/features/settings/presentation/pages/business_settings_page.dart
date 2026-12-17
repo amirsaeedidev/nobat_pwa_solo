@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -49,6 +50,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   bool _uploadingLogo = false;
   bool _uploadingBankLogo = false;
   String _logoUrl = '';
+  Uint8List? _pendingLogoBytes;
   String _bankLogoUrl = '';
   Object? _lastPrefilledSettings;
 
@@ -86,7 +88,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   }
 
   Future<void> _pickLogo() async {
-    final provider = context.read<BusinessSettingsProvider>();
     try {
       final image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -95,51 +96,57 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         maxHeight: 512,
       );
       if (image == null || !mounted) return;
-      setState(() => _uploadingLogo = true);
       final sourceBytes = await image.readAsBytes();
-      if (sourceBytes.length > 15 * 1024 * 1024) throw ArgumentError('حجم فایل ورودی لوگو بیش از حد مجاز است.');
-      final codec = await ui.instantiateImageCodec(sourceBytes, targetWidth: 512, targetHeight: 512);
+      if (sourceBytes.length > 15 * 1024 * 1024) {
+        throw ArgumentError('حجم فایل ورودی لوگو بیش از حد مجاز است.');
+      }
+      final codec = await ui.instantiateImageCodec(
+        sourceBytes,
+        targetWidth: 512,
+        targetHeight: 512,
+      );
       final frame = await codec.getNextFrame();
       final pngData = await frame.image.toByteData(format: ui.ImageByteFormat.png);
       codec.dispose();
       frame.image.dispose();
       if (pngData == null) throw ArgumentError('تبدیل تصویر لوگو به PNG ناموفق بود.');
       final bytes = pngData.buffer.asUint8List();
-      if (bytes.length > 5 * 1024 * 1024) throw ArgumentError('حجم لوگو باید حداکثر ۵ مگابایت باشد.');
+      if (bytes.length > 5 * 1024 * 1024) {
+        throw ArgumentError('حجم لوگو باید حداکثر ۵ مگابایت باشد.');
+      }
+      setState(() => _pendingLogoBytes = bytes);
+      AppToast.show(context, 'پیش‌نمایش لوگو آماده شد؛ برای ثبت تغییرات «ذخیره لوگو» را بزنید.');
+    } catch (error) {
+      if (mounted) AppToast.showError(context, error, fallback: 'انتخاب یا آماده‌سازی لوگو ناموفق بود');
+    }
+  }
+
+  Future<void> _saveLogo() async {
+    final bytes = _pendingLogoBytes;
+    final provider = context.read<BusinessSettingsProvider>();
+    final current = provider.settings;
+    if (bytes == null || current == null) return;
+    setState(() => _uploadingLogo = true);
+    try {
       final previousLogoUrl = _logoUrl;
       final url = await provider.uploadLogo(bytes, 'png');
-      final current = provider.settings;
-      if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
       await provider.saveBusiness(current.copyWith(logoUrl: url));
       if (previousLogoUrl.isNotEmpty && Uri.tryParse(previousLogoUrl)?.path != Uri.tryParse(url)?.path) {
-        try { await provider.deleteLogo(previousLogoUrl); } catch (error) { debugPrint('[DateTime][BusinessLogo] Old logo cleanup failed: $error'); }
+        try {
+          await provider.deleteLogo(previousLogoUrl);
+        } catch (error) {
+          debugPrint('[DateTime][BusinessLogo] Old logo cleanup failed: $error');
+        }
       }
       if (!mounted) return;
       setState(() {
         _logoUrl = url;
+        _pendingLogoBytes = null;
         _lastPrefilledSettings = provider.settings;
       });
-      AppToast.show(context, 'لوگوی مجموعه با موفقیت بارگذاری شد');
+      AppToast.show(context, 'لوگوی مجموعه ذخیره و در فرم رزرو به‌روزرسانی شد');
     } catch (error) {
-      if (mounted) AppToast.showError(context, error, fallback: 'بارگذاری لوگو ناموفق بود');
-    } finally {
-      if (mounted) setState(() => _uploadingLogo = false);
-    }
-  }
-
-  Future<void> _deleteLogo() async {
-    final provider = context.read<BusinessSettingsProvider>();
-    final current = provider.settings;
-    if (current == null || _logoUrl.isEmpty) return;
-    setState(() => _uploadingLogo = true);
-    try {
-      await provider.saveBusiness(current.copyWith(logoUrl: ''));
-      await provider.deleteLogo(_logoUrl);
-      if (!mounted) return;
-      setState(() { _logoUrl = ''; _lastPrefilledSettings = provider.settings; });
-      AppToast.show(context, 'لوگوی مجموعه حذف شد');
-    } catch (error) {
-      if (mounted) AppToast.showError(context, error, fallback: 'حذف لوگو ناموفق بود');
+      if (mounted) AppToast.showError(context, error, fallback: 'ذخیره لوگو ناموفق بود');
     } finally {
       if (mounted) setState(() => _uploadingLogo = false);
     }
@@ -265,16 +272,22 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                       border: Border.all(color: pal.border),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: _logoUrl.isEmpty
-                        ? Icon(Icons.storefront_rounded, size: 42, color: pal.textMuted)
-                        : Image.network(_logoUrl, fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, size: 40, color: pal.textMuted)),
+                    child: _pendingLogoBytes != null
+                        ? Image.memory(_pendingLogoBytes!, fit: BoxFit.contain)
+                        : _logoUrl.isEmpty
+                            ? Icon(Icons.storefront_rounded, size: 42, color: pal.textMuted)
+                            : Image.network(_logoUrl, fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, size: 40, color: pal.textMuted)),
                   ),
                   const SizedBox(height: 10),
                   SoftButton(
-                    label: _uploadingLogo ? 'در حال بارگذاری...' : 'بارگذاری لوگو',
+                    label: _uploadingLogo ? 'در حال بارگذاری...' : _pendingLogoBytes != null ? 'انتخاب لوگوی دیگر' : 'انتخاب لوگو',
                     icon: Icons.upload_rounded,
                     onTap: _uploadingLogo || provider.settings == null ? null : _pickLogo,
+                  ),
+                  if (_pendingLogoBytes != null) ...[
+                    const SizedBox(height: 8),
+                    SoftButton(label: _uploadingLogo ? 'در حال ذخیره...' : 'ذخیره لوگو', icon: Icons.save_rounded, onTap: _uploadingLogo ? null : _saveLogo),
                   ),
                   if (_logoUrl.isNotEmpty) ...[
                     const SizedBox(height: 8),

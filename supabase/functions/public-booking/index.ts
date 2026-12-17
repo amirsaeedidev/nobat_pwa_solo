@@ -18,7 +18,7 @@
 //   POST ?action=cancel      body: { reference, phone, reason }
 //   POST ?action=reschedule  body: { reference, phone, starts_at }
 
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";\nimport { createTrackingCode } from "./tracking-code.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -103,14 +103,6 @@ function minutesToTime(value: number): string {
 
 function normalizePhone(value: unknown): string {
   return String(value ?? "").replace(/[^0-9+]/g, "");
-}
-
-/** Six-digit numeric reference. Always a string so leading zeroes survive. */
-function createTrackingCode(): string {
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  const value = new DataView(bytes.buffer).getUint32(0, false) % 1_000_000;
-  return value.toString().padStart(6, "0");
 }
 
 interface BusinessContext {

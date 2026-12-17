@@ -188,6 +188,16 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       AppToast.show(context, 'پایان تخفیف نمی‌تواند قبل از شروع آن باشد', success: false);
       return;
     }
+    final servicePrice = num.tryParse(FaNum.toLatin(_price.text)) ?? 0;
+    final deposit = int.tryParse(FaNum.toLatin(_depositToman.text)) ?? 0;
+    if (deposit < 0 || deposit > servicePrice) {
+      AppToast.show(context, 'پیش‌پرداخت باید بین صفر و قیمت خدمت باشد.', success: false);
+      return;
+    }
+    if (_receiptRequired && !_receiptUploadEnabled) {
+      AppToast.show(context, 'برای اجباری‌کردن رسید، ابتدا ارسال رسید را فعال کنید.', success: false);
+      return;
+    }
     setState(() => _saving = true);
     final provider = context.read<ServicesProvider>();
     final serviceId = _existing?.id ?? provider.nextId();

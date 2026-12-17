@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/utils/fa_num.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -168,7 +169,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         name: _name.text.trim(),
         slogan: _slogan.text.trim(),
         phone: _phone.text.trim(),
-        bankCardNumber: _bankCardNumber.text.replaceAll(RegExp(r'\D'), ''),
+        bankCardNumber: FaNum.toLatin(_bankCardNumber.text).replaceAll(RegExp(r'\D'), ''),
         bankCardHolder: _bankCardHolder.text.trim(),
         paymentCardEnabled: _paymentCardEnabled,
         address: _address.text.trim(),
@@ -276,7 +277,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   numericFa: true,
                   keyboardType: TextInputType.number,
                   validator: (v) {
-                    final digits = v?.replaceAll(RegExp(r'\D'), '') ?? '';
+                    final digits = FaNum.toLatin(v ?? '').replaceAll(RegExp(r'\D'), '');
                     if (digits.isEmpty) return null;
                     if (digits.length != 16) return 'شماره کارت باید ۱۶ رقم باشد';
                     if (!_validCardLuhn(digits)) return 'شماره کارت معتبر نیست';

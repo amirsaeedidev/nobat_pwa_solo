@@ -884,7 +884,7 @@ Deno.serve(async (req: Request) => {
         if (recordDelete.error) return error("receipt_delete_failed", 500);
         return json({ success: true, receipt_status: null });
       }
-      if (appointment.status === "confirmed" || appointment.status === "completed" || appointment.status === "cancelled") {
+      if (appointment.status === "completed" || appointment.status === "cancelled") {
         return error("receipt_not_editable", 409);
       }
       let receiptImage: ReceiptImage;
@@ -913,10 +913,6 @@ Deno.serve(async (req: Request) => {
       if (existing.data) {
         await client.storage.from("appointment-receipts").remove([String(existing.data.storage_path)]);
         await client.from("appointment_receipts").delete().eq("business_id", business.businessId).eq("id", existing.data.id);
-      }
-      if (appointment.status === "rejected") {
-        await client.from("appointments").update({ status: "pending", cancel_reason: null })
-          .eq("business_id", business.businessId).eq("id", appointment.id);
       }
       return json({ success: true, receipt_status: "pending" });
     }

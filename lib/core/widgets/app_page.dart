@@ -90,9 +90,7 @@ class PageScaffold extends StatelessWidget {
               hasNotification: hasNotification,
               onMenu: onMenu,
               leading: showBackButton
-                  ? CircleIconButton(
-                      icon: Icons.arrow_forward_rounded,
-                      size: 40,
+                  ? RtlBackButton(
                       onTap: () => context.canPop() ? context.pop() : context.go('/dashboard'),
                     )
                   : leading,

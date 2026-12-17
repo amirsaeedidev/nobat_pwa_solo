@@ -108,6 +108,7 @@ class AppointmentDetailsPage extends StatelessWidget {
     final pal = context.pal;
 
     final customer = context.watch<CustomersProvider>().findById(appointment.customerId);
+    final receipt = provider.receipts.where((item) => item.appointment.id == appointment.id).firstOrNull;
     final history = provider.allAppointments
         .where((a) => a.customerId == appointment.customerId && a.id != appointment.id)
         .toList()
@@ -187,6 +188,52 @@ class AppointmentDetailsPage extends StatelessWidget {
                                 ? pal.danger
                                 : pal.warning,
                       ),
+                    if (receipt != null) ...[
+                      const Divider(height: 22),
+                      Row(
+                        children: [
+                          const Icon(Icons.receipt_long_rounded, size: 18),
+                          const SizedBox(width: 7),
+                          const Expanded(child: Text('رسید پرداخت', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12))),
+                          StatusBadge(
+                            label: receipt.status == 'approved' ? 'تأیید شده' : receipt.status == 'rejected' ? 'رد شده' : 'در انتظار بررسی',
+                            color: receipt.status == 'approved' ? pal.success : receipt.status == 'rejected' ? pal.danger : pal.warning,
+                            dense: true,
+                          ),
+                        ],
+                      ),
+                      if (receipt.rejectionReason?.trim().isNotEmpty ?? false) ...[
+                        const SizedBox(height: 8),
+                        Text('علت رد: ${receipt.rejectionReason}', style: TextStyle(fontSize: 11, color: pal.danger)),
+                      ],
+                      const SizedBox(height: 10),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          builder: (dialogContext) => Dialog(
+                            insetPadding: const EdgeInsets.all(14),
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: InteractiveViewer(
+                                minScale: 0.8,
+                                maxScale: 4,
+                                child: Image.network(receipt.imageUrl, fit: BoxFit.contain),
+                              ),
+                            ),
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 220,
+                            child: Image.network(receipt.imageUrl, fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Center(child: Icon(Icons.broken_image_outlined, color: pal.textMuted))),
+                          ),
+                        ),
+                      ),
+                    ],
                     InfoRow(label: 'ثبت توسط', value: appointment.createdBy, icon: Icons.person_outline_rounded),
                     if (appointment.createdAt != null)
                       InfoRow(

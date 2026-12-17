@@ -97,7 +97,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       final extension = image.name.contains('.')
           ? image.name.split('.').last.toLowerCase()
           : 'jpg';
-      final url = await provider.uploadLogo(bytes, extension);
+      final mimeType = image.mimeType?.toLowerCase();\n      final detectedExtension = switch (mimeType) {\n        'image/png' => 'png',\n        'image/jpeg' => 'jpg',\n        'image/webp' => 'webp',\n        _ => extension,\n      };\n      final url = await provider.uploadLogo(bytes, detectedExtension);
       final current = provider.settings;
       if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
       await provider.saveBusiness(current.copyWith(logoUrl: url));
@@ -109,6 +109,24 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       AppToast.show(context, 'لوگوی مجموعه با موفقیت بارگذاری شد');
     } catch (error) {
       if (mounted) AppToast.showError(context, error, fallback: 'بارگذاری لوگو ناموفق بود');
+    } finally {
+      if (mounted) setState(() => _uploadingLogo = false);
+    }
+  }
+
+  Future<void> _deleteLogo() async {
+    final provider = context.read<BusinessSettingsProvider>();
+    final current = provider.settings;
+    if (current == null || _logoUrl.isEmpty) return;
+    setState(() => _uploadingLogo = true);
+    try {
+      await provider.saveBusiness(current.copyWith(logoUrl: ''));
+      await provider.deleteLogo(_logoUrl);
+      if (!mounted) return;
+      setState(() { _logoUrl = ''; _lastPrefilledSettings = provider.settings; });
+      AppToast.show(context, 'لوگوی مجموعه حذف شد');
+    } catch (error) {
+      if (mounted) AppToast.showError(context, error, fallback: 'حذف لوگو ناموفق بود');
     } finally {
       if (mounted) setState(() => _uploadingLogo = false);
     }

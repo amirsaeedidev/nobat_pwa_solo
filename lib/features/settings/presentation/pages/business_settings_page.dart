@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -94,20 +96,18 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       );
       if (image == null || !mounted) return;
       setState(() => _uploadingLogo = true);
-      final bytes = await image.readAsBytes();
+      final sourceBytes = await image.readAsBytes();
+      if (sourceBytes.length > 15 * 1024 * 1024) throw ArgumentError('حجم فایل ورودی لوگو بیش از حد مجاز است.');
+      final codec = await ui.instantiateImageCodec(sourceBytes, targetWidth: 512, targetHeight: 512);
+      final frame = await codec.getNextFrame();
+      final pngData = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      codec.dispose();
+      frame.image.dispose();
+      if (pngData == null) throw ArgumentError('تبدیل تصویر لوگو به PNG ناموفق بود.');
+      final bytes = pngData.buffer.asUint8List();
       if (bytes.length > 5 * 1024 * 1024) throw ArgumentError('حجم لوگو باید حداکثر ۵ مگابایت باشد.');
-      final extension = image.name.contains('.')
-          ? image.name.split('.').last.toLowerCase()
-          : 'jpg';
-      final mimeType = image.mimeType?.toLowerCase();
-      final detectedExtension = switch (mimeType) {
-        'image/png' => 'png',
-        'image/jpeg' => 'jpg',
-        'image/webp' => 'webp',
-        _ => extension,
-      };
       final previousLogoUrl = _logoUrl;
-      final url = await provider.uploadLogo(bytes, detectedExtension);
+      final url = await provider.uploadLogo(bytes, 'png');
       final current = provider.settings;
       if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
       await provider.saveBusiness(current.copyWith(logoUrl: url));

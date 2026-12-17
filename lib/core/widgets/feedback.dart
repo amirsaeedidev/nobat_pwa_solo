@@ -170,73 +170,135 @@ class OfflineDataNotice extends StatelessWidget {
   }
 }
 
-/// نمایش پیام کوتاه (SnackBar) با استایل اپلیکیشن.
+/// سیستم مرکزی پیام‌های کوتاه برنامه با ظاهر Liquid Glass و صف پیام‌ها.
+enum AppToastType { success, error, warning, info }
+
 class AppToast {
   const AppToast._();
 
-  static void show(BuildContext context, String message, {bool success = true, IconData? icon}) {
+  static const Duration defaultDuration = Duration(seconds: 3);
+  static const Duration _enterDuration = Duration(milliseconds: 420);
+  static const Duration _exitDuration = Duration(milliseconds: 300);
+
+  /// پیام سازگار با فراخوانی‌های قدیمی success/error.
+  static void show(
+    BuildContext context,
+    String message, {
+    bool success = true,
+    IconData? icon,
+    Duration duration = defaultDuration,
+  }) {
+    showMessage(
+      context,
+      message,
+      type: success ? AppToastType.success : AppToastType.error,
+      icon: icon,
+      duration: duration,
+    );
+  }
+
+  static void showSuccess(BuildContext context, String message, {Duration duration = defaultDuration}) =>
+      showMessage(context, message, type: AppToastType.success, duration: duration);
+
+  static void showErrorMessage(BuildContext context, String message, {Duration duration = defaultDuration}) =>
+      showMessage(context, message, type: AppToastType.error, duration: duration);
+
+  static void showWarning(BuildContext context, String message, {Duration duration = defaultDuration}) =>
+      showMessage(context, message, type: AppToastType.warning, duration: duration);
+
+  static void showInfo(BuildContext context, String message, {Duration duration = defaultDuration}) =>
+      showMessage(context, message, type: AppToastType.info, duration: duration);
+
+  static void showMessage(
+    BuildContext context,
+    String message, {
+    AppToastType type = AppToastType.info,
+    IconData? icon,
+    Duration duration = defaultDuration,
+  }) {
     final pal = context.pal;
-    final accent = success ? pal.success : pal.danger;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-          dismissDirection: DismissDirection.down,
-          showCloseIcon: true,
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 34),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          padding: EdgeInsets.zero,
-          content: LiquidGlassLayer(
-            settings: LiquidGlassSettings.ios27Regular(
-              brightness: Theme.of(context).brightness,
-              tintAmount: 0.88,
-            ),
-            defaultAppearance: LiquidGlassAppearance.ios27Regular(
-              brightness: Theme.of(context).brightness,
-            ),
-            child: LiquidGlass(
-              shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  // لایه نیمه‌مات روی شیشه تا متن در همه شرایط خوانا بماند.
-                  color: pal.surface.withValues(alpha: 0.52),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: accent.withValues(alpha: 0.45)),
-                ),
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon ?? (success ? Icons.check_circle_rounded : Icons.error_rounded), color: accent, size: 20),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
-                          child: Text(
-                            message,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 14, color: pal.textPrimary, fontWeight: FontWeight.w700, height: 1.65),
+    final media = MediaQuery.of(context);
+    final brightness = Theme.of(context).brightness;
+    final accent = switch (type) {
+      AppToastType.success => pal.success,
+      AppToastType.error => pal.danger,
+      AppToastType.warning => pal.warning,
+      AppToastType.info => pal.info,
+    };
+    final statusIcon = icon ?? switch (type) {
+      AppToastType.success => Icons.check_circle_rounded,
+      AppToastType.error => Icons.error_rounded,
+      AppToastType.warning => Icons.warning_amber_rounded,
+      AppToastType.info => Icons.info_rounded,
+    };
+
+    // ScaffoldMessenger خودش پیام‌ها را صف می‌کند؛ پیام تازه، پیام فعال را ناگهانی قطع نمی‌کند.
+    // Snackbar در Scaffold بالای BottomNavigationBar/کیبورد قرار می‌گیرد و با تغییر viewport جابه‌جا می‌شود.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: duration,
+        dismissDirection: DismissDirection.down,
+        margin: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        animationStyle: media.disableAnimations
+            ? AnimationStyle.noAnimation
+            : AnimationStyle(duration: _enterDuration, reverseDuration: _exitDuration),
+        content: LiquidGlassLayer(
+          settings: LiquidGlassSettings.ios27Regular(
+            brightness: brightness,
+            tintAmount: 0.88,
+          ),
+          defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: brightness),
+          child: LiquidGlass(
+            shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+            shadows: const [
+              BoxShadow(color: Color(0x22000000), blurRadius: 18, offset: Offset(0, 6)),
+            ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: pal.surface.withValues(alpha: 0.58),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: accent.withValues(alpha: 0.38)),
+              ),
+              child: Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(statusIcon, color: accent, size: 20),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: media.size.width * 0.78),
+                        child: Text(
+                          message,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: pal.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            height: 1.65,
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   /// نمایش خطا با ترجمه فارسی خوانا (بدون متن خام انگلیسی).
-  static void showError(BuildContext context, Object? error, {String? fallback}) {
-    show(context, FaError.message(error, fallback: fallback), success: false);
+  static void showError(BuildContext context, Object? error, {String? fallback, Duration duration = defaultDuration}) {
+    showMessage(context, FaError.message(error, fallback: fallback), type: AppToastType.error, duration: duration);
   }
 }
 

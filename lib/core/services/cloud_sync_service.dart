@@ -46,6 +46,7 @@ class CloudSyncService {
 
   AppDatabase? _db;
   RealtimeChannel? _channel;
+  RealtimeChannel? _publicBookingChannel;
   Timer? _debounce;
   Timer? _retry;
   bool _syncing = false;
@@ -56,7 +57,7 @@ class CloudSyncService {
   String? lastError;
   final Set<String> _dirtyTables = {};
 
-  static const _appointmentTables = {'appointments', 'appointment_services'};
+  static const _appointmentTables = {'appointments', 'appointment_services', 'appointment_receipts'};
   static const _financeTables = {'appointment_payments', 'business_expenses'};
   static const _settingsTables = {'business_settings', 'employee_working_hours', 'business_holidays'};
 
@@ -93,6 +94,8 @@ class CloudSyncService {
     _retry?.cancel();
     _channel?.unsubscribe();
     _channel = null;
+    _publicBookingChannel?.unsubscribe();
+    _publicBookingChannel = null;
     _started = false;
     if (clear) _db?.replaceCloudState(clear: true);
   }
@@ -200,6 +203,21 @@ class CloudSyncService {
       );
     }
     _channel = channel.subscribe();
+
+    // Receipt rows have a scoped SELECT RLS policy but are intentionally not
+    // in the Supabase Postgres Changes publication. The existing public
+    // booking broadcast carries only the changed table name and timestamp.
+    _publicBookingChannel = _client
+        .channel('public-booking:updates')
+        .onBroadcast(
+          event: 'data_changed',
+          callback: (payload) {
+            if (payload['table']?.toString() == 'appointment_receipts') {
+              _schedule(table: 'appointment_receipts');
+            }
+          },
+        )
+        .subscribe();
   }
 
   /// ساخت اسناد مالی تجمیعی از رسیدها برای پیشخوان/گزارش‌ها.

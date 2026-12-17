@@ -237,7 +237,7 @@ async function serviceRow(client: any, business: BusinessContext, serviceId: str
   const result = await client
     .from("services")
     .select(
-      "id, title, description, category, duration_minutes, price_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, direct_cost_toman",
+      "id, title, description, category, duration_minutes, price_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, direct_cost_toman, online_payment_enabled, card_transfer_enabled, receipt_upload_enabled, receipt_required, deposit_toman",
     )
     .eq("business_id", business.businessId)
     .eq("id", serviceId)
@@ -561,7 +561,7 @@ Deno.serve(async (req: Request) => {
       const servicesResult = await client
         .from("services")
         .select(
-          "id, title, description, category, duration_minutes, price_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, sort_order",
+          "id, title, description, category, duration_minutes, price_toman, prep_minutes, buffer_minutes, image_url, advance_days, requires_confirmation, max_per_day, sort_order, online_payment_enabled, card_transfer_enabled, receipt_upload_enabled, receipt_required, deposit_toman",
         )
         .eq("business_id", business.businessId)
         .eq("is_active", true)
@@ -693,6 +693,12 @@ Deno.serve(async (req: Request) => {
 
       const service = await serviceRow(client, business, serviceId);
       if (!service) return error("service_not_found");
+      const receiptEnabled = asBool(service.receipt_upload_enabled, false);
+      const receiptRequired = receiptEnabled && asBool(service.receipt_required, false);
+      if (receiptImage && !receiptEnabled) return error("receipt_upload_disabled", 422);
+      if (receiptRequired && !receiptImage) return error("receipt_required", 422);
+      const depositToman = Math.max(0, asInt(service.deposit_toman, 0));
+      if (depositToman > Number(availability.price_toman ?? 0)) return error("invalid_service_deposit", 422);
 
       const customer = await upsertCustomer(client, business, name, phone);
       if (!customer?.id) return error("invalid_phone");
@@ -733,7 +739,7 @@ Deno.serve(async (req: Request) => {
             employee_id: business.ownerId,
             starts_at: match.starts_at,
             ends_at: new Date(new Date(match.starts_at).getTime() + availability.duration_minutes * 60_000).toISOString(),
-            status: receiptImage || business.rules.require_confirmation ? "pending" : "confirmed",
+            status: receiptImage || receiptRequired || business.rules.require_confirmation || Boolean(service.requires_confirmation) ? "pending" : "confirmed",
             booking_source: "public_form",
             note,
             price_toman: availability.price_toman,
@@ -795,6 +801,7 @@ Deno.serve(async (req: Request) => {
         appointment: payload,
         receipt: receiptId ? { id: receiptId, status: "pending" } : null,
         requires_receipt_review: Boolean(receiptId),
+        payment: { deposit_toman: depositToman, receipt_status: receiptId ? 'pending' : null },
       });
     }
 

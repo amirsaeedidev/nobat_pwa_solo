@@ -211,6 +211,8 @@ class BusinessSettings {
     this.address = 'خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۱۲۴، طبقه ۳',
     this.postalCode = '1968913751',
     this.bankCardNumber = '',
+    this.bankCardHolder = '',
+    this.paymentCardEnabled = false,
     this.bankLogoUrl = '',
     this.latitude = 35.7448,
     this.longitude = 51.4099,
@@ -245,6 +247,8 @@ class BusinessSettings {
   final String address;
   final String postalCode;
   final String bankCardNumber;
+  final String bankCardHolder;
+  final bool paymentCardEnabled;
   final String bankLogoUrl;
   final double latitude;
   final double longitude;
@@ -291,6 +295,8 @@ class BusinessSettings {
     String? address,
     String? postalCode,
     String? bankCardNumber,
+    String? bankCardHolder,
+    bool? paymentCardEnabled,
     String? bankLogoUrl,
     double? latitude,
     double? longitude,
@@ -325,6 +331,8 @@ class BusinessSettings {
       address: address ?? this.address,
       postalCode: postalCode ?? this.postalCode,
       bankCardNumber: bankCardNumber ?? this.bankCardNumber,
+      bankCardHolder: bankCardHolder ?? this.bankCardHolder,
+      paymentCardEnabled: paymentCardEnabled ?? this.paymentCardEnabled,
       bankLogoUrl: bankLogoUrl ?? this.bankLogoUrl,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -31,106 +32,164 @@ class JalaliMonthGrid extends StatelessWidget {
     final pal = context.pal;
     final cells = provider.monthGrid(provider.anchor);
     final today = JalaliDate.today();
+    final brightness = Theme.of(context).brightness;
 
-    return Column(
-      children: [
-        Row(
-          children: [
-            for (final name in JalaliDate.weekdayShortNames)
-              Expanded(
-                child: Center(
-                  child: Text(
-                    name,
-                    style: TextStyle(fontSize: compact ? 10 : 11, color: pal.textMuted, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: cells.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            mainAxisSpacing: compact ? 5 : 7,
-            crossAxisSpacing: compact ? 5 : 7,
-            childAspectRatio: compact ? 1.05 : 0.92,
-          ),
-          itemBuilder: (context, index) {
-            final cell = cells[index];
-            final appointments = provider.appointmentsOn(cell.date)
-                .where((a) => a.status != AppointmentStatus.cancelled)
-                .toList();
-            final isSelected = cell.date.sameDay(provider.selected);
-            final isToday = cell.date.sameDay(today);
-            final isHoliday = provider.isHoliday(cell.date);
-            return GestureDetector(
-              onTap: () => onSelect(cell.date),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isSelected ? pal.primary : (cell.isCurrentMonth ? pal.surfaceAlt : Colors.transparent),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: isSelected
-                        ? pal.primary
-                        : (isToday ? pal.primary.withValues(alpha: 0.6) : pal.border.withValues(alpha: 0.6)),
-                    width: isToday && !isSelected ? 1.4 : 1,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      FaNum.ofInt(cell.date.day),
-                      style: TextStyle(
-                        fontSize: compact ? 11 : 12.5,
-                        fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
-                        color: isSelected
-                            ? Colors.white
-                            : (isHoliday
-                                ? pal.danger.withValues(alpha: 0.9)
-                                : (cell.isCurrentMonth ? pal.textPrimary : pal.textMuted.withValues(alpha: 0.5))),
+    return LiquidGlassLayer(
+      settings: LiquidGlassSettings.ios27Regular(
+        brightness: brightness,
+        tintAmount: 0.48,
+      ),
+      defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: brightness),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            decoration: BoxDecoration(
+              color: pal.surfaceAlt.withValues(alpha: 0.30),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+            ),
+            child: Row(
+              children: [
+                for (final name in JalaliDate.weekdayShortNames)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: compact ? 9.5 : 10.5,
+                          color: pal.textMuted,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    if (appointments.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final a in appointments.take(3))
-                            Container(
-                              width: 4,
-                              height: 4,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              decoration: BoxDecoration(
-                                color: isSelected ? Colors.white : a.status.color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                        ],
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 9),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: cells.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisSpacing: compact ? 5 : 7,
+              crossAxisSpacing: compact ? 5 : 7,
+              childAspectRatio: compact ? 1.05 : 0.92,
+            ),
+            itemBuilder: (context, index) {
+              final cell = cells[index];
+              final appointments = provider.appointmentsOn(cell.date)
+                  .where((a) => a.status != AppointmentStatus.cancelled)
+                  .toList();
+              final isSelected = cell.date.sameDay(provider.selected);
+              final isToday = cell.date.sameDay(today);
+              final isHoliday = provider.isHoliday(cell.date);
+              return GestureDetector(
+                onTap: () => onSelect(cell.date),
+                child: LiquidGlass(
+                  shape: const LiquidRoundedSuperellipse(borderRadius: 13),
+                  shadows: isSelected
+                      ? [
+                          BoxShadow(
+                            color: pal.primary.withValues(alpha: 0.28),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : const [],
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 190),
+                    curve: Curves.easeOutCubic,
+                    decoration: BoxDecoration(
+                      gradient: isSelected
+                          ? LinearGradient(
+                              colors: [pal.primary, pal.primaryBright],
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                            )
+                          : null,
+                      color: isSelected
+                          ? null
+                          : (isToday
+                              ? pal.primary.withValues(alpha: 0.13)
+                              : (cell.isCurrentMonth
+                                  ? pal.surfaceAlt.withValues(alpha: 0.42)
+                                  : Colors.transparent)),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.white.withValues(alpha: 0.5)
+                            : (isToday
+                                ? pal.primary.withValues(alpha: 0.68)
+                                : Colors.white.withValues(alpha: 0.22)),
+                        width: isSelected || isToday ? 1.35 : 0.8,
                       ),
-                    ],
-                  ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          FaNum.ofInt(cell.date.day),
+                          style: TextStyle(
+                            fontSize: compact ? 10.5 : 12,
+                            fontWeight: isSelected || isToday ? FontWeight.w900 : FontWeight.w600,
+                            color: isSelected
+                                ? Colors.white
+                                : (isHoliday
+                                    ? pal.danger.withValues(alpha: 0.95)
+                                    : (cell.isCurrentMonth
+                                        ? pal.textPrimary
+                                        : pal.textMuted.withValues(alpha: 0.42))),
+                          ),
+                        ),
+                        if (appointments.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (final appointment in appointments.take(3))
+                                Container(
+                                  width: 4,
+                                  height: 4,
+                                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? Colors.white : appointment.status.color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ] else if (isToday && !isSelected) ...[
+                          const SizedBox(height: 3),
+                          Container(
+                            width: 4,
+                            height: 4,
+                            decoration: BoxDecoration(color: pal.primaryBright, shape: BoxShape.circle),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _LegendDot(color: pal.success, label: 'تأیید شده'),
-            _LegendDot(color: pal.info, label: 'در انتظار'),
-            _LegendDot(color: pal.accentGlow, label: 'تکمیل شده'),
-            _LegendDot(color: pal.danger, label: 'تعطیل'),
-          ],
-        ),
-      ],
+              );
+            },
+          ),
+          const SizedBox(height: 11),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _LegendDot(color: pal.success, label: 'تأیید شده'),
+              _LegendDot(color: pal.info, label: 'در انتظار'),
+              _LegendDot(color: pal.accentGlow, label: 'تکمیل شده'),
+              _LegendDot(color: pal.danger, label: 'تعطیل'),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

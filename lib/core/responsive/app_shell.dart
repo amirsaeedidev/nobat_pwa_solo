@@ -159,7 +159,7 @@ class MobileBottomNav extends StatelessWidget {
     final moreMutedText = pal.id == 'pastel_pink' ? const Color(0xFF9B3B62) : pal.textMuted;
     if (slot == 2) return const SizedBox.shrink();
     if (slot == 4 && destinations.length > 4) {
-      final selected = currentIndex >= 2;
+      final selected = currentIndex >= 3;
       return InkWell(
         onTap: () => showModalBottomSheet<void>(
           context: context,
@@ -231,13 +231,13 @@ class MobileBottomNav extends StatelessWidget {
                         Flexible(
                           child: ListView.separated(
                             shrinkWrap: true,
-                            itemCount: destinations.length - 2,
+                            itemCount: destinations.length - 3,
                             separatorBuilder: (_, __) => Divider(
                               height: 1,
                               color: pal.border.withValues(alpha: 0.55),
                             ),
                             itemBuilder: (context, index) {
-                              final destinationIndex = index + 2;
+                              final destinationIndex = index + 3;
                               final destination = destinations[destinationIndex];
                               final isSelected = currentIndex == destinationIndex;
                               return Material(
@@ -720,6 +720,8 @@ List<List> _navIcon(NavDestination destination) {
       return HugeIcons.strokeRoundedCalendarCheckIn01;
     case '/appointments/receipts':
       return HugeIcons.strokeRoundedMoneyReceive02;
+    case '/calendar':
+      return HugeIcons.strokeRoundedCalendarCheckIn01;
     case '/customers':
       return HugeIcons.strokeRoundedUser;
     case '/services':

@@ -24,6 +24,7 @@ void main() {
       expect(db.canOpenRoute('/settings/business'), isTrue);
       expect(db.canOpenRoute('/reports'), isTrue);
       expect(db.canOpenNavigation('/customers'), isTrue);
+      expect(db.canOpenNavigation('/calendar'), isTrue);
     });
 
     test('مسیرهای حذف‌شده پرسنلی دیگر قابل باز شدن نیستند', () {

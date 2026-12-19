@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../app/theme/app_palette.dart';
+
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_buttons.dart';

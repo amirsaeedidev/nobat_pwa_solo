@@ -28,6 +28,7 @@ class SmsTemplatesPage extends StatelessWidget {
       subtitle: 'ویرایش متن‌ها و افزودن متغیرهای پویا',
       icon: Icons.article_rounded,
       showBackButton: true,
+      bottomContentPadding: 104,
       actions: [
         SoftButton(label: 'الگوهای پنل', icon: Icons.rule_folder_outlined, onTap: () => _manageProviderBodies(context)),
         SoftButton(label: 'تنظیمات پنل', icon: Icons.settings_rounded, onTap: () => context.push('/sms/settings')),

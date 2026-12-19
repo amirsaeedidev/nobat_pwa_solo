@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -53,6 +55,8 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
   bool _receiptRequired = false;
   bool _saving = false;
   bool _uploadingImage = false;
+  double _imageUploadProgress = 0;
+  Timer? _imageUploadProgressTimer;
   bool _prefilled = false;
   Service? _existing;
 
@@ -107,6 +111,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
     _maxPerDay.dispose();
     _advanceDays.dispose();
     _depositToman.dispose();
+    _imageUploadProgressTimer?.cancel();
     super.dispose();
   }
 
@@ -117,14 +122,36 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       AppToast.show(context, 'برای بارگذاری تصویر باید به سامانه ابری متصل باشید.', success: false);
       return;
     }
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1600,
-      imageQuality: 85,
-    );
-    if (picked == null) return;
-    setState(() => _uploadingImage = true);
+
     try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+
+      setState(() {
+        _uploadingImage = true;
+        _imageUploadProgress = 0.04;
+      });
+      _imageUploadProgressTimer?.cancel();
+      _imageUploadProgressTimer = Timer.periodic(
+        const Duration(milliseconds: 120),
+        (timer) {
+          if (!mounted || !_uploadingImage) {
+            timer.cancel();
+            return;
+          }
+          if (_imageUploadProgress < 0.88) {
+            setState(() {
+              _imageUploadProgress =
+                  (_imageUploadProgress + 0.035).clamp(0.0, 0.88);
+            });
+          }
+        },
+      );
+
       final businessId = await SupabaseEmployeeTenantScope(client).businessId;
       final bytes = await picked.readAsBytes();
       final mimeType = picked.mimeType?.toLowerCase();
@@ -145,6 +172,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
       if (bytes.isEmpty || bytes.length > 5 * 1024 * 1024) {
         throw ArgumentError('حجم تصویر باید کمتر از ۵ مگابایت باشد.');
       }
+
       final contentType = switch (extension) {
         'png' => 'image/png',
         'jpg' || 'jpeg' => 'image/jpeg',
@@ -158,13 +186,174 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
           );
       final url = client.storage.from('service-images').getPublicUrl(path);
       if (!mounted) return;
-      setState(() => _imageUrl.text = url);
+
+      setState(() {
+        _imageUrl.text = url;
+        _imageUploadProgress = 1;
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 220));
       AppToast.show(context, 'تصویر خدمت با موفقیت بارگذاری شد');
     } catch (error) {
-      if (mounted) AppToast.showError(context, error, fallback: 'بارگذاری تصویر ممکن نشد');
+      if (mounted) {
+        AppToast.showError(context, error, fallback: 'بارگذاری تصویر ممکن نشد');
+      }
     } finally {
-      if (mounted) setState(() => _uploadingImage = false);
+      _imageUploadProgressTimer?.cancel();
+      _imageUploadProgressTimer = null;
+      if (mounted) {
+        setState(() {
+          _uploadingImage = false;
+          _imageUploadProgress = 0;
+        });
+      }
     }
+  }
+
+  Widget _buildServiceImageUploader(BuildContext context) {
+    final pal = context.pal;
+    final imageUrl = _imageUrl.text.trim();
+    final hasImage = imageUrl.isNotEmpty;
+
+    Widget preview;
+    if (!hasImage) {
+      preview = const SizedBox.shrink();
+    } else if (imageUrl.startsWith('http')) {
+      preview = Image.network(
+        imageUrl,
+        width: double.infinity,
+        height: 156,
+        fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          final loaded = wasSynchronouslyLoaded || frame != null;
+          return AnimatedOpacity(
+            opacity: loaded ? 1 : 0,
+            duration: const Duration(milliseconds: 480),
+            curve: Curves.easeOutCubic,
+            child: child,
+          );
+        },
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    } else {
+      preview = Image.asset(
+        imageUrl,
+        width: double.infinity,
+        height: 156,
+        fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          final loaded = wasSynchronouslyLoaded || frame != null;
+          return AnimatedOpacity(
+            opacity: loaded ? 1 : 0,
+            duration: const Duration(milliseconds: 480),
+            curve: Curves.easeOutCubic,
+            child: child,
+          );
+        },
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'تصویر خدمت',
+          style: TextStyle(
+            color: pal.textPrimary,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: _uploadingImage || _saving ? null : _pickAndUploadImage,
+            borderRadius: BorderRadius.circular(14),
+            child: Ink(
+              height: 50,
+              decoration: BoxDecoration(
+                color: pal.surfaceAlt,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: pal.borderStrong),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: 0,
+                        end: _uploadingImage ? _imageUploadProgress : 0,
+                      ),
+                      duration: const Duration(milliseconds: 150),
+                      curve: Curves.easeOut,
+                      builder: (context, progress, child) {
+                        return Align(
+                          alignment: Alignment.centerRight,
+                          child: FractionallySizedBox(
+                            widthFactor: progress,
+                            heightFactor: 1,
+                            alignment: Alignment.centerRight,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.centerRight,
+                                  end: Alignment.centerLeft,
+                                  colors: [
+                                    pal.primary,
+                                    pal.primaryBright,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _uploadingImage
+                                ? Icons.cloud_upload_rounded
+                                : Icons.add_photo_alternate_outlined,
+                            size: 19,
+                            color: _uploadingImage ? Colors.white : pal.textPrimary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            _uploadingImage ? 'در حال بارگذاری تصویر...' : 'آپلود تصویر',
+                            style: TextStyle(
+                              color: _uploadingImage ? Colors.white : pal.textPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (hasImage) ...[
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: double.infinity,
+              height: 156,
+              child: preview,
+            ),
+          ),
+        ],
+      ],
+    );
   }
 
   Future<void> _deleteStoredImage(String url) async {
@@ -325,50 +514,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: AppTextField(
-                              controller: _imageUrl,
-                              label: 'تصویر خدمت (نشانی تصویر)',
-                              hint: 'پس از بارگذاری خودکار پر می‌شود',
-                              icon: Icons.image_outlined,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: SolidButton(
-                              label: _uploadingImage ? 'در حال بارگذاری…' : 'بارگذاری تصویر',
-                              icon: Icons.cloud_upload_outlined,
-                              height: 48,
-                              outlined: true,
-                              loading: _uploadingImage,
-                              onPressed: _uploadingImage ? null : _pickAndUploadImage,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (_imageUrl.text.trim().isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: _imageUrl.text.trim().startsWith('http')
-                              ? Image.network(_imageUrl.text.trim(), height: 150, width: double.infinity, fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox.shrink())
-                              : Image.asset(_imageUrl.text.trim(), height: 150, width: double.infinity, fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: _uploadingImage || _saving ? null : () => setState(() => _imageUrl.clear()),
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            label: const Text('حذف تصویر از خدمت'),
-                          ),
-                        ),
-                      ],
+                      _buildServiceImageUploader(context),
                       const SizedBox(height: 12),
                       AppTextField(
                         controller: _discountPrice,

@@ -289,40 +289,75 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
             AppCard(child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(child: Column(children: [
-                  Container(
-                    width: 104,
-                    height: 104,
-                    decoration: BoxDecoration(
-                      color: pal.surfaceAlt,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: pal.border),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SoftButton(
+                            label: _uploadingLogo
+                                ? 'در حال بارگذاری...'
+                                : _pendingLogoBytes != null
+                                    ? 'انتخاب لوگوی دیگر'
+                                    : 'انتخاب لوگو',
+                            icon: Icons.upload_rounded,
+                            onTap: _uploadingLogo || provider.settings == null
+                                ? null
+                                : _pickLogo,
+                          ),
+                          if (_pendingLogoBytes != null) ...[
+                            const SizedBox(height: 8),
+                            SoftButton(
+                              label: _uploadingLogo ? 'در حال ذخیره...' : 'ذخیره لوگو',
+                              icon: Icons.save_rounded,
+                              onTap: _uploadingLogo ? null : _saveLogo,
+                            ),
+                          ],
+                          if (_logoUrl.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            SoftButton(
+                              label: 'حذف لوگو',
+                              icon: Icons.delete_outline_rounded,
+                              onTap: _uploadingLogo ? null : _deleteLogo,
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: _pendingLogoBytes != null
-                        ? Image.memory(_pendingLogoBytes!, fit: BoxFit.contain)
-                        : _logoUrl.isEmpty
-                            ? Icon(Icons.storefront_rounded, size: 42, color: pal.textMuted)
-                            : Image.network(_logoUrl, fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, size: 40, color: pal.textMuted)),
-                  ),
-                  const SizedBox(height: 10),
-                  SoftButton(
-                    label: _uploadingLogo ? 'در حال بارگذاری...' : _pendingLogoBytes != null ? 'انتخاب لوگوی دیگر' : 'انتخاب لوگو',
-                    icon: Icons.upload_rounded,
-                    onTap: _uploadingLogo || provider.settings == null ? null : _pickLogo,
-                  ),
-                  if (_pendingLogoBytes != null) ...[
-                    const SizedBox(height: 8),
-                    SoftButton(label: _uploadingLogo ? 'در حال ذخیره...' : 'ذخیره لوگو', icon: Icons.save_rounded, onTap: _uploadingLogo ? null : _saveLogo),
+                    const SizedBox(width: 16),
+                    Container(
+                      width: 112,
+                      height: 112,
+                      decoration: BoxDecoration(
+                        color: pal.surfaceAlt,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: pal.border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _pendingLogoBytes != null
+                          ? Image.memory(_pendingLogoBytes!, fit: BoxFit.contain)
+                          : _logoUrl.isEmpty
+                              ? Icon(Icons.storefront_rounded, size: 42, color: pal.textMuted)
+                              : Image.network(
+                                  _logoUrl,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.broken_image_outlined,
+                                    size: 40,
+                                    color: pal.textMuted,
+                                  ),
+                                ),
+                    ),
                   ],
-                  if (_logoUrl.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    SoftButton(label: 'حذف لوگو', icon: Icons.delete_outline_rounded, onTap: _uploadingLogo ? null : _deleteLogo),
-                  ],
-                  Text('PNG، JPG یا WEBP · حداکثر ۵ مگابایت · تصویر به ۵۱۲ پیکسل بهینه می‌شود',
-                    style: TextStyle(fontSize: 10, color: pal.textMuted)),
-                ])),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'PNG، JPG یا WEBP · حداکثر ۵ مگابایت · تصویر به ۵۱۲ پیکسل بهینه می‌شود',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 10, color: pal.textMuted),
+                ),
                 const SizedBox(height: 18),
                 AppTextField(
                   controller: _name,

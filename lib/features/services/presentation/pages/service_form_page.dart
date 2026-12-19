@@ -146,7 +146,7 @@ class _ServiceFormPageState extends State<ServiceFormPage> {
           if (_imageUploadProgress < 0.88) {
             setState(() {
               _imageUploadProgress =
-                  (_imageUploadProgress + 0.035).clamp(0.0, 0.88);
+                  (_imageUploadProgress + 0.035).clamp(0.0, 0.88).toDouble();
             });
           }
         },

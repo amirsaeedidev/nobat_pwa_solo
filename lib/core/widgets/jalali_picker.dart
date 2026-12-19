@@ -112,7 +112,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
                   IconButton(
                     tooltip: 'ماه قبل',
                     onPressed: canGoPrevious ? () => setState(() => _visible = previousMonth) : null,
-                    icon: Icon(Icons.chevron_right_rounded, color: canGoPrevious ? pal.textSecondary : pal.textMuted),
+                    icon: Icon(Icons.chevron_left_rounded, color: canGoPrevious ? pal.textSecondary : pal.textMuted),
                   ),
                   Expanded(
                     child: Column(
@@ -133,7 +133,7 @@ class _JalaliPickerBodyState extends State<_JalaliPickerBody> {
                   IconButton(
                     tooltip: 'ماه بعد',
                     onPressed: canGoNext ? () => setState(() => _visible = nextMonth) : null,
-                    icon: Icon(Icons.chevron_left_rounded, color: canGoNext ? pal.textSecondary : pal.textMuted),
+                    icon: Icon(Icons.chevron_right_rounded, color: canGoNext ? pal.textSecondary : pal.textMuted),
                   ),
                 ],
               ),

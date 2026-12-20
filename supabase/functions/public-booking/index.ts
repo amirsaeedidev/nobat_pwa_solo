@@ -804,6 +804,35 @@ Deno.serve(async (req: Request) => {
         receiptId = String(receiptInsert.data.id);
       }
 
+      // Notify the manager immediately after the customer booking and any receipt
+      // review record have been persisted. SMS failure must never roll back a
+      // valid booking or block the customer's confirmation page.
+      try {
+        const projectUrl = Deno.env.get("SUPABASE_URL") ?? "";
+        const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+        if (projectUrl && serviceRoleKey) {
+          const smsResponse = await fetch(`${projectUrl.replace(/\\/$/, "")}/functions/v1/sms-reminders`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${serviceRoleKey}`,
+            },
+            body: JSON.stringify({
+              action: "booking-created",
+              business_id: business.businessId,
+              appointment_id: appointmentId,
+            }),
+            redirect: "error",
+            signal: AbortSignal.timeout(12_000),
+          });
+          if (!smsResponse.ok) {
+            console.error("public-booking admin SMS request failed", smsResponse.status);
+          }
+        }
+      } catch (smsError) {
+        console.error("public-booking admin SMS dispatch failed", smsError);
+      }
+
       const payload = await loadAppointmentPayload(client, appointmentId);
       return json({
         appointment: payload,

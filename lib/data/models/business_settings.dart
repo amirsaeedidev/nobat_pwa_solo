@@ -240,6 +240,7 @@ class BusinessSettings {
     this.workSchedules = const {},
     this.scheduleExceptions = const [],
     this.cloudflareTurnstileEnabled = true,
+    this.floatingCallButtonEnabled = true,
   });
 
   final String name;
@@ -282,6 +283,7 @@ class BusinessSettings {
   /// محدودیت‌های تاریخ‌دار؛ کلید تاریخ به قالب yyyy-MM-dd میلادی است.
   final List<ScheduleException> scheduleExceptions;
   final bool cloudflareTurnstileEnabled;
+  final bool floatingCallButtonEnabled;
 
   final SmsProviderSettings smsProvider;
   final NotificationSettings notifications;
@@ -323,6 +325,7 @@ class BusinessSettings {
     Map<int, List<Shift>>? workSchedules,
     List<ScheduleException>? scheduleExceptions,
     bool? cloudflareTurnstileEnabled,
+    bool? floatingCallButtonEnabled,
     SmsProviderSettings? smsProvider,
     NotificationSettings? notifications,
     BookingRules? bookingRules,
@@ -360,6 +363,7 @@ class BusinessSettings {
       workSchedules: workSchedules ?? this.workSchedules,
       scheduleExceptions: scheduleExceptions ?? this.scheduleExceptions,
       cloudflareTurnstileEnabled: cloudflareTurnstileEnabled ?? this.cloudflareTurnstileEnabled,
+      floatingCallButtonEnabled: floatingCallButtonEnabled ?? this.floatingCallButtonEnabled,
       smsProvider: smsProvider ?? this.smsProvider,
       notifications: notifications ?? this.notifications,
       bookingRules: bookingRules ?? this.bookingRules,

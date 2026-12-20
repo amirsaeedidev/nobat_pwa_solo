@@ -117,7 +117,7 @@ class SmsTemplatesPage extends StatelessWidget {
                               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: pal.textPrimary),
                             ),
                             Text(
-                              template.isEnabled ? 'فعال' : 'غیرفعال',
+                              '${template.isEnabled ? 'فعال' : 'غیرفعال'}${template.hasPattern ? ' • BodyID: ${FaNum.convert(template.patternCode!)}' : ' • BodyID ثبت نشده'}',
                               style: TextStyle(
                                 fontSize: 10,
                                 color: template.isEnabled ? pal.success : pal.textMuted,
@@ -193,6 +193,7 @@ class SmsTemplatesPage extends StatelessWidget {
 
   Future<void> _editTemplate(BuildContext context, SmsTemplate template) async {
     final bodyController = TextEditingController(text: template.body);
+    final bodyIdController = TextEditingController(text: template.patternCode ?? '');
     final sms = context.read<SmsProvider>();
     final result = await showAppSheet<bool>(
       context,
@@ -209,7 +210,14 @@ class SmsTemplatesPage extends StatelessWidget {
                 controller: bodyController,
                 label: 'متن پیامک',
                 maxLines: 5,
-                helper: 'متن را ویرایش کنید و متغیرها را با آکولاد وارد کنید؛ مثل {نام مشتری}.',
+                helper: 'متن را ویرایش کنید و متغیرها را با آکولاد وارد کنید؛ مثل {نام مشتری}. نام مجموعه را می‌توانید مستقیم در متن بنویسید.',
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                controller: bodyIdController,
+                label: 'BodyID الگوی تأییدشده در پنل ملی‌پیامک',
+                keyboardType: TextInputType.number,
+                helper: 'شناسه پترن ثبت‌شده در پنل را وارد کنید؛ برای ارسال خدماتی لازم است.',
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -294,12 +302,14 @@ class SmsTemplatesPage extends StatelessWidget {
       await sms.saveTemplate(
         template.copyWith(
           body: body,
+          patternCode: bodyIdController.text.trim().isEmpty ? null : bodyIdController.text.trim(),
           patternVariables: _orderedVariablesFor(body),
         ),
       );
       if (context.mounted) AppToast.show(context, 'قالب پیامک ذخیره شد');
     }
     bodyController.dispose();
+    bodyIdController.dispose();
   }
 
   /// متن قابل ثبت در پنل را با متغیرهای عددی {0}، {1} و ... می‌سازد.

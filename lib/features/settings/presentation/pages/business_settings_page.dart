@@ -49,6 +49,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   bool _uploadingLogo = false;
   bool _uploadingBankLogo = false;
   bool _savingTurnstile = false;
+  bool _savingCallButton = false;
   String _logoUrl = '';
   Uint8List? _pendingLogoBytes;
   String _bankLogoUrl = '';
@@ -238,6 +239,20 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       }
     } finally {
       if (mounted) setState(() => _savingTurnstile = false);
+    }
+  }
+
+  Future<void> _updateFloatingCallButton(bool enabled) async {
+    setState(() => _savingCallButton = true);
+    try {
+      await context.read<SettingsProvider>().updateFloatingCallButton(enabled);
+      if (mounted) AppToast.show(context, enabled
+          ? 'دکمه تماس در فرم رزرو فعال شد.'
+          : 'دکمه تماس در فرم رزرو غیرفعال شد.');
+    } catch (error) {
+      if (mounted) AppToast.showError(context, error, fallback: 'ذخیره وضعیت دکمه تماس ناموفق بود');
+    } finally {
+      if (mounted) setState(() => _savingCallButton = false);
     }
   }
 
@@ -490,6 +505,15 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   subtitle: const Text('اعمال روی فرم رزرو عمومی'),
                   value: context.watch<SettingsProvider>().settings?.cloudflareTurnstileEnabled ?? true,
                   onChanged: _savingTurnstile ? null : _updateTurnstile,
+                ),
+                const Divider(height: 8),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(Icons.call_rounded, color: pal.primaryBright),
+                  title: const Text('دکمه تماس شناور'),
+                  subtitle: const Text('نمایش یا مخفی‌کردن دکمه تماس در فرم رزرو عمومی'),
+                  value: context.watch<SettingsProvider>().settings?.floatingCallButtonEnabled ?? true,
+                  onChanged: _savingCallButton ? null : _updateFloatingCallButton,
                 ),
               ],
             )),

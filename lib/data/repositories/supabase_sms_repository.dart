@@ -83,6 +83,7 @@ class SupabaseSmsRepository implements SmsRepository {
         'cancellation_enabled': settings.cancellationEnabled,
         'reschedule_enabled': settings.rescheduleEnabled,
         'reminder_hours': settings.reminderHours,
+        'admin_reminder_hours': settings.adminReminderHours,
       };
 
   Future<void> _saveOperations(Map<String, dynamic> payload) async {
@@ -184,6 +185,46 @@ class SupabaseSmsRepository implements SmsRepository {
         .eq('business_id', businessId)
         .order('sort_order', ascending: true);
     return rows.map((row) => _mapTemplate(Map<String, dynamic>.from(row))).toList(growable: false);
+  }
+
+  @override
+  Future<NotificationSettings> fetchNotifications() async {
+    final businessId = await _businessId;
+    final row = await _client
+        .from('business_settings')
+        .select('settings')
+        .eq('business_id', businessId)
+        .maybeSingle();
+    final rawSettings = row?['settings'];
+    final root = rawSettings is Map
+        ? Map<String, dynamic>.from(rawSettings)
+        : <String, dynamic>{};
+    final rawNotifications = root['notifications'];
+    final data = rawNotifications is Map
+        ? Map<String, dynamic>.from(rawNotifications)
+        : <String, dynamic>{};
+
+    List<int> parseHours(String key) {
+      final values = data[key];
+      if (values is! List) return const [];
+      final parsed = values
+          .map((value) => value is num ? value.toInt() : int.tryParse(value.toString()) ?? 0)
+          .where((value) => value > 0 && value <= 720)
+          .toSet()
+          .toList()
+        ..sort();
+      return parsed;
+    }
+
+    final customerHours = parseHours('reminder_hours');
+    return NotificationSettings(
+      confirmationEnabled: data['confirmation_enabled'] != false,
+      reminderEnabled: data['reminder_enabled'] != false,
+      cancellationEnabled: data['cancellation_enabled'] != false,
+      rescheduleEnabled: data['reschedule_enabled'] != false,
+      reminderHours: customerHours.isEmpty ? const [24, 2] : customerHours,
+      adminReminderHours: parseHours('admin_reminder_hours'),
+    );
   }
 
   @override

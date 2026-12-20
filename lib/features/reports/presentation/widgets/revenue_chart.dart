@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/widgets/app_chart.dart';
@@ -61,11 +62,12 @@ class RevenueLineChart extends StatelessWidget {
 
 /// Status donut uses the same semantic status colors in every app theme.
 class StatusDonut extends StatelessWidget {
-  const StatusDonut({super.key, required this.counts, this.size = 150, this.centerLabel = 'نوبت', this.onSegmentTap});
+  const StatusDonut({super.key, required this.counts, this.size = 150, this.centerLabel = 'نوبت', this.onSegmentTap, this.useGlassLegend = false});
   final Map<String, int> counts;
   final double size;
   final String centerLabel;
   final ValueChanged<String>? onSegmentTap;
+  final bool useGlassLegend;
 
   Color _statusColor(String label, AppPalette palette) {
     if (label.contains('انتظار')) return const Color(0xFFF59E0B);
@@ -79,58 +81,89 @@ class StatusDonut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.pal;
-    // A fixed width keeps the chart renderer away from unbounded Row
-    // constraints; otherwise it would fall back to the screen width and
-    // overflow its siblings.
+    final legend = Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 10,
+      runSpacing: 7,
+      children: [
+        for (final entry in counts.entries)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: _statusColor(entry.key, palette),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(entry.key, style: TextStyle(fontSize: 10, color: palette.textSecondary)),
+              const SizedBox(width: 4),
+              Text(entry.value.toString(),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: palette.textPrimary)),
+            ],
+          ),
+      ],
+    );
+    final chart = TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 820),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, (1 - progress) * 26),
+          child: child,
+        ),
+      ),
+      child: SizedBox(
+        width: size,
+        child: AppChart(
+          type: AppChartType.donut,
+          height: size,
+          centerLabel: centerLabel,
+          points: [
+            for (final entry in counts.entries)
+              AppChartPoint(label: entry.key, value: entry.value, color: _statusColor(entry.key, palette)),
+          ],
+          showLegend: false,
+          onPointTap: (label, series, value) => onSegmentTap?.call(label),
+        ),
+      ),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: size,
-          child: AppChart(
-        type: AppChartType.donut,
-        height: size,
-        centerLabel: centerLabel,
-        points: [
-          for (final entry in counts.entries)
-            AppChartPoint(label: entry.key, value: entry.value, color: _statusColor(entry.key, palette)),
-        ],
-        showLegend: false,
-            onPointTap: (label, series, value) => onSegmentTap?.call(label),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 10,
-          runSpacing: 6,
-          children: [
-            for (final entry in counts.entries)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: _statusColor(entry.key, palette),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    entry.key,
-                    style: TextStyle(fontSize: 9, color: palette.textSecondary),
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    entry.value.toString(),
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: palette.textPrimary),
-                  ),
-                ],
+        if (useGlassLegend) ...[
+          LiquidGlassLayer(
+            settings: LiquidGlassSettings.ios27Regular(
+              brightness: Theme.of(context).brightness,
+              tintAmount: 0.3,
+            ),
+            child: LiquidGlass(
+              shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                decoration: BoxDecoration(
+                  color: palette.primary.withValues(alpha: 0.055),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
+                ),
+                child: legend,
               ),
-          ],
-        ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ClipRect(child: chart),
+        ] else ...[
+          chart,
+          const SizedBox(height: 8),
+          legend,
+        ],
       ],
     );
   }

@@ -119,6 +119,18 @@ class SettingsProvider extends DbBoundProvider {
     notifyListeners();
   }
 
+  Future<void> updateFloatingCallButton(bool enabled) async {
+    final current = _settings;
+    if (current == null) throw StateError('تنظیمات مجموعه از Supabase بارگذاری نشده است.');
+    await _repository.saveOperations(
+      current.copyWith(floatingCallButtonEnabled: enabled),
+      logTitle: 'تغییر وضعیت دکمه تماس فرم رزرو',
+      logDescription: enabled ? 'دکمه تماس شناور فعال شد.' : 'دکمه تماس شناور غیرفعال شد.',
+    );
+    _settings = await _repository.fetchSettings();
+    notifyListeners();
+  }
+
   Future<void> updateRules(BookingRules rules) async {
     final current = _settings;
     if (current == null) return;

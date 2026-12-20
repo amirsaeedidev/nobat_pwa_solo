@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../providers/settings_provider.dart';
+import '../providers/business_settings_provider.dart';
 
 /// Location, map, address and routing settings for the business.
 class LocationSettingsPage extends StatefulWidget {
@@ -85,6 +86,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
         logTitle: 'تغییر تصویر لوکیشن',
         logDescription: 'تصویر موقعیت مجموعه بارگذاری شد.',
       );
+      await context.read<BusinessSettingsProvider>().load();
       if (!mounted) return;
       setState(() => _locationImageUrl = url);
       AppToast.show(context, 'تصویر لوکیشن با موفقیت بارگذاری شد');
@@ -148,7 +150,8 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
         logTitle: 'تغییر موقعیت و مسیریاب‌های مجموعه',
         logDescription: 'آدرس، مختصات و سرویس‌های مسیریابی مجموعه به‌روزرسانی شد.',
       );
-      if (mounted) AppToast.show(context, 'مختصات ذخیره شد');
+      await context.read<BusinessSettingsProvider>().load();
+      if (mounted) AppToast.show(context, 'موقعیت و مسیریاب‌ها ذخیره شدند');
     } catch (error) {
       if (mounted) AppToast.showError(context, error, fallback: 'ذخیره مختصات ناموفق بود');
     } finally {

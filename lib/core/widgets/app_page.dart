@@ -131,6 +131,7 @@ class PageScaffold extends StatelessWidget {
                                           HugeIconCircleButton(
                                             icon: HugeIcons.strokeRoundedSearch01,
                                             size: 40,
+                                            iconSize: 16,
                                             tooltip: 'جست‌وجوی سراسری',
                                             onTap: () => context.push('/search'),
                                             borderless: true,
@@ -171,6 +172,7 @@ class PageScaffold extends StatelessWidget {
                                           HugeIconCircleButton(
                                             icon: HugeIcons.strokeRoundedSearch01,
                                             size: 40,
+                                            iconSize: 16,
                                             tooltip: 'جست‌وجوی سراسری',
                                             onTap: () => context.push('/search'),
                                             borderless: true,

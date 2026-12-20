@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../providers/business_settings_provider.dart';
+import '../providers/settings_provider.dart';
 
 /// Minimal business identity profile: name, logo, slogan, phone, address and Instagram.
 class BusinessSettingsPage extends StatefulWidget {
@@ -42,13 +43,12 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   final _bankCardNumber = TextEditingController();
   final _bankCardHolder = TextEditingController();
   bool _paymentCardEnabled = false;
-  final Map<String, bool> _navigationServices = {'google_maps': true, 'waze': true, 'snapp': true, 'tapsi': true, 'balad': true, 'neshan': true};
-  final _address = TextEditingController();
   final _instagram = TextEditingController();
 
   bool _saving = false;
   bool _uploadingLogo = false;
   bool _uploadingBankLogo = false;
+  bool _savingTurnstile = false;
   String _logoUrl = '';
   Uint8List? _pendingLogoBytes;
   String _bankLogoUrl = '';
@@ -68,11 +68,9 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _bankCardNumber.text = settings.bankCardNumber;
     _bankCardHolder.text = settings.bankCardHolder;
     _paymentCardEnabled = settings.paymentCardEnabled;
-    _address.text = settings.address;
     _instagram.text = settings.instagram;
     _logoUrl = settings.logoUrl;
     _bankLogoUrl = settings.bankLogoUrl;
-    _navigationServices.addAll(settings.navigationServices);
   }
 
   @override
@@ -82,7 +80,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _phone.dispose();
     _bankCardNumber.dispose();
     _bankCardHolder.dispose();
-    _address.dispose();
     _instagram.dispose();
     super.dispose();
   }
@@ -222,6 +219,24 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     }
   }
 
+  Future<void> _updateTurnstile(bool enabled) async {
+    setState(() => _savingTurnstile = true);
+    try {
+      await context.read<SettingsProvider>().updateCloudflareTurnstile(enabled);
+      if (mounted) {
+        AppToast.show(context, enabled
+            ? 'تأیید ضدربات فعال شد.'
+            : 'تأیید ضدربات غیرفعال شد.');
+      }
+    } catch (error) {
+      if (mounted) {
+        AppToast.showError(context, error, fallback: 'ذخیره تنظیم ضدربات ناموفق بود');
+      }
+    } finally {
+      if (mounted) setState(() => _savingTurnstile = false);
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<BusinessSettingsProvider>();
@@ -239,8 +254,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         bankCardNumber: FaNum.toLatin(_bankCardNumber.text).replaceAll(RegExp(r'\D'), ''),
         bankCardHolder: _bankCardHolder.text.trim(),
         paymentCardEnabled: _paymentCardEnabled,
-        address: _address.text.trim(),
-        navigationServices: Map<String, bool>.from(_navigationServices),
         instagram: _instagram.text.trim(),
         logoUrl: _logoUrl,
         logoText: _name.text.trim().isEmpty
@@ -443,35 +456,10 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                AppTextField(controller: _address, label: 'آدرس', icon: Icons.location_on_outlined, maxLines: 3),
+
               ],
             )),
             const SizedBox(height: 12),
-            AppCard(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SectionHeader(title: 'مسیریابی و سرویس‌های نقشه'),
-                const SizedBox(height: 6),
-                Text('هر سرویس را مستقل فعال کنید. فقط گزینه‌های فعال در فرم عمومی نمایش داده می‌شوند.',
-                  style: TextStyle(fontSize: 11, height: 1.6, color: pal.textMuted)),
-                for (final item in const [
-                  ('google_maps', 'Google Maps', Icons.map_outlined),
-                  ('waze', 'Waze', Icons.navigation_rounded),
-                  ('snapp', 'اسنپ', Icons.local_taxi_rounded),
-                  ('tapsi', 'تپسی', Icons.local_taxi_outlined),
-                  ('balad', 'بلد', Icons.location_on_outlined),
-                  ('neshan', 'نشان', Icons.explore_outlined),
-                ])
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(item.$2),
-                    secondary: Icon(item.$3, color: pal.primary),
-                    value: _navigationServices[item.$1] ?? true,
-                    onChanged: (value) => setState(() => _navigationServices[item.$1] = value),
-                  ),
-              ],
-            )),
             const SizedBox(height: 12),
             AppCard(child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -479,6 +467,26 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                 const SectionHeader(title: 'شبکه اجتماعی'),
                 const SizedBox(height: 12),
                 AppTextField(controller: _instagram, label: 'اینستاگرام', icon: Icons.camera_alt_outlined),
+              ],
+            )),
+            const SizedBox(height: 12),
+            AppCard(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionHeader(title: 'امنیت فرم رزرو'),
+                const SizedBox(height: 6),
+                Text(
+                  'برای جلوگیری از ثبت رزروهای خودکار و رباتی، تأیید Cloudflare را روشن یا خاموش کنید.',
+                  style: TextStyle(fontSize: 11, height: 1.6, color: pal.textMuted),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(Icons.shield_outlined, color: pal.primaryBright),
+                  title: const Text('تأیید ضدربات Cloudflare'),
+                  subtitle: const Text('اعمال روی فرم رزرو عمومی'),
+                  value: context.watch<SettingsProvider>().settings?.cloudflareTurnstileEnabled ?? true,
+                  onChanged: _savingTurnstile ? null : _updateTurnstile,
+                ),
               ],
             )),
             const SizedBox(height: 14),

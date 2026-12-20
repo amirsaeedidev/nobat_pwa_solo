@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -182,7 +183,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
     return PageScaffold(
       title: 'جست‌وجوی سراسری',
       subtitle: 'جست‌وجو در اطلاعات و سوابق DateTime',
-      icon: Icons.search_rounded,
+      hugeIcon: HugeIcons.strokeRoundedSearch01,
       showGlobalSearch: false,
       scrollable: false,
       child: Column(
@@ -192,7 +193,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, color: pal.primaryBright, size: 23),
+                HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: pal.primaryBright, size: 23),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
@@ -342,7 +343,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
               padding: const EdgeInsets.only(top: 42, left: 18, right: 18),
               child: Column(
                 children: [
-                  Icon(Icons.manage_search_rounded, size: 54, color: pal.textMuted.withValues(alpha: 0.65)),
+                  HugeIcon(icon: HugeIcons.strokeRoundedSearch01, size: 54, color: pal.textMuted.withValues(alpha: 0.65)),
                   const SizedBox(height: 8),
                   Text(
                     'هنوز جست‌وجویی ثبت نشده است',
@@ -369,7 +370,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off_rounded, size: 58, color: pal.textMuted),
+            HugeIcon(icon: HugeIcons.strokeRoundedSearch01, size: 58, color: pal.textMuted),
             const SizedBox(height: 12),
             Text('نتیجه‌ای پیدا نشد', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: pal.textPrimary)),
             const SizedBox(height: 6),

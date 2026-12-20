@@ -11,6 +11,7 @@ import '../../../../core/widgets/feedback.dart';
 import '../../../../data/repositories/supabase_auth_repository.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/business_settings_provider.dart';
 
 /// مرکز تنظیمات؛ دسترسی به همه پیکربندی‌ها و ماژول‌های مدیریتی.
 class SettingsPage extends StatelessWidget {
@@ -22,6 +23,7 @@ class SettingsPage extends StatelessWidget {
     context.select<SettingsProvider, Object?>((p) => (p.settings, p.loading, p.paletteId, p.formThemeId));
     final pal = context.pal;
     final business = settings.settings;
+    final businessLogoUrl = context.select<BusinessSettingsProvider, String?>((p) => p.settings?.logoUrl);
 
     final items = <_SettingEntry>[
       _SettingEntry('تعویض تم', 'انتخاب تم کلی برنامه و تم مستقل فرم‌ها', HugeIcons.strokeRoundedPaintBrush01, pal.primaryBright, '/settings/appearance'),
@@ -66,7 +68,31 @@ class SettingsPage extends StatelessWidget {
             ),
             child: Row(
               children: [
-                AvatarBadge(name: settings.ownerName, size: 52, color: pal.primaryBright),
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: pal.surfaceAlt,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: pal.border),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: businessLogoUrl != null && businessLogoUrl.trim().isNotEmpty
+                      ? Image.network(
+                          businessLogoUrl,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => AvatarBadge(
+                            name: business?.name ?? 'مجموعه',
+                            size: 52,
+                            color: pal.primaryBright,
+                          ),
+                        )
+                      : AvatarBadge(
+                          name: business?.name ?? 'مجموعه',
+                          size: 52,
+                          color: pal.primaryBright,
+                        ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -75,10 +101,6 @@ class SettingsPage extends StatelessWidget {
                       Text(
                         business?.name ?? 'مجموعه',
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary),
-                      ),
-                      Text(
-                        '${settings.ownerName} • ${settings.ownerRole}',
-                        style: TextStyle(fontSize: 11, color: pal.textMuted),
                       ),
                       const SizedBox(height: 6),
                       Row(

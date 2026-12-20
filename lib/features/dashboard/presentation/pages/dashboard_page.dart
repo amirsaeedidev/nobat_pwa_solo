@@ -396,31 +396,16 @@ class _HeroStatsCard extends StatelessWidget {
                 ],
               );
 
-              if (constraints.maxWidth < 390) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(alignment: Alignment.centerLeft, child: periodToggle),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: heading,
-                      ),
-                    ),
-                  ],
-                );
-              }
-
+              // عنوان و آمار در لبه بالایی کارت، سمت راست؛ انتخاب بازه در سمت چپ.
               return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 textDirection: TextDirection.ltr,
                 children: [
                   periodToggle,
                   const SizedBox(width: 10),
                   Expanded(
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.topRight,
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: heading,

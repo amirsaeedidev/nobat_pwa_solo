@@ -564,8 +564,6 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
   }
 }
 
-}
-
 class _NotificationToggles extends StatelessWidget {
   const _NotificationToggles();
 

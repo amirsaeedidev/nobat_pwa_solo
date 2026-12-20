@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -81,6 +83,28 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     }
   }
 
+  Future<void> _openNavigator(String provider) async {
+    final lat = _number(_latitude.text);
+    final lng = _number(_longitude.text);
+    if (lat == null || lng == null) {
+      AppToast.show(context, 'ابتدا مختصات مجموعه را وارد کنید.');
+      return;
+    }
+    final destination = '$lat,$lng';
+    final urls = <String, String>{
+      'google': 'https://www.google.com/maps/dir/?api=1&destination=$destination',
+      'waze': 'https://waze.com/ul?ll=$destination&navigate=yes',
+      'neshan': 'https://nshn.ir/$destination',
+      'balad': 'https://balad.ir/?destination=$destination',
+      'snapp': 'https://snapp.ir/',
+      'tapsi': 'https://tapsi.ir/',
+    };
+    final uri = Uri.parse(urls[provider]!);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      AppToast.show(context, 'باز کردن مسیریاب ناموفق بود.');
+    }
+  }
+
   double? _number(String value) => double.tryParse(FaNum.toLatin(value.trim()).replaceAll(',', '.'));
 
   Future<void> _save() async {
@@ -113,6 +137,30 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Widget _navigatorButton(String key, String label) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _openNavigator(key),
+      child: SizedBox(
+        width: 86,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: context.pal.surfaceAlt, borderRadius: BorderRadius.circular(14)),
+              child: SvgPicture.asset('assets/icons/nav/$key.svg'),
+            ),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: context.pal.textPrimary)),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -188,6 +236,30 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
                 numericFa: false,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 helper: 'مثال: 51.3347',
+              ),
+            ],
+          )),
+          const SizedBox(height: 12),
+          AppCard(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('باز کردن موقعیت در مسیریاب‌ها', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+              const SizedBox(height: 6),
+              Text('پس از وارد کردن مختصات، برای بررسی موقعیت از یکی از برنامه‌ها استفاده کنید.',
+                style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.6)),
+              const SizedBox(height: 14),
+              Wrap(
+                alignment: WrapAlignment.spaceAround,
+                runSpacing: 12,
+                spacing: 12,
+                children: [
+                  _navigatorButton('google', 'Google Maps'),
+                  _navigatorButton('waze', 'Waze'),
+                  _navigatorButton('neshan', 'نشان'),
+                  _navigatorButton('balad', 'بلد'),
+                  _navigatorButton('snapp', 'اسنپ'),
+                  _navigatorButton('tapsi', 'تپسی'),
+                ],
               ),
             ],
           )),

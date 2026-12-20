@@ -460,7 +460,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
               ],
             )),
             const SizedBox(height: 12),
-            const SizedBox(height: 12),
             AppCard(child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

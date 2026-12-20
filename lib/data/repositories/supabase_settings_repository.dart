@@ -228,6 +228,9 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       cloudflareTurnstileEnabled: _asMap(data['security'])['turnstile_enabled'] is bool
           ? _asMap(data['security'])['turnstile_enabled'] as bool
           : true,
+      floatingCallButtonEnabled: _asMap(data['security'])['floating_call_button_enabled'] is bool
+          ? _asMap(data['security'])['floating_call_button_enabled'] as bool
+          : true,
     );
   }
 
@@ -535,6 +538,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
         },
         'security': {
           'turnstile_enabled': settings.cloudflareTurnstileEnabled,
+          'floating_call_button_enabled': settings.floatingCallButtonEnabled,
         },
         'booking_rules': {
           'allow_online_booking': settings.bookingRules.allowOnlineBooking,

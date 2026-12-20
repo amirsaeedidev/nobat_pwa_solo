@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 
@@ -173,7 +172,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
               height: 52,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: context.pal.surfaceAlt, borderRadius: BorderRadius.circular(14)),
-              child: SvgPicture.asset('assets/icons/nav/$key.svg'),
+              child: Image.asset('assets/icons/nav/${key == 'google' ? 'google.png' : '$key.png'}', fit: BoxFit.contain),
             ),
             const SizedBox(height: 6),
             Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: context.pal.textPrimary)),
@@ -190,8 +189,8 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
       secondary: SizedBox(
         width: 34,
         height: 34,
-        child: SvgPicture.asset(
-          'assets/icons/nav/$svgName.svg',
+        child: Image.asset(
+          'assets/icons/nav/${svgName == 'tapsi' ? 'tapsi.jpeg' : '$svgName.png'}',
           fit: BoxFit.contain,
         ),
       ),
@@ -289,7 +288,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
             children: [
               Text('مسیریاب‌های فعال در فرم رزرو', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: pal.textPrimary)),
               const SizedBox(height: 6),
-              Text('فقط سرویس‌هایی که روشن می‌کنید در فرم رزرو عمومی نمایش داده می‌شوند. آیکون‌ها از فایل‌های SVG اصلی assets/icons/nav استفاده می‌کنند.',
+              Text('فقط سرویس‌هایی که روشن می‌کنید در فرم رزرو عمومی نمایش داده می‌شوند. آیکون‌ها از فایل‌های PNG اصلی assets/icons/nav استفاده می‌کنند.',
                 style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.6)),
               _navigationServiceTile('google_maps', 'google', 'Google Maps'),
               _navigationServiceTile('waze', 'waze', 'Waze'),

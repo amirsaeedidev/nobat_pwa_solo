@@ -61,6 +61,7 @@ class DashboardPage extends StatelessWidget {
         SoftButton(label: 'صفحه رزرو', icon: Icons.public_rounded, onTap: () => context.push('/book')),
       ],
       scrollable: true,
+      bottomContentPadding: 100,
       child: provider.loading && stats == null
           ? const LoadingState(kind: SkeletonKind.dashboard)
           : stats == null

@@ -19,6 +19,7 @@ class SmsProvider extends DbBoundProvider {
   SmsStats? _stats;
   List<SmsTemplate> _templates = const [];
   SmsProviderSettings _provider = const SmsProviderSettings();
+  NotificationSettings _notifications = const NotificationSettings();
   String _query = '';
   SmsStatus? _statusFilter;
   int _pageNumber = 1;
@@ -39,6 +40,7 @@ class SmsProvider extends DbBoundProvider {
   SmsStats? get stats => _stats;
   List<SmsTemplate> get templates => _templates;
   SmsProviderSettings get provider => _provider;
+  NotificationSettings get dbSettingsNotifications => _notifications;
   String get query => _query;
   SmsStatus? get statusFilter => _statusFilter;
   int get pageNumber => _pageNumber;
@@ -55,6 +57,7 @@ class SmsProvider extends DbBoundProvider {
       _stats = await _repository.fetchStats();
       _templates = await _repository.fetchTemplates();
       _provider = await _repository.fetchProviderSettings();
+      _notifications = await _repository.fetchNotifications();
     } catch (error) {
       _error = 'دریافت اطلاعات پیامک از سامانه ممکن نشد؛ اتصال و دسترسی حساب را بررسی کنید.';
       if (!isCloud) {
@@ -62,10 +65,12 @@ class SmsProvider extends DbBoundProvider {
         _page = PageResult(items: db.smsMessages, total: db.smsMessages.length, page: 1, pageSize: 8);
         _templates = db.smsTemplates;
         _provider = db.settings.smsProvider;
+        _notifications = db.settings.notifications;
       } else {
         _page = PageResult.empty(pageSize: 8);
         _templates = const [];
         _provider = const SmsProviderSettings();
+        _notifications = const NotificationSettings();
         _stats = null;
       }
     } finally {
@@ -108,15 +113,32 @@ class SmsProvider extends DbBoundProvider {
     load();
   }
 
-  NotificationSettings get dbSettingsNotifications => db.settings.notifications;
-
   Future<void> saveNotifications(NotificationSettings settings) async {
     await _repository.updateNotifications(settings);
+    _notifications = settings;
     notifyListeners();
   }
 
   Future<void> saveTemplate(SmsTemplate template) async {
-    await _repository.updateTemplate(template);
+    final previous = _templates;
+    final existed = previous.any((item) => item.key == template.key);
+    _templates = [
+      for (final item in previous)
+        if (item.key != template.key) item,
+      if (existed) template,
+    ];
+    notifyListeners();
+    try {
+      await _repository.updateTemplate(template);
+      if (!existed) {
+        _templates = [..._templates, template];
+        notifyListeners();
+      }
+    } catch (_) {
+      _templates = previous;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   /// دریافت الگوهای خدماتی ثبت‌شده در پنل ملی‌پیامک.

@@ -226,7 +226,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     setState(() => _savingTurnstile = true);
     try {
       await context.read<SettingsProvider>().updateCloudflareTurnstile(enabled);
-      await context.read<BusinessSettingsProvider>().load();
+      context.read<BusinessSettingsProvider>().syncCloudflareTurnstile(enabled);
       if (mounted) {
         AppToast.show(context, enabled
             ? 'تأیید ضدربات فعال شد.'

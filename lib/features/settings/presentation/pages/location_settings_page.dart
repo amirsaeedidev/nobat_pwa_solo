@@ -24,6 +24,15 @@ class LocationSettingsPage extends StatefulWidget {
 class _LocationSettingsPageState extends State<LocationSettingsPage> {
   final _latitude = TextEditingController();
   final _longitude = TextEditingController();
+  final _address = TextEditingController();
+  final Map<String, bool> _navigationServices = {
+    'google_maps': true,
+    'waze': true,
+    'snapp': true,
+    'tapsi': true,
+    'balad': true,
+    'neshan': true,
+  };
   bool _prefilled = false;
   bool _saving = false;
   bool _uploadingImage = false;
@@ -38,6 +47,8 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     _prefilled = true;
     _latitude.text = settings.latitude == 0 ? '' : settings.latitude.toString();
     _longitude.text = settings.longitude == 0 ? '' : settings.longitude.toString();
+    _address.text = settings.address;
+    _navigationServices.addAll(settings.navigationServices);
     _locationImageUrl = settings.locationImageUrl;
   }
 
@@ -45,6 +56,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   void dispose() {
     _latitude.dispose();
     _longitude.dispose();
+    _address.dispose();
     super.dispose();
   }
 
@@ -127,9 +139,14 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     setState(() => _saving = true);
     try {
       await provider.saveBusiness(
-        current.copyWith(latitude: lat, longitude: lng),
+        current.copyWith(
+          latitude: lat,
+          longitude: lng,
+          address: _address.text.trim(),
+          navigationServices: Map<String, bool>.from(_navigationServices),
+        ),
         logTitle: 'تغییر مختصات مجموعه',
-        logDescription: 'مختصات جغرافیایی مجموعه به‌روزرسانی شد.',
+        logDescription: 'آدرس، مختصات و سرویس‌های مسیریابی مجموعه به‌روزرسانی شد.',
       );
       if (mounted) AppToast.show(context, 'مختصات ذخیره شد');
     } catch (error) {
@@ -160,6 +177,23 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _navigationServiceTile(String key, String svgName, String label) {
+    return SwitchListTile.adaptive(
+      contentPadding: EdgeInsets.zero,
+      title: Text(label),
+      secondary: SizedBox(
+        width: 34,
+        height: 34,
+        child: SvgPicture.asset(
+          'assets/icons/nav/$svgName.svg',
+          fit: BoxFit.contain,
+        ),
+      ),
+      value: _navigationServices[key] ?? true,
+      onChanged: (enabled) => setState(() => _navigationServices[key] = enabled),
     );
   }
 
@@ -217,9 +251,16 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
             children: [
               Text('مختصات جغرافیایی', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: pal.textPrimary)),
               const SizedBox(height: 8),
-              Text('فقط دو مقدار عرض و طول جغرافیایی در این بخش نگهداری می‌شود.',
+              Text('آدرس دقیق و مختصات جغرافیایی مجموعه برای نمایش موقعیت در فرم رزرو استفاده می‌شود.',
                 style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.6)),
               const SizedBox(height: 16),
+              AppTextField(
+                controller: _address,
+                label: 'آدرس کامل مجموعه',
+                icon: Icons.location_on_outlined,
+                maxLines: 3,
+              ),
+              const SizedBox(height: 12),
               AppTextField(
                 controller: _latitude,
                 label: 'عرض جغرافیایی (Latitude)',
@@ -237,6 +278,22 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                 helper: 'مثال: 51.3347',
               ),
+            ],
+          )),
+          const SizedBox(height: 12),
+          AppCard(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('مسیریاب‌های فعال در فرم رزرو', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+              const SizedBox(height: 6),
+              Text('فقط سرویس‌هایی که روشن می‌کنید در فرم رزرو عمومی نمایش داده می‌شوند. آیکون‌ها از فایل‌های SVG اصلی assets/icons/nav استفاده می‌کنند.',
+                style: TextStyle(fontSize: 11, color: pal.textMuted, height: 1.6)),
+              _navigationServiceTile('google_maps', 'google', 'Google Maps'),
+              _navigationServiceTile('waze', 'waze', 'Waze'),
+              _navigationServiceTile('snapp', 'snapp', 'اسنپ'),
+              _navigationServiceTile('tapsi', 'tapsi', 'تپسی'),
+              _navigationServiceTile('balad', 'balad', 'بلد'),
+              _navigationServiceTile('neshan', 'neshan', 'نشان'),
             ],
           )),
           const SizedBox(height: 12),
@@ -265,7 +322,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
           )),
           const SizedBox(height: 14),
           SolidButton(
-            label: 'ذخیره مختصات',
+            label: 'ذخیره موقعیت و مسیریاب‌ها',
             icon: Icons.save_rounded,
             loading: _saving,
             onPressed: _saving || _uploadingImage || settingsProvider.settings == null ? null : _save,

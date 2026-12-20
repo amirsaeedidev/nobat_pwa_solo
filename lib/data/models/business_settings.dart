@@ -115,6 +115,7 @@ class NotificationSettings {
     this.cancellationEnabled = true,
     this.rescheduleEnabled = true,
     this.reminderHours = const [24, 2],
+    this.adminReminderHours = const [],
     this.sendToStaff = false,
   });
 
@@ -123,6 +124,8 @@ class NotificationSettings {
   final bool cancellationEnabled;
   final bool rescheduleEnabled;
   final List<int> reminderHours;
+  /// زمان‌های یادآوری پیامکی برای مدیر، بر حسب ساعت مانده به نوبت.
+  final List<int> adminReminderHours;
   final bool sendToStaff;
 
   NotificationSettings copyWith({
@@ -131,6 +134,7 @@ class NotificationSettings {
     bool? cancellationEnabled,
     bool? rescheduleEnabled,
     List<int>? reminderHours,
+    List<int>? adminReminderHours,
     bool? sendToStaff,
   }) {
     return NotificationSettings(
@@ -139,6 +143,7 @@ class NotificationSettings {
       cancellationEnabled: cancellationEnabled ?? this.cancellationEnabled,
       rescheduleEnabled: rescheduleEnabled ?? this.rescheduleEnabled,
       reminderHours: reminderHours ?? this.reminderHours,
+      adminReminderHours: adminReminderHours ?? this.adminReminderHours,
       sendToStaff: sendToStaff ?? this.sendToStaff,
     );
   }

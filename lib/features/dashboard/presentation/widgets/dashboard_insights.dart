@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
@@ -19,6 +21,7 @@ class DashboardInsights extends StatelessWidget {
     final pal = context.pal;
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 10),
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
       LayoutBuilder(builder: (context, c) {
@@ -27,13 +30,13 @@ class DashboardInsights extends StatelessWidget {
           crossAxisCount: cols, mainAxisSpacing: 8, crossAxisSpacing: 8,
           childAspectRatio: c.maxWidth < 360 ? 1.45 : 1.7,
           children: [
-            _MetricTile('درآمد خالص', Fmt.compactMoneyShort(analytics.netRevenue), pal.success, Icons.account_balance_wallet_rounded),
-            _MetricTile('وصول‌شده', Fmt.compactMoneyShort(analytics.collectedRevenue), pal.info, Icons.payments_rounded),
-            _MetricTile('سود خالص', Fmt.compactMoneyShort(analytics.netProfit), pal.primary, Icons.business_rounded),
-            _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, Icons.receipt_long_rounded),
+            _MetricTile('درآمد خالص', Fmt.compactMoneyShort(analytics.netRevenue), pal.success, HugeIcons.strokeRoundedMoneyReceive01),
+            _MetricTile('وصول‌شده', Fmt.compactMoneyShort(analytics.collectedRevenue), pal.info, HugeIcons.strokeRoundedMoneyBag01),
+            _MetricTile('سود خالص', Fmt.compactMoneyShort(analytics.netProfit), pal.primary, HugeIcons.strokeRoundedChartColumnDots),
+            _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, HugeIcons.strokeRoundedCreditCard),
           ]);
       }),
-      const SizedBox(height: 12),
+      const SizedBox(height: 20),
       AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
@@ -95,25 +98,89 @@ class DashboardInsights extends StatelessWidget {
     ]);
   }
 
-  Widget _select<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> changed) =>
-    DropdownButtonFormField<T>(value: value, isExpanded: true,
-      decoration: InputDecoration(labelText: label, isDense: true, border: const OutlineInputBorder()),
-      items: [DropdownMenuItem<T>(value: null, child: Text('همه $label')),...items], onChanged: changed);
+  Widget _select<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> changed) {
+    final pal = context.pal;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: LiquidGlassLayer(
+        settings: LiquidGlassSettings.ios27Regular(
+          brightness: Theme.of(context).brightness,
+          tintAmount: 0.34,
+        ),
+        child: LiquidGlass(
+          shape: const LiquidRoundedSuperellipse(borderRadius: 14),
+          child: Container(
+            decoration: BoxDecoration(
+              color: pal.primary.withValues(alpha: 0.055),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: pal.primary.withValues(alpha: 0.22)),
+            ),
+            child: DropdownButtonFormField<T>(
+              value: value,
+              isExpanded: true,
+              dropdownColor: pal.surfaceHigh,
+              decoration: InputDecoration(
+                labelText: label,
+                labelStyle: TextStyle(color: pal.textSecondary, fontSize: 11),
+                isDense: true,
+                filled: true,
+                fillColor: pal.primary.withValues(alpha: 0.035),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: pal.primary.withValues(alpha: 0.16))),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: pal.primaryBright.withValues(alpha: 0.65), width: 1.2)),
+              ),
+              items: [DropdownMenuItem<T>(value: null, child: Text('همه $label')),...items],
+              onChanged: changed,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _MetricTile extends StatelessWidget {
   const _MetricTile(this.title, this.value, this.color, this.icon);
-  final String title, value; final Color color; final IconData icon;
-  @override Widget build(BuildContext context) => AppCard(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-    child: Row(children: [
-      Icon(icon, color: color, size: 19),
-      const SizedBox(width: 8), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: context.pal.textSecondary)),
-        const SizedBox(height: 3),
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: context.pal.textPrimary)),
-      ])),
-    ]));
+  final String title, value;
+  final Color color;
+  final List<List<dynamic>> icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(12, 22, 12, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: HugeIcon(icon: icon, color: color, size: 25),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: pal.textSecondary)),
+                const SizedBox(height: 4),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Chart extends StatelessWidget {

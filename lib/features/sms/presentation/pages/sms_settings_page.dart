@@ -238,21 +238,6 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppTextField(
-                          controller: _sender,
-                          label: 'شماره فرستنده',
-                          hint: '10004341',
-                          icon: Icons.numbers_rounded,
-                          numericFa: true,
-                          validator: (v) => _isMelipayamak ? null : Validators.required(v, label: 'شماره فرستنده'),
-                        ),
-                      ),
-
-                    ],
-                  ),
                   const SizedBox(height: 18),
                   Wrap(
                     spacing: 8,

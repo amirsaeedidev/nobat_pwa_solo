@@ -811,7 +811,8 @@ Deno.serve(async (req: Request) => {
         const projectUrl = Deno.env.get("SUPABASE_URL") ?? "";
         const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
         if (projectUrl && serviceRoleKey) {
-          const smsResponse = await fetch(`${projectUrl.replace(/\\/$/, "")}/functions/v1/sms-reminders`, {
+          const smsBaseUrl = projectUrl.endsWith("/") ? projectUrl.slice(0, -1) : projectUrl;
+          const smsResponse = await fetch(`${smsBaseUrl}/functions/v1/sms-reminders`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

@@ -128,6 +128,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       final previousLogoUrl = _logoUrl;
       final url = await provider.uploadLogo(bytes, 'png');
       await provider.saveBusiness(current.copyWith(logoUrl: url));
+      await context.read<SettingsProvider>().load();
       if (previousLogoUrl.isNotEmpty && Uri.tryParse(previousLogoUrl)?.path != Uri.tryParse(url)?.path) {
         try {
           await provider.deleteLogo(previousLogoUrl);
@@ -157,6 +158,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     try {
       final oldUrl = _logoUrl;
       await provider.saveBusiness(current.copyWith(logoUrl: ''));
+      await context.read<SettingsProvider>().load();
       try {
         await provider.deleteLogo(oldUrl);
       } catch (error) {
@@ -206,6 +208,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       final current = provider.settings;
       if (current == null) throw StateError('اطلاعات مجموعه در دسترس نیست.');
       await provider.saveBusiness(current.copyWith(bankLogoUrl: url));
+      await context.read<SettingsProvider>().load();
       if (!mounted) return;
       setState(() {
         _bankLogoUrl = url;
@@ -223,6 +226,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     setState(() => _savingTurnstile = true);
     try {
       await context.read<SettingsProvider>().updateCloudflareTurnstile(enabled);
+      await context.read<BusinessSettingsProvider>().load();
       if (mounted) {
         AppToast.show(context, enabled
             ? 'تأیید ضدربات فعال شد.'
@@ -260,6 +264,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
             ? ''
             : _name.text.trim().substring(0, _name.text.trim().length > 2 ? 2 : 1),
       ));
+      await context.read<SettingsProvider>().load();
       if (mounted) {
         _lastPrefilledSettings = provider.settings;
         AppToast.show(context, 'اطلاعات مجموعه ذخیره شد');

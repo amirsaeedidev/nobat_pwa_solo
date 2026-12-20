@@ -91,7 +91,7 @@ class AppTopBar extends StatelessWidget {
                       else
                         const Spacer(),
                       if (onSearch != null && !narrowHeader) ...[
-                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
+                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, iconSize: 16, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
                       ],
                       if (onBell != null) ...[
                         CircleIconButton(
@@ -165,7 +165,7 @@ class AppTopBar extends StatelessWidget {
                     ...actions,
                     if (actions.isNotEmpty) const SizedBox(width: 8),
                     if (onSearch != null) ...[
-                      HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
+                      HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, iconSize: 16, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
                     ],
                     if (onBell != null) ...[
                       CircleIconButton(
@@ -241,20 +241,35 @@ class DesktopPageHeader extends StatelessWidget {
     this.subtitle,
     this.actions = const [],
     this.icon,
+    this.hugeIcon,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> actions;
   final IconData? icon;
+  final List<List<dynamic>>? hugeIcon;
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
     final heading = Row(
       children: [
-        if (icon != null) ...[
-          IconTile(icon: icon!, color: pal.primaryBright, size: 42),
+        if (hugeIcon != null || icon != null) ...[
+          if (hugeIcon != null)
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: pal.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: pal.primary.withValues(alpha: 0.18)),
+              ),
+              alignment: Alignment.center,
+              child: HugeIcon(icon: hugeIcon!, color: pal.primaryBright, size: 22),
+            )
+          else
+            IconTile(icon: icon!, color: pal.primaryBright, size: 42),
           const SizedBox(width: 12),
         ],
         Expanded(

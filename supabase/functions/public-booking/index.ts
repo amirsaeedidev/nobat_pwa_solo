@@ -580,6 +580,7 @@ Deno.serve(async (req: Request) => {
         return error("catalog_failed", 500);
       }
       const profile = (business.settings.profile ?? {}) as Json;
+      const security = (business.settings.security ?? {}) as Json;
       const location = (business.settings.location ?? {}) as Json;
       const payment = (business.settings.payment ?? {}) as Json;
       const gallerySource = Array.isArray(business.bookingForm.gallery)
@@ -598,6 +599,8 @@ Deno.serve(async (req: Request) => {
       return json({
         business: {
           name: business.businessName,
+          phone: String(profile.mobile ?? profile.phone ?? ""),
+          call_button_enabled: asBool(security.floating_call_button_enabled, true),
           logo_url: String(profile.logo_url ?? ""),
           instagram_url: String(profile.instagram ?? ""),
           form: business.bookingForm,

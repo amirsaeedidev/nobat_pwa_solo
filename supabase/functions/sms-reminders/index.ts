@@ -43,7 +43,7 @@ interface AppointmentContext {
 }
 
 const headers = { "Content-Type": "application/json" };
-const approvedBodyCache = new Map<string, Promise<Map<string, number>>>();
+const approvedBodyCache = new Map<string, { expiresAt: number; value: Promise<Map<string, number>> }>();
 
 function json(body: Json, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers });
@@ -100,7 +100,8 @@ function isMelipayamakEnabled(secret: ProviderSecret | null | undefined): boolea
 async function approvedBodyCounts(secret: ProviderSecret): Promise<Map<string, number>> {
   const cacheKey = `${text(secret.username)}:${text(secret.api_key)}`;
   const cached = approvedBodyCache.get(cacheKey);
-  if (cached) return cached;
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  if (cached) approvedBodyCache.delete(cacheKey);
 
   const pending = (async () => {
     const form = new URLSearchParams({
@@ -136,7 +137,13 @@ async function approvedBodyCounts(secret: ProviderSecret): Promise<Map<string, n
     return result;
   })();
 
-  approvedBodyCache.set(cacheKey, pending);
+  // Refresh panel approval data periodically so BodyIDs added/approved after
+  // deployment become usable without waiting for the Edge Function isolate to
+  // restart. Failed lookups are never cached.
+  approvedBodyCache.set(cacheKey, {
+    expiresAt: Date.now() + 60_000,
+    value: pending,
+  });
   try {
     return await pending;
   } catch (error) {

@@ -76,7 +76,10 @@ function faNumber(value: number): string {
 }
 
 function normalizeIranMobile(value: unknown): string {
-  let phone = String(value ?? "").replace(/\D/g, "");
+  let phone = String(value ?? "")
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/\D/g, "");
   if (phone.startsWith("0098")) phone = `0${phone.slice(4)}`;
   else if (phone.startsWith("98")) phone = `0${phone.slice(2)}`;
   return /^09\d{9}$/.test(phone) ? phone : "";

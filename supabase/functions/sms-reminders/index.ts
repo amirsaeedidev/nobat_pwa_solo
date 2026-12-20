@@ -464,14 +464,27 @@ Deno.serve(async (req: Request) => {
 
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const authorization = req.headers.get("Authorization") ?? "";
-  if (!serviceKey || authorization !== `Bearer ${serviceKey}`) {
-    return json({ error: "forbidden" }, 403);
-  }
+  if (!serviceKey) return json({ error: "dispatcher_unavailable" }, 503);
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Online booking invokes this function with the project's service-role key.
+  // The one-minute Cron uses a separate random token stored in Vault; validate
+  // it through an RPC executable only by service_role.
+  if (authorization !== `Bearer ${serviceKey}`) {
+    const bearerToken = authorization.startsWith("Bearer ")
+      ? authorization.slice("Bearer ".length).trim()
+      : "";
+    const validation = bearerToken
+      ? await admin.rpc("is_sms_cron_token_valid", { p_token: bearerToken })
+      : { data: false, error: null };
+    if (validation.error || validation.data !== true) {
+      return json({ error: "forbidden" }, 403);
+    }
+  }
 
   try {
     const body = await req.json().catch(() => ({})) as Json;

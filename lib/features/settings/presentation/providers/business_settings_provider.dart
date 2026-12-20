@@ -53,6 +53,14 @@ class BusinessSettingsProvider extends ChangeNotifier {
     }
   }
 
+  /// Keep the identity provider cache current without rebuilding active edit forms.
+  void syncCloudflareTurnstile(bool enabled) {
+    final current = _settings;
+    if (current != null) {
+      _settings = current.copyWith(cloudflareTurnstileEnabled: enabled);
+    }
+  }
+
   Future<String> uploadLogo(Uint8List bytes, String extension) =>
       _repository.uploadLogo(bytes, extension);
 

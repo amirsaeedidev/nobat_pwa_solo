@@ -21,6 +21,7 @@ dependencies:
   liquid_glass_renderer: ^1.0.0-dev.2
   file_saver: ^0.7.0
   image_picker: ^1.1.2
+  flutter_svg: ^2.2.3
   pdf: ^3.11.3
   printing: ^5.14.2
 
@@ -34,6 +35,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/image/
+    - assets/icons/nav/
   fonts:
     - family: Lalezar
       fonts:

@@ -204,6 +204,7 @@ class HugeIconCircleButton extends StatelessWidget {
     required this.icon,
     this.onTap,
     this.size = 44,
+    this.iconSize,
     this.tooltip,
     this.color,
     this.active = false,
@@ -213,6 +214,7 @@ class HugeIconCircleButton extends StatelessWidget {
   final List<List<dynamic>> icon;
   final VoidCallback? onTap;
   final double size;
+  final double? iconSize;
   final String? tooltip;
   final Color? color;
   final bool active;
@@ -244,7 +246,7 @@ class HugeIconCircleButton extends StatelessWidget {
             ),
             child: HugeIcon(
               icon: icon,
-              size: size * 0.46,
+              size: iconSize ?? size * 0.46,
               color: active ? pal.primaryBright : tint,
             ),
               ),

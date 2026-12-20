@@ -13,7 +13,7 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../providers/settings_provider.dart';
 
-/// Location settings are intentionally limited to latitude and longitude.
+/// Location, map, address and routing settings for the business.
 class LocationSettingsPage extends StatefulWidget {
   const LocationSettingsPage({super.key});
 
@@ -145,7 +145,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
           address: _address.text.trim(),
           navigationServices: Map<String, bool>.from(_navigationServices),
         ),
-        logTitle: 'تغییر مختصات مجموعه',
+        logTitle: 'تغییر موقعیت و مسیریاب‌های مجموعه',
         logDescription: 'آدرس، مختصات و سرویس‌های مسیریابی مجموعه به‌روزرسانی شد.',
       );
       if (mounted) AppToast.show(context, 'مختصات ذخیره شد');

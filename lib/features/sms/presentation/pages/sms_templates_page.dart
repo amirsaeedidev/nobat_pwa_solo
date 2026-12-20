@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -30,8 +31,7 @@ class SmsTemplatesPage extends StatelessWidget {
       showBackButton: true,
       bottomContentPadding: 104,
       actions: [
-        SoftButton(label: 'الگوهای پنل', icon: Icons.rule_folder_outlined, onTap: () => _manageProviderBodies(context)),
-        SoftButton(label: 'تنظیمات پنل', icon: Icons.settings_rounded, onTap: () => context.push('/sms/settings')),
+        SoftButton(label: 'تنظیمات پیامک', icon: Icons.settings_rounded, onTap: () => context.push('/sms/settings')),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,9 +117,7 @@ class SmsTemplatesPage extends StatelessWidget {
                               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: pal.textPrimary),
                             ),
                             Text(
-                              template.hasPattern
-                                  ? '${template.isEnabled ? 'فعال' : 'غیرفعال'} • الگوی ملی‌پیامک: ${FaNum.convert(template.patternCode!)}'
-                                  : (template.isEnabled ? 'فعال' : 'غیرفعال'),
+                              template.isEnabled ? 'فعال' : 'غیرفعال',
                               style: TextStyle(
                                 fontSize: 10,
                                 color: template.isEnabled ? pal.success : pal.textMuted,
@@ -195,263 +193,137 @@ class SmsTemplatesPage extends StatelessWidget {
 
   Future<void> _editTemplate(BuildContext context, SmsTemplate template) async {
     final bodyController = TextEditingController(text: template.body);
-    final codeController = TextEditingController(text: template.patternCode ?? '');
-    final variablesController = TextEditingController(text: template.patternVariables.join(', '));
     final sms = context.read<SmsProvider>();
-    final pal = context.pal;
     final result = await showAppSheet<bool>(
       context,
       title: 'ویرایش قالب «${template.label}»',
-      child: StatefulBuilder(builder: (sheetContext, setSheetState) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: bodyController,
-              label: 'متن پیامک (حالت متن آزاد)',
-              maxLines: 5,
-              helper: 'متغیرها را با آکولاد وارد کنید، مانند {نام مشتری}',
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final placeholder in SmsTemplate.placeholders)
-                  ActionChip(
-                    label: Text(placeholder, style: const TextStyle(fontSize: 10)),
-                    onPressed: () => bodyController.text = '${bodyController.text} $placeholder',
-                  ),
-              ],
-            ),
-            const Divider(height: 26),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'الگوی خدماتی ملی‌پیامک (حالت پترن)',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: pal.textPrimary),
-                  ),
-                ),
-                SoftButton(
-                  label: 'دریافت الگوها',
-                  icon: Icons.cloud_download_outlined,
-                  dense: true,
-                  onTap: () async {
-                    await sms.loadProviderBodies();
-                    if (!sheetContext.mounted) return;
-                    final selected = await _pickBody(sheetContext, sms, codeController, variablesController);
-                    if (selected != null) setSheetState(() {});
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            AppTextField(
-              controller: codeController,
-              label: 'کد الگو (BodyID)',
-              hint: 'مثلاً ۱۲۳۴۵۶',
-              icon: Icons.pin_outlined,
-              numericFa: true,
-              helper: 'برای ارسال خدماتی، الگوی تأییدشده را از پنل انتخاب یا کد آن را وارد کنید.',
-            ),
-            const SizedBox(height: 10),
-            AppTextField(
-              controller: variablesController,
-              label: 'متغیرهای الگو به ترتیب',
-              hint: '{نام مشتری}, {تاریخ نوبت}, {ساعت نوبت}',
-              icon: Icons.list_alt_rounded,
-              helper: 'ترتیب با {0}، {1} و … در متن الگو مطابقت دارد؛ با کاما جدا کنید.',
-            ),
-            const SizedBox(height: 12),
-            SoftButton(
-              label: 'درج الگوی جدید در پنل ملی‌پیامک',
-              icon: Icons.add_circle_outline_rounded,
-              onTap: () => _addProviderBody(context, sms),
-            ),
-          ],
-        );
-      }),
-    );
-    if (result == true) {
-      final code = codeController.text.trim();
-      final variables = variablesController.text
-          .split(RegExp(r'[,،]'))
-          .map((value) => value.trim())
-          .where((value) => value.isNotEmpty)
-          .toList(growable: false);
-      await sms.saveTemplate(template.copyWith(
-        body: bodyController.text.trim(),
-        patternCode: code.isEmpty ? null : code,
-        clearPatternCode: code.isEmpty,
-        patternVariables: variables,
-      ));
-      if (context.mounted) {
-        AppToast.show(context, 'قالب پیامک ذخیره شد');
-      }
-    }
-    bodyController.dispose();
-    codeController.dispose();
-    variablesController.dispose();
-  }
-
-  Future<MelipayamakBody?> _pickBody(
-    BuildContext context,
-    SmsProvider sms,
-    TextEditingController codeController,
-    TextEditingController variablesController,
-  ) async {
-    if (!context.mounted) return null;
-    if (sms.bodies.isEmpty) {
-      AppToast.show(context, 'الگویی در پنل یافت نشد؛ ابتدا از پنل ملی‌پیامک الگو ثبت و تأیید کنید.', success: false);
-      return null;
-    }
-    return showModalBottomSheet<MelipayamakBody>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        final pal = sheetContext.pal;
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(14),
+      bottomOffset: 104,
+      child: StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final pal = sheetContext.pal;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('انتخاب الگوی ملی‌پیامک', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              for (final body in sms.bodies)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    body.isApproved ? Icons.verified_rounded : Icons.hourglass_top_rounded,
-                    color: body.isApproved ? pal.success : pal.warning,
-                  ),
-                  title: Text('${body.title} • ${FaNum.ofInt(body.bodyId)}', style: const TextStyle(fontSize: 12.5)),
-                  subtitle: Text('${body.statusLabel}\n${body.body}', style: const TextStyle(fontSize: 10.5)),
-                  isThreeLine: true,
-                  onTap: () {
-                    codeController.text = body.bodyId.toString();
-                    if (variablesController.text.trim().isEmpty) {
-                      final count = RegExp(r'\{(\d+)\}')
-                          .allMatches(body.body)
-                          .map((match) => int.parse(match.group(1)!))
-                          .fold<int>(-1, (max, value) => value > max ? value : max) + 1;
-                      variablesController.text =
-                          SmsTemplate.placeholders.take(count).join(', ');
-                    }
-                    Navigator.pop(sheetContext, body);
-                  },
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _addProviderBody(BuildContext context, SmsProvider sms) async {
-    final titleController = TextEditingController();
-    final bodyController = TextEditingController();
-    final confirmed = await showAppSheet<bool>(
-      context,
-      title: 'درج الگوی خدماتی در پنل',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: titleController,
-            label: 'عنوان الگو (حداکثر ۵۰ کاراکتر)',
-            icon: Icons.title_rounded,
-          ),
-          const SizedBox(height: 10),
-          AppTextField(
-            controller: bodyController,
-            label: 'متن الگو',
-            hint: 'مشتری گرامی، نوبت شما در {0} ساعت {1} ثبت شد.',
-            maxLines: 4,
-            helper: 'فقط متغیرهای لاتین {0} تا {19} مجاز است.',
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) {
-      titleController.dispose();
-      bodyController.dispose();
-      return;
-    }
-    try {
-      await sms.addProviderBody(title: titleController.text.trim(), body: bodyController.text.trim());
-      if (context.mounted) AppToast.show(context, 'الگو ثبت شد و در انتظار تأیید ملی‌پیامک است');
-    } catch (error) {
-      if (context.mounted) {
-        AppToast.showError(context, error, fallback: 'درج الگو ناموفق بود');
-      }
-    }
-    titleController.dispose();
-    bodyController.dispose();
-  }
-
-  Future<void> _manageProviderBodies(BuildContext context) async {
-    final sms = context.read<SmsProvider>();
-    await sms.loadProviderBodies();
-    if (!context.mounted) return;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        final pal = sheetContext.pal;
-        return SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(14),
-            children: [
-              Row(
+              AppTextField(
+                controller: bodyController,
+                label: 'متن پیامک',
+                maxLines: 5,
+                helper: 'متن را ویرایش کنید و متغیرها را با آکولاد وارد کنید؛ مثل {نام مشتری}.',
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
                 children: [
-                  const Expanded(child: Text('الگوهای پنل ملی‌پیامک', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
-                  SoftButton(label: 'به‌روزرسانی', icon: Icons.refresh_rounded, dense: true, onTap: () async {
-                    await sms.loadProviderBodies();
-                    if (sheetContext.mounted) Navigator.pop(sheetContext);
-                  }),
+                  for (final placeholder in SmsTemplate.placeholders)
+                    ActionChip(
+                      label: Text(placeholder, style: const TextStyle(fontSize: 10)),
+                      onPressed: () {
+                        final selection = bodyController.selection;
+                        final text = bodyController.text;
+                        final start = selection.isValid ? selection.start : text.length;
+                        final end = selection.isValid ? selection.end : text.length;
+                        bodyController.value = TextEditingValue(
+                          text: text.replaceRange(start, end, placeholder),
+                          selection: TextSelection.collapsed(offset: start + placeholder.length),
+                        );
+                        setSheetState(() {});
+                      },
+                    ),
                 ],
               ),
-              const SizedBox(height: 8),
-              if (sms.error != null)
-                Text(sms.error!, style: TextStyle(fontSize: 11, color: pal.danger, height: 1.7)),
-              if (sms.loadingBodies)
-                const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2.4))),
-              if (!sms.loadingBodies && sms.bodies.isEmpty && sms.error == null)
-                const Text('الگویی در پنل ثبت نشده است.', style: TextStyle(fontSize: 11.5)),
-              for (final body in sms.bodies)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    body.isApproved ? Icons.verified_rounded : Icons.hourglass_top_rounded,
-                    color: body.isApproved ? pal.success : pal.warning,
-                  ),
-                  title: Text('${body.title} • ${FaNum.ofInt(body.bodyId)}', style: const TextStyle(fontSize: 12.5)),
-                  subtitle: Text('${body.statusLabel}\n${body.body}', style: const TextStyle(fontSize: 10.5)),
-                  isThreeLine: true,
-                  trailing: IconButton(
-                    tooltip: 'حذف الگو از پنل',
-                    icon: Icon(Icons.delete_outline_rounded, color: pal.danger, size: 20),
-                    onPressed: () async {
-                      try {
-                        await sms.deleteProviderBody(body.bodyId);
-                        if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      } catch (error) {
-                        if (sheetContext.mounted) {
-                          AppToast.showError(sheetContext, error, fallback: 'حذف الگو ناموفق بود');
-                        }
-                      }
-                    },
-                  ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: pal.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: pal.primary.withValues(alpha: 0.22)),
                 ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 17, color: pal.primaryBright),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'دریافت الگو، متن را به قالب شماره‌دار {0}، {1} و… تبدیل می‌کند تا بتوانید آن را در پنل پیامکی ثبت کنید.',
+                        style: TextStyle(fontSize: 10.5, color: pal.textSecondary, height: 1.8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: SoftButton(
+                      label: 'دریافت الگو',
+                      icon: Icons.copy_rounded,
+                      expanded: true,
+                      onTap: () async {
+                        final pattern = _patternForPanel(bodyController.text);
+                        await Clipboard.setData(ClipboardData(text: pattern));
+                        if (sheetContext.mounted) {
+                          AppToast.show(sheetContext, 'الگوی آماده ثبت در پنل کپی شد');
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SolidButton(
+                      label: 'ذخیره تغییرات',
+                      icon: Icons.save_rounded,
+                      height: 44,
+                      onPressed: () => Navigator.of(sheetContext).pop(true),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
+
+    if (result == true) {
+      final body = bodyController.text.trim();
+      await sms.saveTemplate(
+        template.copyWith(
+          body: body,
+          patternVariables: _orderedVariablesFor(body),
+        ),
+      );
+      if (context.mounted) AppToast.show(context, 'قالب پیامک ذخیره شد');
+    }
+    bodyController.dispose();
+  }
+
+  /// متن قابل ثبت در پنل را با متغیرهای عددی {0}، {1} و ... می‌سازد.
+  /// شماره‌گذاری بر اساس اولین محل استفاده هر متغیر در متن انجام می‌شود.
+  String _patternForPanel(String body) {
+    final indexes = <String, int>{};
+    return body.replaceAllMapped(RegExp(r'\{[^{}]+\}'), (match) {
+      final token = match.group(0)!;
+      if (!SmsTemplate.placeholders.contains(token)) return token;
+      final index = indexes.putIfAbsent(token, () => indexes.length);
+      return '{$index}';
+    });
+  }
+
+  /// فهرست متغیرها را با همان ترتیب شماره‌گذاری الگوی کپی‌شده نگه می‌دارد.
+  List<String> _orderedVariablesFor(String body) {
+    final variables = <String>[];
+    for (final match in RegExp(r'\{[^{}]+\}').allMatches(body)) {
+      final token = match.group(0)!;
+      if (SmsTemplate.placeholders.contains(token) && !variables.contains(token)) {
+        variables.add(token);
+      }
+    }
+    return variables;
   }
 }
 

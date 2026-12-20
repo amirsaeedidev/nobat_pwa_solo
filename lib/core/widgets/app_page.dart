@@ -14,6 +14,7 @@ class PageScaffold extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.icon,
+    this.hugeIcon,
     this.actions = const [],
     this.child,
     this.showLogo = false,
@@ -41,6 +42,7 @@ class PageScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
+  final List<List<dynamic>>? hugeIcon;
   final List<Widget> actions;
   final Widget? child;
   final bool showLogo;
@@ -122,6 +124,7 @@ class PageScaffold extends StatelessWidget {
                                       title: title,
                                       subtitle: subtitle,
                                       icon: icon,
+                                      hugeIcon: hugeIcon,
                                       actions: [
                                         ...actions,
                                         if (showGlobalSearch)
@@ -161,6 +164,7 @@ class PageScaffold extends StatelessWidget {
                                     title: title,
                                     subtitle: subtitle,
                                     icon: icon,
+                                      hugeIcon: hugeIcon,
                                     actions: [
                                         ...actions,
                                         if (showGlobalSearch)

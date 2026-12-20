@@ -16,6 +16,8 @@ abstract class SmsRepository {
 
   Future<List<SmsTemplate>> fetchTemplates();
 
+  Future<NotificationSettings> fetchNotifications();
+
   Future<SmsProviderSettings> fetchProviderSettings();
 
   Future<void> updateTemplate(SmsTemplate template);
@@ -94,6 +96,9 @@ class MockSmsRepository implements SmsRepository {
 
   @override
   Future<List<SmsTemplate>> fetchTemplates() async => _db.smsTemplates;
+
+  @override
+  Future<NotificationSettings> fetchNotifications() async => _db.settings.notifications;
 
   @override
   Future<SmsProviderSettings> fetchProviderSettings() async => _db.settings.smsProvider;

@@ -90,6 +90,7 @@ class SmsProvider extends DbBoundProvider {
       _stats = await _repository.fetchStats();
       _templates = await _repository.fetchTemplates();
       _provider = await _repository.fetchProviderSettings();
+      _notifications = await _repository.fetchNotifications();
     } catch (_) {
       // Realtime refreshes keep the previous state on transient failures.
     }

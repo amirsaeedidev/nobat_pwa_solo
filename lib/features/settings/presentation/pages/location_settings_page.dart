@@ -172,7 +172,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
               height: 52,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: context.pal.surfaceAlt, borderRadius: BorderRadius.circular(14)),
-              child: Image.asset('assets/icons/nav/${key == 'google' ? 'google.png' : '$key.png'}', fit: BoxFit.contain),
+              child: Image.asset('assets/icons/nav/${key == 'tapsi' ? 'tapsi.jpeg' : '$key.png'}', fit: BoxFit.contain),
             ),
             const SizedBox(height: 6),
             Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: context.pal.textPrimary)),

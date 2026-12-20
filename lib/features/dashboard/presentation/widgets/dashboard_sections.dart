@@ -250,7 +250,7 @@ class StatusBreakdownCard extends StatelessWidget {
         children: [
           const SectionHeader(title: 'وضعیت نوبت‌ها'),
           const SizedBox(height: 8),
-          Center(child: StatusDonut(counts: counts, size: 136)),
+          Center(child: StatusDonut(counts: counts, size: 136, useGlassLegend: true)),
         ],
       ),
     );

@@ -128,6 +128,12 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
       cancellationEnabled: data['cancellation_enabled'] != false,
       rescheduleEnabled: data['reschedule_enabled'] != false,
       reminderHours: hours.isEmpty ? const [24, 2] : hours,
+      adminReminderHours: (data['admin_reminder_hours'] as List? ?? const [])
+          .map((value) => value is num ? value.toInt() : int.tryParse(value.toString()) ?? 0)
+          .where((value) => value > 0 && value <= 720)
+          .toSet()
+          .toList()
+        ..sort(),
       sendToStaff: false,
     );
   }
@@ -507,6 +513,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'cancellation_enabled': settings.notifications.cancellationEnabled,
           'reschedule_enabled': settings.notifications.rescheduleEnabled,
           'reminder_hours': settings.notifications.reminderHours,
+          'admin_reminder_hours': settings.notifications.adminReminderHours,
         },
         'security': {
           'turnstile_enabled': settings.cloudflareTurnstileEnabled,

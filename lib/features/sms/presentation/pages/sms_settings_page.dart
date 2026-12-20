@@ -183,7 +183,7 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                         border: Border.all(color: pal.primary.withValues(alpha: 0.25)),
                       ),
                       child: Text(
-                        'ملی‌پیامک: نام کاربری پنل + API Key الزامی است. برای ارسال خدماتی، «حالت پترن» را فعال کنید و در صفحه قالب‌ها، الگوی هر پیامک (BodyID) را انتخاب کنید.',
+                        'ملی‌پیامک: نام کاربری پنل + API Key الزامی است. برای پیامک خدماتی، حالت پترن را فعال کنید و متن آماده هر پیام را از بخش قالب‌ها کپی و در پنل پیامکی ثبت کنید.',
                         style: TextStyle(fontSize: 10.5, color: pal.textSecondary, height: 1.8),
                       ),
                     ),
@@ -239,44 +239,49 @@ class _SmsSettingsPageState extends State<SmsSettingsPage> {
                   ),
                   const SizedBox(height: 12),
                   const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  SolidButton(
+                    label: 'ذخیره تنظیمات',
+                    icon: Icons.save_rounded,
+                    height: 46,
+                    onPressed: () async {
+                      if (!_formKey.currentState!.validate()) return;
+                      await provider.saveProvider(_current);
+                      if (context.mounted) AppToast.show(context, 'تنظیمات پیامک ذخیره شد');
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
                     children: [
-                      SolidButton(
-                        label: 'ذخیره تنظیمات',
-                        icon: Icons.save_rounded,
-                        height: 46,
-                        onPressed: () async {
-                          if (!_formKey.currentState!.validate()) return;
-                          await provider.saveProvider(_current);
-                          if (context.mounted) AppToast.show(context, 'تنظیمات پیامک ذخیره شد');
-                        },
+                      Expanded(
+                        child: SolidButton(
+                          label: provider.testing ? 'در حال بررسی...' : 'تست اتصال',
+                          icon: Icons.wifi_tethering_rounded,
+                          height: 46,
+                          outlined: true,
+                          loading: provider.testing,
+                          onPressed: () async {
+                            setState(() => _status = SmsConnectionStatus.testing);
+                            final result = await provider.testConnection(_current);
+                            if (!context.mounted) return;
+                            setState(() => _status = result);
+                            AppToast.show(
+                              context,
+                              result == SmsConnectionStatus.connected
+                                  ? 'اتصال واقعی با پنل پیامک برقرار شد'
+                                  : 'اتصال ناموفق بود؛ نام کاربری، کلید API و نشانی سرویس را بررسی کنید',
+                              success: result == SmsConnectionStatus.connected,
+                            );
+                          },
+                        ),
                       ),
-                      SoftButton(
-                        label: 'مدیریت الگوها',
-                        icon: Icons.rule_folder_outlined,
-                        onTap: () => context.push('/sms/templates'),
-                      ),
-                      SolidButton(
-                        label: provider.testing ? 'در حال بررسی...' : 'تست اتصال',
-                        icon: Icons.wifi_tethering_rounded,
-                        height: 46,
-                        outlined: true,
-                        loading: provider.testing,
-                        onPressed: () async {
-                          setState(() => _status = SmsConnectionStatus.testing);
-                          final result = await provider.testConnection(_current);
-                          if (!context.mounted) return;
-                          setState(() => _status = result);
-                          AppToast.show(
-                            context,
-                            result == SmsConnectionStatus.connected
-                                ? 'اتصال واقعی با پنل پیامک برقرار شد'
-                                : 'اتصال ناموفق بود؛ نام کاربری، کلید API و نشانی سرویس را بررسی کنید',
-                            success: result == SmsConnectionStatus.connected,
-                          );
-                        },
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SoftButton(
+                          label: 'مدیریت الگوها',
+                          icon: Icons.article_outlined,
+                          expanded: true,
+                          onTap: () => context.push('/sms/templates'),
+                        ),
                       ),
                     ],
                   ),

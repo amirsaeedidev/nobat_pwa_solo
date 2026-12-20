@@ -489,6 +489,24 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
   @override
   Future<void> saveOperations(BusinessSettings settings, {String? logTitle, String? logDescription}) async {
     final business = await _activeBusiness();
+    // SettingsProvider may hold a snapshot loaded before the SMS screen edited
+    // custom admin reminder offsets. Preserve the server-owned list on every
+    // unrelated operations save (hours, rules, customer SMS switches, etc.).
+    final currentRow = await _client
+        .from('business_settings')
+        .select('settings')
+        .eq('business_id', business['id'] as String)
+        .maybeSingle();
+    final currentRoot = _asMap(currentRow?['settings']);
+    final currentNotifications = _asMap(currentRoot['notifications']);
+    final persistedAdminHours = currentNotifications['admin_reminder_hours'] is List
+        ? (currentNotifications['admin_reminder_hours'] as List)
+            .map((value) => value is num ? value.toInt() : int.tryParse(value.toString()) ?? 0)
+            .where((value) => value > 0 && value <= 720)
+            .toSet()
+            .toList()
+        : settings.notifications.adminReminderHours;
+
     await _client.rpc('save_business_operations', params: {
       'p_business_id': business['id'],
       'p_settings': {
@@ -513,7 +531,7 @@ class SupabaseSettingsRepository implements BusinessSettingsRepository, Settings
           'cancellation_enabled': settings.notifications.cancellationEnabled,
           'reschedule_enabled': settings.notifications.rescheduleEnabled,
           'reminder_hours': settings.notifications.reminderHours,
-          'admin_reminder_hours': settings.notifications.adminReminderHours,
+          'admin_reminder_hours': persistedAdminHours,
         },
         'security': {
           'turnstile_enabled': settings.cloudflareTurnstileEnabled,

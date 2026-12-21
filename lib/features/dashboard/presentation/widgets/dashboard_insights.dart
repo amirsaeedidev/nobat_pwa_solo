@@ -43,13 +43,13 @@ class DashboardInsights extends StatelessWidget {
         LayoutBuilder(builder: (context, c) {
           final w = c.maxWidth < 360 ? c.maxWidth : (c.maxWidth - 8) / 2;
           return Wrap(spacing: 8, runSpacing: 8, children: [
-            SizedBox(width: w, child: _select<String>('خدمت', filter.serviceId,
+            SizedBox(width: w, child: _select<String>(context, 'خدمت', filter.serviceId,
               analytics.services.where((e) => e.serviceId.isNotEmpty).map((e) => DropdownMenuItem(value: e.serviceId, child: Text(e.name, overflow: TextOverflow.ellipsis))).toList(),
               (v) => onFilterChanged(filter.copyWith(serviceId: v, clearService: v == null)))),
-            SizedBox(width: w, child: _select<AppointmentStatus>('وضعیت', filter.status,
+            SizedBox(width: w, child: _select<AppointmentStatus>(context, 'وضعیت', filter.status,
               AppointmentStatus.values.map((e) => DropdownMenuItem(value: e, child: Text(e.label))).toList(),
               (v) => onFilterChanged(filter.copyWith(status: v, clearStatus: v == null)))),
-            SizedBox(width: w, child: _select<String>('روش نوبت', filter.bookingSource,
+            SizedBox(width: w, child: _select<String>(context, 'روش نوبت', filter.bookingSource,
               bookingSources.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
               (v) => onFilterChanged(filter.copyWith(bookingSource: v, clearBookingSource: v == null)))),
           ]);
@@ -98,7 +98,7 @@ class DashboardInsights extends StatelessWidget {
     ]);
   }
 
-  Widget _select<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> changed) {
+  Widget _select<T>(BuildContext context, String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> changed) {
     final pal = context.pal;
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),

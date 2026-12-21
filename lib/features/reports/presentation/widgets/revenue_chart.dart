@@ -69,6 +69,8 @@ class StatusDonut extends StatelessWidget {
   final ValueChanged<String>? onSegmentTap;
   final bool useGlassLegend;
 
+  static const Color _glassTurquoise = Color(0xFF32B8C8);
+
   Color _statusColor(String label, AppPalette palette) {
     if (label.contains('انتظار')) return const Color(0xFFF59E0B);
     if (label.contains('عدم حضور') || label.contains('مراجعه') || label.contains('غیبت')) return const Color(0xFF9CA3AF);
@@ -84,7 +86,7 @@ class StatusDonut extends StatelessWidget {
     final legend = Wrap(
       alignment: WrapAlignment.center,
       spacing: 10,
-      runSpacing: 7,
+      runSpacing: 8,
       children: [
         for (final entry in counts.entries)
           Row(
@@ -107,14 +109,15 @@ class StatusDonut extends StatelessWidget {
           ),
       ],
     );
+
     final chart = TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 820),
+      duration: const Duration(milliseconds: 1050),
       curve: Curves.easeOutCubic,
       builder: (context, progress, child) => Opacity(
         opacity: progress,
         child: Transform.translate(
-          offset: Offset(0, (1 - progress) * 26),
+          offset: Offset(0, (1 - progress) * 22),
           child: child,
         ),
       ),
@@ -134,37 +137,83 @@ class StatusDonut extends StatelessWidget {
       ),
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (useGlassLegend) ...[
-          LiquidGlassLayer(
-            settings: LiquidGlassSettings.ios27Regular(
-              brightness: Theme.of(context).brightness,
-              tintAmount: 0.3,
-            ),
-            child: LiquidGlass(
-              shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                decoration: BoxDecoration(
-                  color: palette.primary.withValues(alpha: 0.055),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.32)),
+    if (!useGlassLegend) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [chart, const SizedBox(height: 8), legend],
+      );
+    }
+
+    // The donut stays a true circular chart. The translucent turquoise glass
+    // panel sits in front of its lower edge, like the supplied visual reference.
+    // Its legend content rises gently from below the panel and is clipped to
+    // the glass surface so the motion feels like a soft sunrise.
+    final legendSignature = counts.entries.map((entry) => '${entry.key}:${entry.value}').join('|');
+    return SizedBox(
+      width: double.infinity,
+      height: size + 90,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Center(child: chart),
+          ),
+          Positioned(
+            top: size - 12,
+            left: 0,
+            right: 0,
+            child: LiquidGlassLayer(
+              settings: LiquidGlassSettings.ios27Regular(
+                brightness: Theme.of(context).brightness,
+                tintAmount: 0.24,
+              ),
+              child: LiquidGlass(
+                shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: _glassTurquoise.withValues(alpha: 0.105),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _glassTurquoise.withValues(alpha: 0.48),
+                      width: 1.15,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _glassTurquoise.withValues(alpha: 0.10),
+                        blurRadius: 18,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(legendSignature),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 1250),
+                      curve: Curves.easeOutQuart,
+                      child: legend,
+                      builder: (context, progress, child) => Opacity(
+                        opacity: progress,
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - progress) * 28),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                child: legend,
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          ClipRect(child: chart),
-        ] else ...[
-          chart,
-          const SizedBox(height: 8),
-          legend,
         ],
-      ],
+      ),
     );
   }
 }

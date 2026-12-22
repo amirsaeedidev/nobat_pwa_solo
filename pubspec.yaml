@@ -37,6 +37,7 @@ flutter:
   assets:
     - assets/image/
     - assets/Prismatic Glass Loader (1).svg
+    - assets/datadate_liquid_glass_optimized.svg
     - assets/icons/nav/
   fonts:
     - family: Lalezar

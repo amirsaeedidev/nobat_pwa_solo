@@ -27,10 +27,9 @@
       font-family: Tahoma, sans-serif; color: #D0C2E2; direction: rtl;
       transition: opacity .3s ease;
     }
-    #loading .ring {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 3px solid rgba(164,92,240,.22); border-top-color: #A45CF0;
-      animation: spin .8s linear infinite;
+    #loading .loader-art {
+      display: block; width: min(230px, 68vw); height: min(261px, 77vw);
+      object-fit: contain; overflow: visible;
     }
     #loading .hint { font-size: 12px; }
     #network-status {
@@ -83,16 +82,15 @@
     #offline-startup p { color:#D0C2E2; font-size:13px; line-height:2; }
     #offline-startup button { border:0; border-radius:12px; padding:12px 20px;
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
-    @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
-      #loading .ring { animation: none; border-top-color: #A45CF0; }
+      #loading .loader-art { animation: none; }
       *, *::before, *::after { transition-duration:.01ms!important; }
     }
   </style>
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite">
-    <div class="ring" aria-hidden="true"></div>
+    <img class="loader-art" src="assets/prismatic-glass-loader.svg" alt="" aria-hidden="true">
     <div class="hint">در حال بارگذاری سامانه مدیریت نوبت…</div>
   </div>
 

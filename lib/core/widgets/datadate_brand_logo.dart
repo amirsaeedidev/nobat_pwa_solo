@@ -42,7 +42,7 @@ class DatadateBrandLogo extends StatelessWidget {
       curve: Curves.easeOutBack,
       child: image,
       builder: (context, progress, child) {
-        final visible = progress.clamp(0.0, 1.0);
+        final visible = progress.clamp(0.0, 1.0).toDouble();
         final scale = 0.88 + (progress * 0.12);
         return SizedBox(
           width: width,

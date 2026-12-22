@@ -10,7 +10,6 @@ import 'data/repositories/supabase_repository.dart';
 import 'features/setup/presentation/pages/supabase_required_page.dart';
 
 import 'app/app.dart';
-import 'app_startup_loader.dart';
 import 'data/mock/app_database.dart';
 import 'data/repositories/activity_repository.dart';
 import 'data/repositories/appointment_repository.dart';
@@ -43,8 +42,6 @@ import 'features/sms/presentation/providers/sms_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const AppStartupLoader());
-
   // Keep the fallback error UI safe even when the failure happens before
   // MaterialApp has installed Directionality. This prevents error-widget
   // failures from recursively producing more errors on Flutter Web.

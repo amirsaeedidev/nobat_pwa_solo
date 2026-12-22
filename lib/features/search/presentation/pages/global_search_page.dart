@@ -196,7 +196,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
             child: LiquidGlassLayer(
               settings: LiquidGlassSettings.ios27Regular(
                 brightness: Theme.of(context).brightness,
-                tintAmount: 0.48,
+                tintAmount: 0.18,
               ),
               defaultAppearance: LiquidGlassAppearance.ios27Regular(
                 brightness: Theme.of(context).brightness,
@@ -204,7 +204,8 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
               child: LiquidGlass(
                 shape: const LiquidRoundedSuperellipse(borderRadius: 18),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  constraints: const BoxConstraints(minHeight: 64),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
                     color: pal.surface.withValues(alpha: 0.20),
                     borderRadius: BorderRadius.circular(18),
@@ -212,18 +213,24 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                   ),
                   child: Row(
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: pal.primaryBright, size: 22),
+                      HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: pal.textMuted, size: 22),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: TextField(
-                          controller: _controller,
-                          focusNode: _focusNode,
-                          autofocus: true,
-                          textInputAction: TextInputAction.search,
-                          onChanged: _onQueryChanged,
-                          onSubmitted: (_) => _submit(),
-                          style: TextStyle(color: pal.textPrimary, fontSize: 13),
-                          cursorColor: pal.primaryBright,
+                        child: TextSelectionTheme(
+                          data: TextSelectionThemeData(
+                            cursorColor: pal.textSecondary,
+                            selectionColor: pal.textSecondary.withValues(alpha: 0.18),
+                            selectionHandleColor: pal.textSecondary,
+                          ),
+                          child: TextField(
+                            controller: _controller,
+                            focusNode: _focusNode,
+                            autofocus: true,
+                            textInputAction: TextInputAction.search,
+                            onChanged: _onQueryChanged,
+                            onSubmitted: (_) => _submit(),
+                            style: TextStyle(color: pal.textPrimary, fontSize: 13),
+                            cursorColor: pal.textSecondary,
                           decoration: InputDecoration(
                             hintText: 'نام، شماره، کد نوبت، خدمت یا مبلغ را جست‌وجو کنید...',
                             hintStyle: TextStyle(color: pal.textMuted, fontSize: 12),
@@ -233,11 +240,16 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                             isDense: true,
                             contentPadding: EdgeInsets.zero,
                           ),
+                          ),
                         ),
                       ),
                       if (hasQuery)
                         IconButton(
                           visualDensity: VisualDensity.compact,
+                          style: IconButton.styleFrom(
+                            foregroundColor: pal.textMuted,
+                            overlayColor: Colors.transparent,
+                          ),
                           tooltip: 'پاک‌کردن عبارت',
                           onPressed: () {
                             _controller.clear();

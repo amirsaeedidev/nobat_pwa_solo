@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -70,14 +71,16 @@ class _AppBootstrapState extends State<AppBootstrap> {
     try {
       await SupabaseService.initialize();
 
-      try {
-        await SystemChrome.setPreferredOrientations([
-          DeviceOrientation.portraitUp,
-          DeviceOrientation.landscapeRight,
-        ]);
-      } catch (error, stackTrace) {
-        debugPrint('Could not set preferred orientations: $error');
-        debugPrintStack(stackTrace: stackTrace);
+      if (!kIsWeb) {
+        try {
+          await SystemChrome.setPreferredOrientations([
+            DeviceOrientation.portraitUp,
+            DeviceOrientation.landscapeRight,
+          ]);
+        } catch (error, stackTrace) {
+          debugPrint('Could not set preferred orientations: $error');
+          debugPrintStack(stackTrace: stackTrace);
+        }
       }
 
       final database = AppDatabase();

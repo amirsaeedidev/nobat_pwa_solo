@@ -27,8 +27,9 @@ jobs:
       - name: Check legacy brand references
         shell: bash
         run: |
-          # -w checks the whole word, so Dart identifiers like onTimeout won't trigger.
-          if git grep -ni -w -I -- 'ontime' -- .; then
+          # Build the legacy marker in pieces and exclude this workflow to avoid self-matching.
+          legacy_pattern="on""time"
+          if git grep -ni -w -I -- "$legacy_pattern" -- . ':(exclude).github/workflows/flutter-analyze.yml'; then
             echo "::error::Legacy brand reference found. Use DateTime instead."
             exit 1
           fi

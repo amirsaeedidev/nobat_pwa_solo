@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../app_startup_loader.dart';
 import '../../../core/services/cloud_sync_service.dart';
 import '../../../data/mock/app_database.dart';
 import '../../../data/repositories/supabase_auth_repository.dart';
@@ -20,22 +21,16 @@ import '../../settings/presentation/providers/settings_provider.dart';
 import '../../sms/presentation/providers/sms_provider.dart';
 import 'pages/auth_page.dart';
 
-/// صفحه انتظار کوتاه تا پایان اولین همگام‌سازی داده ابری.
+/// لودر مشترک برای همگام‌سازی اولیه مجموعه.
 class _CloudLoadingPage extends StatelessWidget {
   const _CloudLoadingPage();
 
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 2.6)),
-            SizedBox(height: 14),
-            Text('در حال دریافت داده‌های آرایشگاه…', style: TextStyle(fontSize: 12.5)),
-          ],
-        ),
+      backgroundColor: Color(0xFFFFF8F3),
+      body: SafeArea(
+        child: AppLoadingView(message: 'در حال دریافت اطلاعات مجموعه'),
       ),
     );
   }
@@ -68,11 +63,11 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     super.initState();
     final auth = context.read<SupabaseAuthRepository?>();
     _userId = auth?.currentUser?.id;
+    _ready = _userId == null;
     _subscription = auth?.onAuthStateChange.listen(_onAuthStateChanged);
     if (_userId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _startCloudSync();
-        if (mounted) _reloadProviders();
       });
     }
   }
@@ -86,11 +81,13 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
   void _onAuthStateChanged(AuthState state) {
     final userId = state.session?.user.id;
     if (userId == _userId) return;
-    setState(() => _userId = userId);
+    setState(() {
+      _userId = userId;
+      _ready = userId == null;
+    });
     if (userId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _startCloudSync();
-        if (mounted) _reloadProviders();
       });
     } else {
       context.read<CloudSyncService?>()?.stop();
@@ -101,39 +98,49 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
   /// تا پایان اولین Sync، صفحه انتظار نمایش داده می‌شود تا فرم‌ها با
   /// شناسه‌های واقعی سرور کار کنند.
   Future<void> _startCloudSync() async {
+    if (!mounted) return;
     final sync = context.read<CloudSyncService?>();
-    if (sync == null || !mounted) return;
     final db = context.read<AppDatabase>();
     setState(() => _ready = false);
+
     try {
-      await sync.start(db);
-    } catch (error) {
-      debugPrint('[DateTime][CloudSync] start failed: $error');
+      if (sync != null) {
+        try {
+          await sync.start(db);
+        } catch (error) {
+          debugPrint('[DateTime][CloudSync] start failed: $error');
+        }
+      }
+      // Keep the shared loader visible until the initial data requests finish.
+      await _reloadProviders();
     } finally {
       if (mounted) setState(() => _ready = true);
     }
   }
 
-  void _reloadProviders() {
+  Future<void> _reloadProviders() async {
     if (!mounted) return;
-    void reload(void Function() load) {
+
+    Future<void> safeLoad(Future<void> Function() load) async {
       try {
-        load();
-      } catch (_) {
-        // Providers show their own error state when the remote call fails.
+        await load();
+      } catch (error) {
+        debugPrint('[DateTime][InitialData] provider load failed: $error');
       }
     }
 
-    reload(context.read<SettingsProvider>().load);
-    reload(context.read<BusinessSettingsProvider>().load);
-    reload(context.read<DashboardProvider>().load);
-    reload(context.read<AppointmentsProvider>().load);
-    reload(context.read<CalendarProvider>().load);
-    reload(context.read<CustomersProvider>().load);
-    reload(context.read<ServicesProvider>().load);
-    reload(context.read<SmsProvider>().load);
-    reload(context.read<ReportsProvider>().load);
-    reload(context.read<ActivityProvider>().load);
+    await Future.wait<void>([
+      safeLoad(context.read<SettingsProvider>().load),
+      safeLoad(context.read<BusinessSettingsProvider>().load),
+      safeLoad(context.read<DashboardProvider>().load),
+      safeLoad(context.read<AppointmentsProvider>().load),
+      safeLoad(context.read<CalendarProvider>().load),
+      safeLoad(context.read<CustomersProvider>().load),
+      safeLoad(context.read<ServicesProvider>().load),
+      safeLoad(context.read<SmsProvider>().load),
+      safeLoad(context.read<ReportsProvider>().load),
+      safeLoad(context.read<ActivityProvider>().load),
+    ]);
   }
 
   @override

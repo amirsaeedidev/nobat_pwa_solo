@@ -196,7 +196,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
             child: LiquidGlassLayer(
               settings: LiquidGlassSettings.ios27Regular(
                 brightness: Theme.of(context).brightness,
-                tintAmount: 0.18,
+                tintAmount: 0.0,
               ),
               defaultAppearance: LiquidGlassAppearance.ios27Regular(
                 brightness: Theme.of(context).brightness,
@@ -207,7 +207,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                   constraints: const BoxConstraints(minHeight: 64),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
-                    color: pal.surface.withValues(alpha: 0.20),
+                    color: Colors.white.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
                   ),
@@ -217,10 +217,10 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: TextSelectionTheme(
-                          data: TextSelectionThemeData(
-                            cursorColor: pal.textSecondary,
-                            selectionColor: pal.textSecondary.withValues(alpha: 0.18),
-                            selectionHandleColor: pal.textSecondary,
+                          data: const TextSelectionThemeData(
+                            cursorColor: Color(0xFF817B81),
+                            selectionColor: Color(0x22817B81),
+                            selectionHandleColor: Color(0xFF817B81),
                           ),
                           child: TextField(
                             controller: _controller,
@@ -230,8 +230,8 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                             onChanged: _onQueryChanged,
                             onSubmitted: (_) => _submit(),
                             style: TextStyle(color: pal.textPrimary, fontSize: 13),
-                            cursorColor: pal.textSecondary,
-                          decoration: InputDecoration(
+                            cursorColor: const Color(0xFF817B81),
+                            decoration: InputDecoration(
                             hintText: 'نام، شماره، کد نوبت، خدمت یا مبلغ را جست‌وجو کنید...',
                             hintStyle: TextStyle(color: pal.textMuted, fontSize: 12),
                             border: InputBorder.none,

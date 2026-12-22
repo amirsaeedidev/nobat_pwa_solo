@@ -36,6 +36,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/image/
+    - assets/Prismatic Glass Loader (1).svg
     - assets/icons/nav/
   fonts:
     - family: Lalezar

@@ -94,7 +94,12 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     try {
       if (sync != null) {
         try {
-          await sync.start(db);
+          await sync.start(db).timeout(
+            const Duration(seconds: 20),
+            onTimeout: () {
+              debugPrint('[DateTime][CloudSync] initial sync timed out; opening app with retry in background');
+            },
+          );
         } catch (error) {
           debugPrint('[DateTime][CloudSync] start failed: $error');
         }
@@ -111,7 +116,10 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
 
     Future<void> safeLoad(Future<void> Function() load) async {
       try {
-        await load();
+        await load().timeout(
+          const Duration(seconds: 12),
+          onTimeout: () => debugPrint('[DateTime][InitialData] provider load timed out; continuing to dashboard'),
+        );
       } catch (error) {
         debugPrint('[DateTime][InitialData] provider load failed: $error');
       }

@@ -27,7 +27,7 @@ class DashboardInsights extends StatelessWidget {
       LayoutBuilder(builder: (context, c) {
         const cols = 2;
         return GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: cols, mainAxisSpacing: 8, crossAxisSpacing: 8,
+          crossAxisCount: cols, mainAxisSpacing: 10, crossAxisSpacing: 10,
           childAspectRatio: c.maxWidth < 360 ? 1.45 : 1.7,
           children: [
             _MetricTile('درآمد خالص', Fmt.compactMoneyShort(analytics.netRevenue), pal.success, HugeIcons.strokeRoundedMoneyReceive01),
@@ -36,13 +36,14 @@ class DashboardInsights extends StatelessWidget {
             _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, HugeIcons.strokeRoundedCreditCard),
           ]);
       }),
+      // Keep a clear 20px separation between the financial metrics and combined filters.
       const SizedBox(height: 20),
-      AppCard(padding: const EdgeInsets.fromLTRB(16, 16, 16, 14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AppCard(padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
-          final w = c.maxWidth < 360 ? c.maxWidth : (c.maxWidth - 8) / 2;
-          return Wrap(spacing: 8, runSpacing: 8, children: [
+          final w = c.maxWidth < 360 ? c.maxWidth : (c.maxWidth - 10) / 2;
+          return Wrap(spacing: 10, runSpacing: 10, children: [
             SizedBox(width: w, child: _select<String>(context, 'خدمت', filter.serviceId,
               analytics.services.where((e) => e.serviceId.isNotEmpty).map((e) => DropdownMenuItem(value: e.serviceId, child: Text(e.name, overflow: TextOverflow.ellipsis))).toList(),
               (v) => onFilterChanged(filter.copyWith(serviceId: v, clearService: v == null)))),
@@ -100,6 +101,140 @@ class DashboardInsights extends StatelessWidget {
 
   Widget _select<T>(BuildContext context, String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> changed) {
     final pal = context.pal;
+    final options = <DropdownMenuItem<T>>[
+      DropdownMenuItem<T>(value: null, child: Text('همه $label')),
+      ...items,
+    ];
+    final selectedItem = options.firstWhere(
+      (item) => item.value == value,
+      orElse: () => options.first,
+    );
+
+    Future<void> openOptions() async {
+      final selection = await showDialog<_FilterSelection<T>>(
+        context: context,
+        barrierColor: Colors.black.withValues(alpha: 0.30),
+        builder: (popupContext) {
+          final maxHeight = MediaQuery.sizeOf(popupContext).height * 0.58;
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 26, vertical: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 320, maxHeight: maxHeight),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: LiquidGlassLayer(
+                  settings: LiquidGlassSettings.ios27Regular(
+                    brightness: Theme.of(popupContext).brightness,
+                    tintAmount: 0.52,
+                  ),
+                  defaultAppearance: LiquidGlassAppearance.ios27Regular(
+                    brightness: Theme.of(popupContext).brightness,
+                  ),
+                  child: LiquidGlass(
+                    shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: pal.surface.withValues(alpha: 0.30),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.26)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'انتخاب $label',
+                                    style: TextStyle(
+                                      color: pal.textPrimary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: 'بستن',
+                                  onPressed: () => Navigator.of(popupContext).pop(),
+                                  icon: Icon(Icons.close_rounded, size: 19, color: pal.textMuted),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Divider(height: 1, color: Colors.white.withValues(alpha: 0.16)),
+                          Flexible(
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.all(10),
+                              itemCount: options.length,
+                              separatorBuilder: (_, __) => Divider(
+                                height: 1,
+                                color: pal.border.withValues(alpha: 0.30),
+                              ),
+                              itemBuilder: (context, index) {
+                                final option = options[index];
+                                final selected = option.value == value;
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(13),
+                                  onTap: () => Navigator.of(popupContext).pop(
+                                    _FilterSelection<T>(option.value),
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? pal.primaryBright.withValues(alpha: 0.13)
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(13),
+                                      border: selected
+                                          ? Border.all(color: pal.primaryBright.withValues(alpha: 0.24))
+                                          : null,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: DefaultTextStyle(
+                                            style: TextStyle(
+                                              color: selected ? pal.primaryBright : pal.textPrimary,
+                                              fontSize: 12.5,
+                                              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                                            ),
+                                            child: option.child,
+                                          ),
+                                        ),
+                                        if (selected)
+                                          HugeIcon(
+                                            icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+                                            color: pal.primaryBright,
+                                            size: 18,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+      if (selection != null) changed(selection.value);
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: LiquidGlassLayer(
@@ -109,35 +244,62 @@ class DashboardInsights extends StatelessWidget {
         ),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 14),
-          child: Container(
-            decoration: BoxDecoration(
-              color: pal.primary.withValues(alpha: 0.055),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: pal.primary.withValues(alpha: 0.22)),
-            ),
-            child: DropdownButtonFormField<T>(
-              value: value,
-              isExpanded: true,
-              dropdownColor: pal.surfaceHigh.withValues(alpha: 0.88),
-              decoration: InputDecoration(
-                labelText: label,
-                labelStyle: TextStyle(color: pal.textSecondary, fontSize: 11),
-                isDense: true,
-                filled: true,
-                fillColor: pal.primary.withValues(alpha: 0.035),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: pal.primary.withValues(alpha: 0.16))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: pal.primaryBright.withValues(alpha: 0.65), width: 1.2)),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: openOptions,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(
+                  color: pal.primary.withValues(alpha: 0.055),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: pal.primary.withValues(alpha: 0.22)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            style: TextStyle(color: pal.textSecondary, fontSize: 10.5),
+                          ),
+                          const SizedBox(height: 4),
+                          DefaultTextStyle(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: pal.textPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            child: selectedItem.child,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowDown01,
+                      color: pal.textMuted,
+                      size: 17,
+                    ),
+                  ],
+                ),
               ),
-              items: [DropdownMenuItem<T>(value: null, child: Text('همه $label')),...items],
-              onChanged: changed,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _FilterSelection<T> {
+  const _FilterSelection(this.value);
+  final T? value;
 }
 
 class _MetricTile extends StatelessWidget {

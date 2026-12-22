@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import 'core/widgets/datadate_brand_logo.dart';
 
 /// Controls the one persistent loader layered above the whole application.
 class AppLoadingController {
@@ -16,11 +17,13 @@ class AppLoadingController {
   void dispose() => isVisible.dispose();
 }
 
-/// Shared prismatic loader used by startup, cloud sync and page data loading.
+/// Shared startup loader with a transparent, lightweight brand SVG.
 class AppStartupLoader extends StatelessWidget {
   const AppStartupLoader({super.key, this.message});
 
   final String? message;
+
+  static const Color background = Color(0xFF261D38);
 
   @override
   Widget build(BuildContext context) {
@@ -29,90 +32,62 @@ class AppStartupLoader extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'Vazirmatn',
-        scaffoldBackgroundColor: const Color(0xFFFFF8F3),
+        scaffoldBackgroundColor: background,
       ),
       home: Scaffold(
-        backgroundColor: const Color(0xFFFFF8F3),
+        backgroundColor: background,
         body: SafeArea(child: Center(child: AppLoadingView(message: message))),
       ),
     );
   }
 }
 
-/// One reusable loader so all waiting states share the same animation and artwork.
-class AppLoadingView extends StatefulWidget {
+/// Lightweight loader: the logo enters once, then stays still while data loads.
+class AppLoadingView extends StatelessWidget {
   const AppLoadingView({
     super.key,
     this.message,
     this.compact = false,
   });
 
+  static const Color _messageColor = Color(0xFFE4DDEC);
+
   final String? message;
   final bool compact;
 
   @override
-  State<AppLoadingView> createState() => _AppLoadingViewState();
-}
-
-class _AppLoadingViewState extends State<AppLoadingView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final imageWidth = widget.compact ? 170.0 : 230.0;
-    final imageHeight = widget.compact ? 193.0 : 261.0;
+    final imageWidth = compact ? 170.0 : 258.0;
+    final imageHeight = imageWidth / 3;
 
     return Semantics(
       liveRegion: true,
-      label: widget.message ?? 'بارگذاری برنامه',
+      label: message ?? 'بارگذاری برنامه',
       child: SizedBox(
         width: double.infinity,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: widget.compact ? 230 : 340),
+          constraints: BoxConstraints(minHeight: compact ? 230 : 340),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (context, child) {
-                      final scale = reduceMotion ? 1.0 : 0.985 + (_pulse.value * 0.03);
-                      return Transform.scale(scale: scale, child: child);
-                    },
-                    child: SizedBox(
-                      width: imageWidth,
-                      height: imageHeight,
-                      child: SvgPicture.asset(
-                        'assets/Prismatic Glass Loader (1).svg',
-                        fit: BoxFit.contain,
-                        semanticsLabel: 'DateTime',
-                      ),
-                    ),
+                  DatadateBrandLogo(
+                    width: imageWidth,
+                    height: imageHeight,
                   ),
-                  if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                  if (message != null && message!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 14),
                     Text(
-                      widget.message!,
+                      message!,
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(
                         fontFamily: 'Vazirmatn',
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF8A746A),
+                        color: _messageColor,
                         height: 1.7,
                       ),
                     ),

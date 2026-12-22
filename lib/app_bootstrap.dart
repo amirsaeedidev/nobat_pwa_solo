@@ -222,9 +222,12 @@ class _AppBootstrapState extends State<AppBootstrap> {
           Positioned.fill(
             child: ValueListenableBuilder<bool>(
               valueListenable: _loadingController.isVisible,
-              child: const SafeArea(
-                child: AppLoadingView(
-                  message: 'در حال دریافت اطلاعات مجموعه',
+              child: const ColoredBox(
+                color: Color(0xFFFFF8F3),
+                child: SafeArea(
+                  child: AppLoadingView(
+                    message: 'در حال دریافت اطلاعات مجموعه',
+                  ),
                 ),
               ),
               builder: (context, visible, child) => AnimatedOpacity(

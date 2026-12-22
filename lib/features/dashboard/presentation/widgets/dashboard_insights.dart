@@ -149,35 +149,52 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(12, 22, 12, 12),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: LiquidGlassLayer(
+        settings: LiquidGlassSettings.ios27Regular(
+          brightness: Theme.of(context).brightness,
+          tintAmount: 0.22,
+        ),
+        child: LiquidGlass(
+          shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              color: pal.surface.withValues(alpha: 0.24),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: pal.primary.withValues(alpha: 0.14)),
             ),
-            alignment: Alignment.center,
-            child: HugeIcon(icon: icon, color: color, size: 25),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Row(
               children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: pal.textSecondary)),
-                const SizedBox(height: 4),
-                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: HugeIcon(icon: icon, color: color, size: 25),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: pal.textSecondary)),
+                      const SizedBox(height: 4),
+                      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

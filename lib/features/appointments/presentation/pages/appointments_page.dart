@@ -404,7 +404,7 @@ class _FilterDropdown<T> extends StatelessWidget {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: pal.surfaceAlt,
+          color: pal.isDark ? pal.surfaceAlt : const Color(0xFFF1EAFE),
           borderRadius: BorderRadius.circular(AppRadius.sm),
           border: Border.all(color: pal.border),
         ),
@@ -417,7 +417,7 @@ class _FilterDropdown<T> extends StatelessWidget {
                 child: DropdownButton<T>(
                   value: value,
                   isExpanded: true,
-                  dropdownColor: pal.surfaceAlt,
+                  dropdownColor: pal.isDark ? pal.surfaceAlt : const Color(0xFFF8F4FF),
                   borderRadius: AppRadius.brSm,
                   isDense: true,
                   style: TextStyle(fontSize: 11.5, color: pal.textPrimary, fontFamily: 'Lalezar'),

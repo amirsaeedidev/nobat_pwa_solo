@@ -1,8 +1,9 @@
-const CACHE_NAME = 'datetime-pwa-v5';
+const CACHE_NAME = 'datetime-pwa-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './assets/booking-loader.svg',
+  './assets/assets/datadate_liquid_glass_optimized.svg',
   './flutter_bootstrap.js',
   './manifest.json',
   './favicon.png',

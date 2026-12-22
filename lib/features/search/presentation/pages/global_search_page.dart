@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:go_router/go_router.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -189,37 +190,65 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
-              children: [
-                HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: pal.primaryBright, size: 23),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    autofocus: true,
-                    textInputAction: TextInputAction.search,
-                    onChanged: _onQueryChanged,
-                    onSubmitted: (_) => _submit(),
-                    decoration: const InputDecoration(
-                      hintText: 'نام، شماره، کد نوبت، خدمت یا مبلغ را جست‌وجو کنید...',
-                      border: InputBorder.none,
-                      isDense: true,
-                    ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: LiquidGlassLayer(
+              settings: LiquidGlassSettings.ios27Regular(
+                brightness: Theme.of(context).brightness,
+                tintAmount: 0.48,
+              ),
+              defaultAppearance: LiquidGlassAppearance.ios27Regular(
+                brightness: Theme.of(context).brightness,
+              ),
+              child: LiquidGlass(
+                shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: pal.surface.withValues(alpha: 0.20),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                  ),
+                  child: Row(
+                    children: [
+                      HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: pal.primaryBright, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          autofocus: true,
+                          textInputAction: TextInputAction.search,
+                          onChanged: _onQueryChanged,
+                          onSubmitted: (_) => _submit(),
+                          style: TextStyle(color: pal.textPrimary, fontSize: 13),
+                          cursorColor: pal.primaryBright,
+                          decoration: InputDecoration(
+                            hintText: 'نام، شماره، کد نوبت، خدمت یا مبلغ را جست‌وجو کنید...',
+                            hintStyle: TextStyle(color: pal.textMuted, fontSize: 12),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                      if (hasQuery)
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'پاک‌کردن عبارت',
+                          onPressed: () {
+                            _controller.clear();
+                            _onQueryChanged('');
+                          },
+                          icon: Icon(Icons.close_rounded, color: pal.textMuted, size: 19),
+                        ),
+                    ],
                   ),
                 ),
-                if (hasQuery)
-                  IconButton(
-                    tooltip: 'پاک‌کردن عبارت',
-                    onPressed: () {
-                      _controller.clear();
-                      _onQueryChanged('');
-                    },
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 12),

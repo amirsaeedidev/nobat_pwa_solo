@@ -6,7 +6,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="DateTime — سامانه حرفه‌ای مدیریت نوبت‌دهی، رزرو آنلاین و CRM">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF8F3">
+  <meta name="theme-color" content="#261D38">
   <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,10 +18,26 @@
   <title>DateTime — مدیریت نوبت‌دهی</title>
   <style>
     :root { color-scheme: dark; }
-    html, body { margin: 0; padding: 0; background: #FFF8F3; min-height: 100%; }
+    html, body { margin: 0; padding: 0; background: #261D38; min-height: 100%; }
     body { min-height: 100dvh; overscroll-behavior-y: none; }
-    /* Flutter owns the single shared loader; HTML shell stays neutral. */
-    #loading { display: none; }
+    /* Visible before Flutter's first frame, so startup never flashes white. */
+    #loading {
+      position: fixed; z-index: 20000; inset: 0; display: flex;
+      align-items: center; justify-content: center;
+      padding: 24px; box-sizing: border-box;
+      background: #261D38; opacity: 1; visibility: visible;
+      transition: opacity 180ms ease-out;
+    }
+    #loading img {
+      display: block; width: min(76vw, 258px); height: auto;
+      aspect-ratio: 3 / 1; object-fit: contain;
+      animation: datadate-startup 900ms cubic-bezier(.18,.78,.22,1) both;
+    }
+    @keyframes datadate-startup {
+      0% { opacity: 0; transform: translateY(9px) scale(.88); }
+      68% { opacity: 1; transform: translateY(-2px) scale(1.025); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
     #network-status {
       display: none; position: fixed; z-index: 11000; top: max(8px, env(safe-area-inset-top));
       left: 12px; right: 12px; margin: auto; max-width: 520px;
@@ -64,22 +80,22 @@
       background:#8632E6; color:#fff; font: bold 12px Tahoma,sans-serif; cursor:pointer; }
     #offline-startup {
       display:none; position:fixed; z-index:13000; inset:0; padding:28px;
-      background:#FFF8F3; color:#38291F; font-family:Tahoma,sans-serif;
+      background:#261D38; color:#F7F1FF; font-family:Tahoma,sans-serif;
       align-items:center; justify-content:center; text-align:center;
     }
     #offline-startup .offline-card { max-width:360px; }
     #offline-startup h2 { font-size:18px; }
-    #offline-startup p { color:#725B49; font-size:13px; line-height:2; }
+    #offline-startup p { color:#D0C2E2; font-size:13px; line-height:2; }
     #offline-startup button { border:0; border-radius:12px; padding:12px 20px;
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @media (prefers-reduced-motion: reduce) {
-      #loading .loader-art { animation: none; }
+      #loading img { animation: none; opacity: 1; transform: none; }
       *, *::before, *::after { transition-duration:.01ms!important; }
     }
   </style>
 </head>
 <body>
-  <div id="loading" aria-hidden="true"></div>
+  <div id="loading" aria-hidden="true"><img src="assets/assets/datadate_liquid_glass_optimized.svg" alt=""></div>
 
   <div id="network-status" role="status" aria-live="polite">اتصال اینترنت قطع شده است؛ اطلاعات آنلاین پس از اتصال دوباره به‌روزرسانی می‌شوند.</div>
 
@@ -140,7 +156,11 @@
 
       window.addEventListener('flutter-first-frame', function () {
         firstFrame = true;
-        loading.remove();
+        loading.style.opacity = '0';
+        loading.style.visibility = 'hidden';
+        window.setTimeout(function () {
+          if (loading && loading.parentNode) loading.remove();
+        }, 220);
       }, { once: true });
 
       window.setTimeout(function () {

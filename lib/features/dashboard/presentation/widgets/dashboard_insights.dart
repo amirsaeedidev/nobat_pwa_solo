@@ -36,8 +36,8 @@ class DashboardInsights extends StatelessWidget {
             _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, HugeIcons.strokeRoundedCreditCard),
           ]);
       }),
-      // Keep a clear 20px separation between the financial metrics and combined filters.
-      const SizedBox(height: 20),
+      // Compact 8px vertical gap between financial metrics and combined filters.
+      const SizedBox(height: 8),
       AppCard(padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),

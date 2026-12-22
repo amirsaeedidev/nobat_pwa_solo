@@ -354,9 +354,9 @@ class _SegmentMetric extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.08),
+      color: context.pal.isDark ? color.withValues(alpha: 0.08) : context.pal.primaryBright.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(AppRadius.md),
-      border: Border.all(color: color.withValues(alpha: 0.18)),
+      border: Border.all(color: context.pal.isDark ? color.withValues(alpha: 0.18) : context.pal.primaryBright.withValues(alpha: 0.20)),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(percent ? '${FaNum.convert(value.toStringAsFixed(1))}٪' : decimal ? '${FaNum.convert(value.toStringAsFixed(1))} $suffix' : '${FaNum.ofInt(value.round())} $suffix',

@@ -5,6 +5,7 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import '../../app/theme/app_palette.dart';
 import 'app_buttons.dart';
 import 'badges.dart';
+import 'datadate_brand_logo.dart';
 
 /// نوار بالای صفحه؛ دو حالت: لوگوی DateTime و عنوان ساده.
 class AppTopBar extends StatelessWidget {
@@ -212,20 +213,17 @@ class _DateTimeLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: 'DateTime',
+    return const Semantics(
+      label: 'DataDate',
       header: true,
       child: SizedBox(
         height: 40,
+        width: 124,
         child: Align(
           alignment: Alignment.centerLeft,
-          child: Image.asset(
-            'assets/image/bria-rmbg3-cutout.png',
-            height: 40,
+          child: DatadateBrandLogo(
             width: 124,
-            fit: BoxFit.contain,
-            alignment: Alignment.centerLeft,
-            errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+            height: 40,
           ),
         ),
       ),

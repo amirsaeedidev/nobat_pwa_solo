@@ -212,7 +212,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'Vazirmatn',
-        scaffoldBackgroundColor: const Color(0xFFFFF8F3),
+        scaffoldBackgroundColor: const Color(0xFF261D38),
       ),
       home: Stack(
         fit: StackFit.expand,
@@ -220,13 +220,13 @@ class _AppBootstrapState extends State<AppBootstrap> {
           Positioned.fill(
             child: _hasError
                 ? _BootstrapErrorPage(onRetry: _initialize)
-                : (_application ?? const ColoredBox(color: Color(0xFFFFF8F3))),
+                : (_application ?? const ColoredBox(color: Color(0xFF261D38))),
           ),
           Positioned.fill(
             child: ValueListenableBuilder<bool>(
               valueListenable: _loadingController.isVisible,
               child: const ColoredBox(
-                color: Color(0xFFFFF8F3),
+                color: Color(0xFF261D38),
                 child: SafeArea(
                   child: AppLoadingView(
                     message: 'در حال دریافت اطلاعات مجموعه',
@@ -261,7 +261,7 @@ class _BootstrapErrorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F3),
+      backgroundColor: const Color(0xFF261D38),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(28),

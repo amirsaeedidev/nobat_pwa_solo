@@ -236,7 +236,10 @@ class _AppBootstrapState extends State<AppBootstrap> {
                 curve: Curves.easeOutCubic,
                 child: IgnorePointer(
                   ignoring: !visible,
-                  child: child,
+                  child: TickerMode(
+                    enabled: visible,
+                    child: child!,
+                  ),
                 ),
               ),
             ),

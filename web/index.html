@@ -31,12 +31,7 @@
     #loading img {
       display: block; width: min(76vw, 258px); height: auto;
       aspect-ratio: 3 / 1; object-fit: contain;
-      animation: datadate-startup 900ms cubic-bezier(.18,.78,.22,1) both;
-    }
-    @keyframes datadate-startup {
-      0% { opacity: 0; transform: translateY(9px) scale(.88); }
-      68% { opacity: 1; transform: translateY(-2px) scale(1.025); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      animation: none; opacity: 1; transform: none;
     }
     #network-status {
       display: none; position: fixed; z-index: 11000; top: max(8px, env(safe-area-inset-top));

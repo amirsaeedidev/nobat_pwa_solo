@@ -54,7 +54,7 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
       });
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.read<AppLoadingController>().hide();
+        if (mounted) context.read<AppLoadingController?>()?.hide();
       });
     }
   }
@@ -69,14 +69,14 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     final userId = state.session?.user.id;
     if (userId == _userId) return;
     setState(() => _userId = userId);
-    final loading = context.read<AppLoadingController>();
+    final loading = context.read<AppLoadingController?>();
     if (userId != null) {
-      loading.show();
+      loading?.show();
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _startCloudSync();
       });
     } else {
-      loading.hide();
+      loading?.hide();
       context.read<CloudSyncService?>()?.stop();
     }
   }
@@ -88,8 +88,8 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     if (!mounted) return;
     final sync = context.read<CloudSyncService?>();
     final db = context.read<AppDatabase>();
-    final loading = context.read<AppLoadingController>();
-    loading.show();
+    final loading = context.read<AppLoadingController?>();
+    loading?.show();
 
     try {
       if (sync != null) {
@@ -102,7 +102,7 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
       // Keep the shared loader visible until the initial data requests finish.
       await _reloadProviders();
     } finally {
-      if (mounted) loading.hide();
+      if (mounted) loading?.hide();
     }
   }
 

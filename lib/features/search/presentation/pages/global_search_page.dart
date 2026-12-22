@@ -207,9 +207,9 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                   constraints: const BoxConstraints(minHeight: 64),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: const Color(0xFFF9F7F5).withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                    border: Border.all(color: const Color(0xFFD8D1CB).withValues(alpha: 0.55)),
                   ),
                   child: Row(
                     children: [

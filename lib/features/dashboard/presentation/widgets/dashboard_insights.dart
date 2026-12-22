@@ -21,7 +21,7 @@ class DashboardInsights extends StatelessWidget {
     final pal = context.pal;
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 10),
+      const SizedBox(height: 20),
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
       LayoutBuilder(builder: (context, c) {
@@ -37,7 +37,7 @@ class DashboardInsights extends StatelessWidget {
           ]);
       }),
       const SizedBox(height: 20),
-      AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AppCard(padding: const EdgeInsets.fromLTRB(16, 16, 16, 14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
@@ -118,14 +118,14 @@ class DashboardInsights extends StatelessWidget {
             child: DropdownButtonFormField<T>(
               value: value,
               isExpanded: true,
-              dropdownColor: pal.surfaceHigh,
+              dropdownColor: pal.surfaceHigh.withValues(alpha: 0.88),
               decoration: InputDecoration(
                 labelText: label,
                 labelStyle: TextStyle(color: pal.textSecondary, fontSize: 11),
                 isDense: true,
                 filled: true,
                 fillColor: pal.primary.withValues(alpha: 0.035),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: pal.primary.withValues(alpha: 0.16))),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: pal.primaryBright.withValues(alpha: 0.65), width: 1.2)),

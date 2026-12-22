@@ -5,8 +5,8 @@ import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
 
 /// Selection chip used across report filters and PDF column selection.
-/// Unselected chips stay neutral grey; selected chips use a solid accent fill
-/// without Flutter's default checkmark.
+/// Light-theme filters use a soft tint and strong black text; selected chips
+/// use a subtle theme fill without Flutter's default checkmark.
 class ReportSelectionChip extends StatelessWidget {
   const ReportSelectionChip({
     super.key,
@@ -31,10 +31,10 @@ class ReportSelectionChip extends StatelessWidget {
         ? accent
         : palette.isDark
             ? const Color(0xFF34363B)
-            : const Color(0xFFF0EAFE);
-    final foreground = selected ? Colors.white : palette.isDark
+            : accent.withValues(alpha: 0.10);
+    final foreground = selected ? (palette.isDark ? Colors.white : const Color(0xFF17131D)) : palette.isDark
         ? const Color(0xFFE0E2E7)
-        : const Color(0xFF625477);
+        : const Color(0xFF000000);
 
     return Semantics(
       button: true,
@@ -73,7 +73,7 @@ class ReportSelectionChip extends StatelessWidget {
                     style: TextStyle(
                       color: foreground,
                       fontSize: 11.5,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),

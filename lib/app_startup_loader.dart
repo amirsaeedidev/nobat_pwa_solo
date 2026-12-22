@@ -18,7 +18,7 @@ class AppStartupLoader extends StatelessWidget {
       ),
       home: Scaffold(
         backgroundColor: const Color(0xFFFFF8F3),
-        body: SafeArea(child: AppLoadingView(message: message)),
+        body: SafeArea(child: Center(child: AppLoadingView(message: message))),
       ),
     );
   }

@@ -398,6 +398,19 @@ class _HeroStatsCard extends StatelessWidget {
               );
 
               // عنوان و آمار در لبه بالایی کارت، سمت راست؛ انتخاب بازه در سمت چپ.
+              if (constraints.maxWidth < 330) {
+                return Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(alignment: Alignment.centerLeft, child: periodToggle),
+                      const SizedBox(height: 10),
+                      heading,
+                    ],
+                  ),
+                );
+              }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 textDirection: TextDirection.ltr,

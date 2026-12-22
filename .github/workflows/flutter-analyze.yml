@@ -27,10 +27,8 @@ jobs:
       - name: Check legacy brand references
         shell: bash
         run: |
-          # Match the legacy brand as a complete word. A substring check for
-          # "ontime" incorrectly flags Dart identifiers such as onTimeout.
-          legacy_brand='\bontime\b'
-          if git grep -ni -I -E "$legacy_brand" -- .; then
+          # -w checks the whole word, so Dart identifiers like onTimeout won't trigger.
+          if git grep -ni -w -I -- 'ontime' -- .; then
             echo "::error::Legacy brand reference found. Use DateTime instead."
             exit 1
           fi
@@ -62,9 +60,9 @@ jobs:
 
           roots = [Path("lib"), Path("test")]
           patterns = [
-              ("Material Icons catalog", re.compile(r"\bIcons\s*\.")),
-              ("Material IconData", re.compile(r"\bIconData\b")),
-              ("ImageIcon widget", re.compile(r"\bImageIcon\s*\(")),
+              ("Material Icons catalog", re.compile(r"\\bIcons\\s*\\.")),
+              ("Material IconData", re.compile(r"\\bIconData\\b")),
+              ("ImageIcon widget", re.compile(r"\\bImageIcon\\s*\\(")),
           ]
           violations = []
           scanned = 0
@@ -83,15 +81,15 @@ jobs:
                               violations.append((str(file), number, label, stripped[:220]))
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
           with summary.open("a", encoding="utf-8") as out:
-              out.write("## Icon migration inventory\n\n")
-              out.write(f"- Dart files scanned: **{scanned}**\n")
-              out.write(f"- Forbidden icon patterns: **{len(violations)}**\n\n")
+              out.write("## Icon migration inventory\\n\\n")
+              out.write(f"- Dart files scanned: **{scanned}**\\n")
+              out.write(f"- Forbidden icon patterns: **{len(violations)}**\\n\\n")
               if violations:
-                  out.write("| File | Line | Violation | Source |\n|---|---:|---|---|\n")
+                  out.write("| File | Line | Violation | Source |\\n|---|---:|---|---|\\n")
                   for file, line, label, source in violations:
-                      out.write(f"| `{file}` | {line} | {label} | `{source.replace('|', chr(92)+'|')}` |\n")
+                      out.write(f"| `{file}` | {line} | {label} | `{source.replace('|', chr(92)+'|')}` |\\n")
               else:
-                  out.write("✅ No remaining Material icon policy violations were found.\n")
+                  out.write("✅ No remaining Material icon policy violations were found.\\n")
           if violations:
               print("Remaining Material icon usages (tracked for migration):")
               for file, line, label, source in violations:
@@ -127,18 +125,18 @@ jobs:
           infos = sum(item[0] == "INFO" for item in diagnostics)
           summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
           with summary.open("a") as out:
-              out.write("## Flutter Analyze report\n\n")
-              out.write("| وضعیت | خطا | هشدار | اطلاعات |\n|---|---:|---:|---:|\n")
+              out.write("## Flutter Analyze report\\n\\n")
+              out.write("| وضعیت | خطا | هشدار | اطلاعات |\\n|---|---:|---:|---:|\\n")
               status = "❌ ناموفق" if errors else "✅ بدون خطا"
-              out.write(f"| {status} | {errors} | {warnings} | {infos} |\n\n")
+              out.write(f"| {status} | {errors} | {warnings} | {infos} |\\n\\n")
               if diagnostics:
-                  out.write("### جزئیات موارد پیدا شده\n\n")
-                  out.write("| سطح | فایل | خط | ستون | کد | توضیح |\n|---|---|---:|---:|---|---|\n")
+                  out.write("### جزئیات موارد پیدا شده\\n\\n")
+                  out.write("| سطح | فایل | خط | ستون | کد | توضیح |\\n|---|---|---:|---:|---|---|\\n")
                   for severity, file, row, col, code, message in diagnostics:
-                      safe = message.replace("|", "\\|").replace("\n", " ")
-                      out.write(f"| {severity} | `{file}` | {row} | {col} | `{code}` | {safe} |\n")
+                      safe = message.replace("|", "\\\\|").replace("\\n", " ")
+                      out.write(f"| {severity} | `{file}` | {row} | {col} | `{code}` | {safe} |\\n")
               else:
-                  out.write("هیچ موردی توسط تحلیل‌گر Dart گزارش نشد.\n")
+                  out.write("هیچ موردی توسط تحلیل‌گر Dart گزارش نشد.\\n")
           PY
 
           exit "$analyze_status"
@@ -176,9 +174,9 @@ jobs:
         run: |
           if [ -f flutter-test-output.txt ]; then
             if grep -q "All tests passed" flutter-test-output.txt; then
-              echo -e "\n## Flutter tests\n\n✅ همه تست‌ها موفق بودند." >> "$GITHUB_STEP_SUMMARY"
+              echo -e "\\n## Flutter tests\\n\\n✅ همه تست‌ها موفق بودند." >> "$GITHUB_STEP_SUMMARY"
             else
-              echo -e "\n## Flutter tests\n\n❌ تست‌ها ناموفق بودند یا خروجی کامل نشد. جزئیات در لاگ مرحله Run tests است." >> "$GITHUB_STEP_SUMMARY"
+              echo -e "\\n## Flutter tests\\n\\n❌ تست‌ها ناموفق بودند یا خروجی کامل نشد. جزئیات در لاگ مرحله Run tests است." >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
 

@@ -1,6 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+/// Controls the one persistent loader layered above the whole application.
+class AppLoadingController {
+  final ValueNotifier<bool> isVisible = ValueNotifier<bool>(true);
+
+  void show() {
+    if (!isVisible.value) isVisible.value = true;
+  }
+
+  void hide() {
+    if (isVisible.value) isVisible.value = false;
+  }
+
+  void dispose() => isVisible.dispose();
+}
+
 /// Shared prismatic loader used by startup, cloud sync and page data loading.
 class AppStartupLoader extends StatelessWidget {
   const AppStartupLoader({super.key, this.message});

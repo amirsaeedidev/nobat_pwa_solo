@@ -21,23 +21,6 @@ import '../../settings/presentation/providers/settings_provider.dart';
 import '../../sms/presentation/providers/sms_provider.dart';
 import 'pages/auth_page.dart';
 
-/// لودر مشترک برای همگام‌سازی اولیه مجموعه.
-class _CloudLoadingPage extends StatelessWidget {
-  const _CloudLoadingPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFFFFF8F3),
-      body: SafeArea(
-        child: Center(
-          child: AppLoadingView(message: 'در حال دریافت اطلاعات مجموعه'),
-        ),
-      ),
-    );
-  }
-}
-
 /// نگهبان نشست ابری.
 ///
 /// - اگر Supabase پیکربندی نشده باشد، صفحه راه‌اندازی نمایش داده می‌شود و
@@ -58,18 +41,20 @@ class SupabaseAuthGate extends StatefulWidget {
 class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
   StreamSubscription<AuthState>? _subscription;
   String? _userId;
-  bool _ready = true;
 
   @override
   void initState() {
     super.initState();
     final auth = context.read<SupabaseAuthRepository?>();
     _userId = auth?.currentUser?.id;
-    _ready = _userId == null;
     _subscription = auth?.onAuthStateChange.listen(_onAuthStateChanged);
     if (_userId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _startCloudSync();
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.read<AppLoadingController>().hide();
       });
     }
   }
@@ -83,15 +68,15 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
   void _onAuthStateChanged(AuthState state) {
     final userId = state.session?.user.id;
     if (userId == _userId) return;
-    setState(() {
-      _userId = userId;
-      _ready = userId == null;
-    });
+    setState(() => _userId = userId);
+    final loading = context.read<AppLoadingController>();
     if (userId != null) {
+      loading.show();
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _startCloudSync();
       });
     } else {
+      loading.hide();
       context.read<CloudSyncService?>()?.stop();
     }
   }
@@ -103,7 +88,8 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     if (!mounted) return;
     final sync = context.read<CloudSyncService?>();
     final db = context.read<AppDatabase>();
-    setState(() => _ready = false);
+    final loading = context.read<AppLoadingController>();
+    loading.show();
 
     try {
       if (sync != null) {
@@ -116,7 +102,7 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
       // Keep the shared loader visible until the initial data requests finish.
       await _reloadProviders();
     } finally {
-      if (mounted) setState(() => _ready = true);
+      if (mounted) loading.hide();
     }
   }
 
@@ -150,7 +136,6 @@ class _SupabaseAuthGateState extends State<SupabaseAuthGate> {
     final auth = context.watch<SupabaseAuthRepository?>();
     if (auth == null) return widget.child;
     if (_userId == null) return const AuthPage();
-    if (!_ready) return const _CloudLoadingPage();
     return widget.child;
   }
 }

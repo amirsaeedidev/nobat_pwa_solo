@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
-import '../../app_startup_loader.dart';
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_tokens.dart';
 import '../models/app_failure.dart';
@@ -83,7 +82,7 @@ class LoadingState extends StatelessWidget {
   final SkeletonKind kind;
 
   @override
-  Widget build(BuildContext context) => AppLoadingView(message: label, compact: compact);
+  Widget build(BuildContext context) => PageSkeleton(kind: kind, compact: compact);
 }
 
 /// خطای یکپارچه؛ پیام‌ها بر اساس نوع خطا و امکان تلاش مجدد تعیین می‌شوند.

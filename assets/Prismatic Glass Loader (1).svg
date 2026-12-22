@@ -1,0 +1,857 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 300 340"
+     preserveAspectRatio="xMidYMid meet"
+     width="100%"
+     height="100%"
+     role="img"
+     aria-label="DataDate prismatic liquid crystal glass loading animation"
+     style="background:transparent;display:block;overflow:visible">
+
+  <defs>
+    <!-- =====================================================
+         PURE COLORLESS OPTICAL GLASS GRADIENTS
+         Neutral white & gray only — zero colored glass bodies
+         ===================================================== -->
+
+    <radialGradient id="glassSphereBody" cx="34%" cy="30%" r="68%" fx="30%" fy="26%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.22)"/>
+      <stop offset="22%"  stop-color="rgba(255,255,255,0.08)"/>
+      <stop offset="56%"  stop-color="rgba(240,242,246,0.04)"/>
+      <stop offset="78%"  stop-color="rgba(185,190,198,0.12)"/>
+      <stop offset="92%"  stop-color="rgba(120,125,134,0.22)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.62)"/>
+    </radialGradient>
+
+    <radialGradient id="specularUpperLeft" cx="28%" cy="22%" r="44%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.96)"/>
+      <stop offset="28%"  stop-color="rgba(255,255,255,0.58)"/>
+      <stop offset="62%"  stop-color="rgba(255,255,255,0.12)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+
+    <radialGradient id="internalCaustic" cx="68%" cy="76%" r="38%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.52)"/>
+      <stop offset="35%"  stop-color="rgba(235,240,245,0.22)"/>
+      <stop offset="75%"  stop-color="rgba(220,225,235,0.04)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+
+    <linearGradient id="neutralLowerShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(90,95,105,0)"/>
+      <stop offset="68%"  stop-color="rgba(85,90,100,0.08)"/>
+      <stop offset="100%" stop-color="rgba(55,60,68,0.26)"/>
+    </linearGradient>
+
+    <linearGradient id="glassRim" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.95)"/>
+      <stop offset="24%"  stop-color="rgba(255,255,255,0.52)"/>
+      <stop offset="50%"  stop-color="rgba(205,210,218,0.24)"/>
+      <stop offset="76%"  stop-color="rgba(235,238,242,0.42)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.82)"/>
+    </linearGradient>
+
+    <radialGradient id="crystalShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="rgba(40,44,52,0.18)"/>
+      <stop offset="55%"  stop-color="rgba(55,60,68,0.07)"/>
+      <stop offset="100%" stop-color="rgba(70,74,82,0)"/>
+    </radialGradient>
+
+    <!-- Micro prismatic spectral dispersion fringes (edges only) -->
+    <linearGradient id="prismEdgeTop" x1="0%" y1="0%" x2="100%" y2="40%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.0)"/>
+      <stop offset="18%"  stop-color="rgba(255,140,120,0.42)"/>
+      <stop offset="32%"  stop-color="rgba(255,215,130,0.36)"/>
+      <stop offset="48%"  stop-color="rgba(170,255,205,0.32)"/>
+      <stop offset="64%"  stop-color="rgba(145,235,255,0.40)"/>
+      <stop offset="80%"  stop-color="rgba(195,165,255,0.36)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.0)"/>
+    </linearGradient>
+
+    <linearGradient id="prismEdgeBottom" x1="100%" y1="60%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.0)"/>
+      <stop offset="22%"  stop-color="rgba(150,235,255,0.34)"/>
+      <stop offset="42%"  stop-color="rgba(185,255,215,0.28)"/>
+      <stop offset="62%"  stop-color="rgba(255,220,145,0.30)"/>
+      <stop offset="82%"  stop-color="rgba(255,155,140,0.34)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.0)"/>
+    </linearGradient>
+
+    <linearGradient id="prismEdgePage" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.90)"/>
+      <stop offset="25%"  stop-color="rgba(255,160,140,0.46)"/>
+      <stop offset="42%"  stop-color="rgba(255,228,150,0.40)"/>
+      <stop offset="58%"  stop-color="rgba(165,255,210,0.36)"/>
+      <stop offset="76%"  stop-color="rgba(140,235,255,0.46)"/>
+      <stop offset="90%"  stop-color="rgba(200,170,255,0.38)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.90)"/>
+    </linearGradient>
+
+    <!-- Calendar crystal surface gradients -->
+    <linearGradient id="calBodyGlass" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.19)"/>
+      <stop offset="28%"  stop-color="rgba(255,255,255,0.06)"/>
+      <stop offset="52%"  stop-color="rgba(235,238,244,0.04)"/>
+      <stop offset="78%"  stop-color="rgba(210,214,222,0.11)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.22)"/>
+    </linearGradient>
+
+    <linearGradient id="calHeaderGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.34)"/>
+      <stop offset="45%"  stop-color="rgba(245,247,250,0.12)"/>
+      <stop offset="100%" stop-color="rgba(215,220,228,0.18)"/>
+    </linearGradient>
+
+    <linearGradient id="calPageSheet" x1="12%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.26)"/>
+      <stop offset="38%"  stop-color="rgba(255,255,255,0.08)"/>
+      <stop offset="74%"  stop-color="rgba(230,234,240,0.09)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.28)"/>
+    </linearGradient>
+
+    <linearGradient id="calRingGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="rgba(165,170,178,0.34)"/>
+      <stop offset="28%"  stop-color="rgba(255,255,255,0.92)"/>
+      <stop offset="56%"  stop-color="rgba(210,214,220,0.30)"/>
+      <stop offset="82%"  stop-color="rgba(255,255,255,0.84)"/>
+      <stop offset="100%" stop-color="rgba(145,150,158,0.32)"/>
+    </linearGradient>
+
+    <linearGradient id="specularSweep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0)"/>
+      <stop offset="40%"  stop-color="rgba(255,255,255,0)"/>
+      <stop offset="48%"  stop-color="rgba(255,255,255,0.75)"/>
+      <stop offset="52%"  stop-color="rgba(255,255,255,0.92)"/>
+      <stop offset="60%"  stop-color="rgba(255,255,255,0)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </linearGradient>
+
+    <!-- Moving liquid glass shimmer gradient for DataDate text -->
+    <linearGradient id="liquidTextShimmer" x1="-100%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.38)"/>
+      <stop offset="32%"  stop-color="rgba(220,224,230,0.22)"/>
+      <stop offset="46%"  stop-color="rgba(255,255,255,0.98)"/>
+      <stop offset="50%"  stop-color="rgba(255,255,255,1.0)"/>
+      <stop offset="54%"  stop-color="rgba(255,255,255,0.92)"/>
+      <stop offset="68%"  stop-color="rgba(220,224,230,0.22)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.38)"/>
+      <animate attributeName="x1" values="-120%;120%" dur="2.1s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="20%;260%" dur="2.1s" repeatCount="indefinite"/>
+    </linearGradient>
+
+    <radialGradient id="opticalFlash" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,1)"/>
+      <stop offset="18%"  stop-color="rgba(255,255,255,0.85)"/>
+      <stop offset="48%"  stop-color="rgba(248,250,252,0.32)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+
+    <linearGradient id="selectedCellGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.80)"/>
+      <stop offset="50%"  stop-color="rgba(255,255,255,0.40)"/>
+      <stop offset="100%" stop-color="rgba(225,230,238,0.52)"/>
+    </linearGradient>
+
+    <!-- =====================================================
+         OPTICAL SVG FILTERS
+         ===================================================== -->
+    <filter id="crystalRefract" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="blurAlpha"/>
+      <feSpecularLighting in="blurAlpha" surfaceScale="3.2" specularConstant="1.15" specularExponent="28" lighting-color="#ffffff" result="spec">
+        <fePointLight x="-85" y="-95" z="140"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specMask"/>
+      <feColorMatrix in="specMask" type="matrix"
+        values="1 0 0 0 0
+                0 1 0 0 0
+                0 0 1 0 0
+                0 0 0 0.65 0" result="specSoft"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="specSoft"/>
+      </feMerge>
+    </filter>
+
+    <filter id="prismGlow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3.2" result="soft"/>
+      <feMerge>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="liquidBend" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <filter id="glassTextGlow" x="-25%" y="-45%" width="150%" height="190%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="tBlur"/>
+      <feFlood flood-color="#ffffff" flood-opacity="0.55" result="wFlood"/>
+      <feComposite in="wFlood" in2="tBlur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- =====================================================
+         CLIP PATHS
+         ===================================================== -->
+    <clipPath id="sphereClip">
+      <circle cx="0" cy="0" r="100"/>
+    </clipPath>
+
+    <clipPath id="calBodyClip">
+      <rect x="-56" y="-44" width="112" height="106" rx="18" ry="18"/>
+    </clipPath>
+
+    <clipPath id="calPageClip">
+      <rect x="-56" y="-12" width="112" height="74" rx="14" ry="14"/>
+    </clipPath>
+
+    <!-- =====================================================
+         REUSABLE OPTICAL CRYSTAL SPHERE (UNIT RADIUS = 100)
+         ===================================================== -->
+    <g id="crystalSphereUnit">
+      <ellipse cx="4" cy="112" rx="68" ry="14" fill="url(#crystalShadow)"/>
+      <circle cx="0" cy="0" r="100" fill="url(#glassSphereBody)"/>
+      <circle cx="0" cy="0" r="99" fill="url(#neutralLowerShade)"/>
+
+      <g clip-path="url(#sphereClip)" opacity="0.72">
+        <path d="M -92,-24 C -48,18 42,26 94,-16 C 68,62 -26,96 -82,42 Z"
+              fill="rgba(255,255,255,0.06)" filter="url(#liquidBend)"/>
+        <path d="M 14,82 C 52,72 78,42 84,6 C 88,48 64,86 14,94 Z"
+              fill="rgba(255,255,255,0.34)"/>
+        <ellipse cx="38" cy="48" rx="44" ry="30" transform="rotate(-32 38 48)"
+                 fill="url(#internalCaustic)"/>
+        <path d="M -78,-22 C -68,-64 -26,-86 18,-78 C -18,-70 -54,-48 -64,-12 Z"
+              fill="rgba(255,255,255,0.28)"/>
+      </g>
+
+      <path d="M -86,-42 A 96,96 0 0,1 58,-76"
+            fill="none" stroke="url(#prismEdgeTop)" stroke-width="6.0" stroke-linecap="round" opacity="0.95"/>
+      <path d="M 82,46 A 95,95 0 0,1 -44,85"
+            fill="none" stroke="url(#prismEdgeBottom)" stroke-width="5.2" stroke-linecap="round" opacity="0.90"/>
+      <circle cx="-2.4" cy="-1.6" r="97.5" fill="none" stroke="rgba(255,140,120,0.44)" stroke-width="2.2"/>
+      <circle cx="2.4" cy="1.6" r="97.5" fill="none" stroke="rgba(130,232,255,0.46)" stroke-width="2.2"/>
+
+      <circle cx="0" cy="-2.2" r="97.8" fill="none" stroke="rgba(165,255,205,0.28)" stroke-width="1.6"/>
+      <circle cx="0" cy="2.2" r="97.8" fill="none" stroke="rgba(195,165,255,0.32)" stroke-width="1.6"/>
+      <circle cx="0" cy="0" r="99" fill="none" stroke="url(#glassRim)" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="96.2" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1.0"/>
+
+      <ellipse cx="-34" cy="-38" rx="46" ry="30" transform="rotate(-34 -34 -38)"
+               fill="url(#specularUpperLeft)"/>
+      <path d="M -68,-26 C -64,-56 -40,-76 -12,-78 C -34,-68 -50,-50 -56,-24 Z"
+            fill="rgba(255,255,255,0.92)"/>
+      <circle cx="-46" cy="-56" r="7.5" fill="rgba(255,255,255,0.96)"/>
+      <path d="M 52,66 C 66,54 74,38 78,22 C 76,42 66,60 50,72 Z"
+            fill="rgba(255,255,255,0.78)"/>
+    </g>
+
+    <!-- Reusable minimal calendar date grid -->
+    <g id="calGridUnit">
+      <rect x="-41" y="-1" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.48)" stroke-width="0.7"/>
+      <rect x="-19" y="-1" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.48)" stroke-width="0.7"/>
+      <rect x="3"   y="-1" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.48)" stroke-width="0.7"/>
+      <rect x="25"  y="-1" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.48)" stroke-width="0.7"/>
+
+      <rect x="-41" y="17" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.46)" stroke-width="0.7"/>
+      <rect x="-19" y="17" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.46)" stroke-width="0.7"/>
+      <rect x="3"   y="17" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.46)" stroke-width="0.7"/>
+      <rect x="25"  y="17" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.46)" stroke-width="0.7"/>
+
+      <rect x="-41" y="35" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.42)" stroke-width="0.7"/>
+      <rect x="-19" y="35" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.42)" stroke-width="0.7"/>
+      <rect x="3"   y="35" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.42)" stroke-width="0.7"/>
+      <rect x="25"  y="35" width="16" height="12" rx="3.5" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.34)" stroke-width="0.7"/>
+    </g>
+
+    <!-- =====================================================
+         CSS KEYFRAME ANIMATION CHOREOGRAPHY (4.2s SEAMLESS)
+         0.00%  = 0.00s (Phase 1 Start: Orbiting Crystal Spheres)
+         17.86% = 0.75s (Phase 2 Start: Fast Convergence)
+         27.38% = 1.15s (Flash and Phase 3 Instant Calendar Snap)
+         32.14% = 1.35s (Phase 4 Start: 3 Rapid Glass Page Flips)
+         46.43% = 1.95s (Flip 1 ends / Flip 2 starts)
+         60.71% = 2.55s (Flip 2 ends / Flip 3 starts)
+         75.00% = 3.15s (Flip 3 ends / Phase 5 Collapse starts)
+         90.48% = 3.80s (Phase 6 Return to exact initial orbit)
+         100%   = 4.20s (Exact match with 0%)
+         ===================================================== -->
+    <style><![CDATA[
+      .s1, .s2, .s3, .s4, .s5, .s6 {
+        transform-origin: 0px 0px;
+      }
+
+      .s1 { animation: orbitSym1 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes orbitSym1 {
+        0%      { transform: translate(150.0px, 74.0px) scale(0.19) rotate(0deg); opacity: 1; }
+        9%      { transform: translate(184.0px, 83.11px) scale(0.19) rotate(30deg); opacity: 1; }
+        17.86%  { transform: translate(208.89px, 108.0px) scale(0.19) rotate(60deg); opacity: 1; }
+        24.2%   { transform: translate(179.67px, 153.99px) scale(0.145) rotate(120deg); opacity: 1; }
+        27.38%  { transform: translate(150.0px, 142.0px) scale(0.11) rotate(165deg); opacity: 0.96; }
+        28.4%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(180deg); opacity: 0; }
+        81.5%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(-60deg); opacity: 0; }
+        84.0%   { transform: translate(124.39px, 137.49px) scale(0.135) rotate(-32deg); opacity: 0.95; }
+        90.48%  { transform: translate(118.08px, 81.96px) scale(0.19) rotate(-10deg); opacity: 1; }
+        100%    { transform: translate(150.0px, 74.0px) scale(0.19) rotate(0deg); opacity: 1; }
+      }
+
+      .s2 { animation: orbitSym2 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes orbitSym2 {
+        0%      { transform: translate(208.89px, 108.0px) scale(0.19) rotate(0deg); opacity: 1; }
+        9%      { transform: translate(218.0px, 142.0px) scale(0.19) rotate(30deg); opacity: 1; }
+        17.86%  { transform: translate(208.89px, 176.0px) scale(0.19) rotate(60deg); opacity: 1; }
+        24.2%   { transform: translate(154.45px, 173.69px) scale(0.145) rotate(120deg); opacity: 1; }
+        27.38%  { transform: translate(150.0px, 142.0px) scale(0.11) rotate(165deg); opacity: 0.96; }
+        28.4%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(180deg); opacity: 0; }
+        81.5%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(-60deg); opacity: 0; }
+        84.0%   { transform: translate(141.11px, 117.57px) scale(0.135) rotate(-32deg); opacity: 0.95; }
+        90.48%  { transform: translate(186.03px, 84.33px) scale(0.19) rotate(-10deg); opacity: 1; }
+        100%    { transform: translate(208.89px, 108.0px) scale(0.19) rotate(0deg); opacity: 1; }
+      }
+
+      .s3 { animation: orbitSym3 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes orbitSym3 {
+        0%      { transform: translate(208.89px, 176.0px) scale(0.19) rotate(0deg); opacity: 1; }
+        9%      { transform: translate(184.0px, 200.89px) scale(0.19) rotate(30deg); opacity: 1; }
+        17.86%  { transform: translate(150.0px, 210.0px) scale(0.19) rotate(60deg); opacity: 1; }
+        24.2%   { transform: translate(124.78px, 161.7px) scale(0.145) rotate(120deg); opacity: 1; }
+        27.38%  { transform: translate(150.0px, 142.0px) scale(0.11) rotate(165deg); opacity: 0.96; }
+        28.4%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(180deg); opacity: 0; }
+        81.5%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(-60deg); opacity: 0; }
+        84.0%   { transform: translate(166.71px, 122.08px) scale(0.135) rotate(-32deg); opacity: 0.95; }
+        90.48%  { transform: translate(217.96px, 144.37px) scale(0.19) rotate(-10deg); opacity: 1; }
+        100%    { transform: translate(208.89px, 176.0px) scale(0.19) rotate(0deg); opacity: 1; }
+      }
+
+      .s4 { animation: orbitSym4 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes orbitSym4 {
+        0%      { transform: translate(150.0px, 210.0px) scale(0.19) rotate(0deg); opacity: 1; }
+        9%      { transform: translate(116.0px, 200.89px) scale(0.19) rotate(30deg); opacity: 1; }
+        17.86%  { transform: translate(91.11px, 176.0px) scale(0.19) rotate(60deg); opacity: 1; }
+        24.2%   { transform: translate(120.33px, 130.01px) scale(0.145) rotate(120deg); opacity: 1; }
+        27.38%  { transform: translate(150.0px, 142.0px) scale(0.11) rotate(165deg); opacity: 0.96; }
+        28.4%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(180deg); opacity: 0; }
+        81.5%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(-60deg); opacity: 0; }
+        84.0%   { transform: translate(175.61px, 146.51px) scale(0.135) rotate(-32deg); opacity: 0.95; }
+        90.48%  { transform: translate(181.92px, 202.04px) scale(0.19) rotate(-10deg); opacity: 1; }
+        100%    { transform: translate(150.0px, 210.0px) scale(0.19) rotate(0deg); opacity: 1; }
+      }
+
+      .s5 { animation: orbitSym5 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes orbitSym5 {
+        0%      { transform: translate(91.11px, 176.0px) scale(0.19) rotate(0deg); opacity: 1; }
+        9%      { transform: translate(82.0px, 142.0px) scale(0.19) rotate(30deg); opacity: 1; }
+        17.86%  { transform: translate(91.11px, 108.0px) scale(0.19) rotate(60deg); opacity: 1; }
+        24.2%   { transform: translate(145.55px, 110.31px) scale(0.145) rotate(120deg); opacity: 1; }
+        27.38%  { transform: translate(150.0px, 142.0px) scale(0.11) rotate(165deg); opacity: 0.96; }
+        28.4%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(180deg); opacity: 0; }
+        81.5%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(-60deg); opacity: 0; }
+        84.0%   { transform: translate(158.89px, 166.43px) scale(0.135) rotate(-32deg); opacity: 0.95; }
+        90.48%  { transform: translate(113.97px, 199.67px) scale(0.19) rotate(-10deg); opacity: 1; }
+        100%    { transform: translate(91.11px, 176.0px) scale(0.19) rotate(0deg); opacity: 1; }
+      }
+
+      .s6 { animation: orbitSym6 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes orbitSym6 {
+        0%      { transform: translate(91.11px, 108.0px) scale(0.19) rotate(0deg); opacity: 1; }
+        9%      { transform: translate(116.0px, 83.11px) scale(0.19) rotate(30deg); opacity: 1; }
+        17.86%  { transform: translate(150.0px, 74.0px) scale(0.19) rotate(60deg); opacity: 1; }
+        24.2%   { transform: translate(175.22px, 122.3px) scale(0.145) rotate(120deg); opacity: 1; }
+        27.38%  { transform: translate(150.0px, 142.0px) scale(0.11) rotate(165deg); opacity: 0.96; }
+        28.4%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(180deg); opacity: 0; }
+        81.5%   { transform: translate(150.0px, 142.0px) scale(0.05) rotate(-60deg); opacity: 0; }
+        84.0%   { transform: translate(133.29px, 161.92px) scale(0.135) rotate(-32deg); opacity: 0.95; }
+        90.48%  { transform: translate(82.04px, 139.63px) scale(0.19) rotate(-10deg); opacity: 1; }
+        100%    { transform: translate(91.11px, 108.0px) scale(0.19) rotate(0deg); opacity: 1; }
+      }
+
+      .sym-orbit-ring {
+        transform-origin: 150px 142px;
+        animation: symOrbitRing 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes symOrbitRing {
+        0%, 17.86% { opacity: 0.58; transform: scale(1) rotate(0deg); }
+        25%        { opacity: 0.25; transform: scale(0.45) rotate(45deg); }
+        27.5%      { opacity: 0; transform: scale(0.15) rotate(60deg); }
+        82%        { opacity: 0; transform: scale(0.15) rotate(-45deg); }
+        90.48%     { opacity: 0.52; transform: scale(1) rotate(-10deg); }
+        100%       { opacity: 0.58; transform: scale(1) rotate(0deg); }
+      }
+
+      /* Central White Optical Convergence Flash */
+      .flash-burst {
+        transform-origin: 150px 142px;
+        animation: opticalFlashAnim 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes opticalFlashAnim {
+        0%, 23%   { opacity: 0; transform: scale(0.18); }
+        27.38%    { opacity: 0.98; transform: scale(1.08); }
+        30.0%     { opacity: 0.48; transform: scale(1.36); }
+        33.5%     { opacity: 0; transform: scale(1.55); }
+        78.5%     { opacity: 0; transform: scale(0.2); }
+        82.2%     { opacity: 0.72; transform: scale(0.88); }
+        86.5%     { opacity: 0; transform: scale(1.22); }
+        100%      { opacity: 0; transform: scale(0.18); }
+      }
+
+      /* Prismatic Flare Ring at Transformation Snap */
+      .prism-snap-ring {
+        transform-origin: 150px 142px;
+        animation: prismRingAnim 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes prismRingAnim {
+        0%, 25%   { opacity: 0; transform: scale(0.22) rotate(0deg); }
+        27.8%     { opacity: 0.92; transform: scale(0.95) rotate(18deg); }
+        31.5%     { opacity: 0.32; transform: scale(1.52) rotate(42deg); }
+        34.5%     { opacity: 0; transform: scale(1.75) rotate(56deg); }
+        79.5%     { opacity: 0; transform: scale(0.32) rotate(0deg); }
+        82.8%     { opacity: 0.65; transform: scale(0.86) rotate(-20deg); }
+        87.0%     { opacity: 0; transform: scale(1.35) rotate(-38deg); }
+        100%      { opacity: 0; transform: scale(0.22) rotate(0deg); }
+      }
+
+      /* Main Crystal Calendar Container (pivots cleanly at 0,0 inside translate(150,142)) */
+      .calendar-root {
+        transform-origin: 0px 0px;
+        animation: calendarLifecycle 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes calendarLifecycle {
+        0%, 27.0%  { opacity: 0; transform: scale(0.14) rotate(-8deg); }
+        28.2%      { opacity: 1; transform: scale(0.42) rotate(-5deg); }
+        30.6%      { opacity: 1; transform: scale(1.07) rotate(1.5deg); }
+        32.14%     { opacity: 1; transform: scale(1.00) rotate(0deg); }
+        75.00%     { opacity: 1; transform: scale(1.00) rotate(0deg); }
+        79.0%      { opacity: 1; transform: scale(0.84) rotate(0deg); }
+        82.0%      { opacity: 0.92; transform: scale(0.38) rotate(6deg); }
+        83.6%      { opacity: 0; transform: scale(0.12) rotate(10deg); }
+        100%       { opacity: 0; transform: scale(0.14) rotate(-8deg); }
+      }
+
+      /* Calendar top glass rings contract during Phase 5 */
+      .cal-rings {
+        transform-origin: 0px -44px;
+        animation: ringsAnim 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes ringsAnim {
+        0%, 28%    { opacity: 0; transform: translateY(14px) scaleY(0.25); }
+        31.2%      { opacity: 1; transform: translateY(-2px) scaleY(1.08); }
+        32.14%     { opacity: 1; transform: translateY(0px) scaleY(1); }
+        75.00%     { opacity: 1; transform: translateY(0px) scaleY(1); }
+        79.5%      { opacity: 0.35; transform: translateY(12px) scaleY(0.35); }
+        82.0%      { opacity: 0; transform: translateY(18px) scaleY(0.1); }
+        100%       { opacity: 0; transform: translateY(14px) scaleY(0.25); }
+      }
+
+      /* Calendar grid fades inward first during Phase 5 */
+      .cal-grid-fade {
+        transform-origin: 0px 26px;
+        animation: gridAnim 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes gridAnim {
+        0%, 28.5%  { opacity: 0; transform: scale(0.76); }
+        31.6%      { opacity: 1; transform: scale(1); }
+        75.00%     { opacity: 1; transform: scale(1); }
+        78.5%      { opacity: 0; transform: scale(0.72); }
+        100%       { opacity: 0; transform: scale(0.76); }
+      }
+
+      /* === 3 DRAMATIC CONSECUTIVE GLASS PAGE FLIPS === */
+      .cal-flip-1 {
+        transform-origin: 0px -12px;
+        animation: pageFlip1 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes pageFlip1 {
+        0%, 32.14% { transform: perspective(360px) scaleY(1) skewX(0deg); opacity: 1; }
+        34.8%      { transform: perspective(360px) scaleY(0.84) skewX(-3deg); opacity: 1; }
+        37.6%      { transform: perspective(360px) scaleY(0.34) skewX(-7.5deg); opacity: 0.96; }
+        39.5%      { transform: perspective(360px) scaleY(0.02) skewX(-10deg); opacity: 0.90; }
+        42.0%      { transform: perspective(360px) scaleY(-0.62) skewX(5deg); opacity: 0.80; }
+        44.8%      { transform: perspective(360px) scaleY(-0.98) skewX(1deg); opacity: 0.35; }
+        46.43%     { transform: perspective(360px) scaleY(-1.0) skewX(0deg); opacity: 0; }
+        100%       { transform: perspective(360px) scaleY(-1.0) skewX(0deg); opacity: 0; }
+      }
+
+      .cal-flip-2 {
+        transform-origin: 0px -12px;
+        animation: pageFlip2 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes pageFlip2 {
+        0%, 46.42% { transform: perspective(360px) scaleY(1) skewX(0deg); opacity: 0.92; }
+        49.0%      { transform: perspective(360px) scaleY(0.84) skewX(-3deg); opacity: 1; }
+        51.8%      { transform: perspective(360px) scaleY(0.34) skewX(-7.5deg); opacity: 0.96; }
+        53.8%      { transform: perspective(360px) scaleY(0.02) skewX(-10deg); opacity: 0.90; }
+        56.4%      { transform: perspective(360px) scaleY(-0.62) skewX(5deg); opacity: 0.80; }
+        59.1%      { transform: perspective(360px) scaleY(-0.98) skewX(1deg); opacity: 0.35; }
+        60.71%     { transform: perspective(360px) scaleY(-1.0) skewX(0deg); opacity: 0; }
+        100%       { transform: perspective(360px) scaleY(-1.0) skewX(0deg); opacity: 0; }
+      }
+
+      .cal-flip-3 {
+        transform-origin: 0px -12px;
+        animation: pageFlip3 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes pageFlip3 {
+        0%, 60.70% { transform: perspective(360px) scaleY(1) skewX(0deg); opacity: 0.92; }
+        63.4%      { transform: perspective(360px) scaleY(0.84) skewX(-3deg); opacity: 1; }
+        66.2%      { transform: perspective(360px) scaleY(0.34) skewX(-7.5deg); opacity: 0.96; }
+        68.1%      { transform: perspective(360px) scaleY(0.02) skewX(-10deg); opacity: 0.90; }
+        70.8%      { transform: perspective(360px) scaleY(-0.62) skewX(5deg); opacity: 0.80; }
+        73.4%      { transform: perspective(360px) scaleY(-0.98) skewX(1deg); opacity: 0.35; }
+        75.00%     { transform: perspective(360px) scaleY(-1.0) skewX(0deg); opacity: 0; }
+        100%       { transform: perspective(360px) scaleY(-1.0) skewX(0deg); opacity: 0; }
+      }
+
+      /* Sweeping specular glint across each of the 3 flipping glass sheets */
+      .glint-1 { animation: glintSeq1 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes glintSeq1 {
+        0%, 32%   { transform: translateX(-110px); opacity: 0; }
+        34%       { opacity: 0.92; }
+        41%       { transform: translateX(120px); opacity: 0.95; }
+        46%       { transform: translateX(160px); opacity: 0; }
+        100%      { transform: translateX(-110px); opacity: 0; }
+      }
+      .glint-2 { animation: glintSeq2 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes glintSeq2 {
+        0%, 46%   { transform: translateX(-110px); opacity: 0; }
+        48.5%     { opacity: 0.92; }
+        55.5%     { transform: translateX(120px); opacity: 0.95; }
+        60%       { transform: translateX(160px); opacity: 0; }
+        100%      { transform: translateX(-110px); opacity: 0; }
+      }
+      .glint-3 { animation: glintSeq3 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes glintSeq3 {
+        0%, 60.5% { transform: translateX(-110px); opacity: 0; }
+        62.8%     { opacity: 0.92; }
+        69.8%     { transform: translateX(120px); opacity: 0.95; }
+        74.5%     { transform: translateX(160px); opacity: 0; }
+        100%      { transform: translateX(-110px); opacity: 0; }
+      }
+
+      /* Dynamic cast shadow pulsing with each of the 3 page flips */
+      .flip-shadow {
+        animation: flipShadowAnim 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes flipShadowAnim {
+        0%, 32%   { opacity: 0; }
+        39%       { opacity: 0.26; }
+        45.5%     { opacity: 0.04; }
+        53.5%     { opacity: 0.28; }
+        60%       { opacity: 0.04; }
+        67.8%     { opacity: 0.28; }
+        74.5%     { opacity: 0; }
+        100%      { opacity: 0; }
+      }
+
+      /* Underneath base crystal page */
+      .cal-under-page {
+        transform-origin: 0px -12px;
+        animation: underPageAnim 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes underPageAnim {
+        0%, 32%   { opacity: 0.65; transform: scaleY(0.985); }
+        62%       { opacity: 0.95; transform: scaleY(0.996); }
+        75%       { opacity: 1; transform: scaleY(1); }
+        79.5%     { opacity: 0.15; transform: scaleY(0.55); }
+        82.5%     { opacity: 0; transform: scaleY(0.2); }
+        100%      { opacity: 0; transform: scaleY(0.985); }
+      }
+
+      /* === DataDate LIQUID GLASS TEXT: Sequential letter scale-up + optical gleam === */
+      .dd-letter {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 29px;
+        font-weight: 300;
+        text-anchor: middle;
+        dominant-baseline: central;
+        fill: url(#liquidTextShimmer);
+        stroke: rgba(255,255,255,0.88);
+        stroke-width: 0.75;
+        paint-order: stroke fill;
+        transform-origin: center;
+        transform-box: fill-box;
+        animation: letterWave 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .dd-l1 { animation-delay: 0.00s; }
+      .dd-l2 { animation-delay: 0.09s; }
+      .dd-l3 { animation-delay: 0.18s; }
+      .dd-l4 { animation-delay: 0.27s; }
+      .dd-l5 { animation-delay: 0.36s; }
+      .dd-l6 { animation-delay: 0.45s; }
+      .dd-l7 { animation-delay: 0.54s; }
+      .dd-l8 { animation-delay: 0.63s; }
+
+      @keyframes letterWave {
+        0%, 100% {
+          transform: scale(1.0) translateY(0px);
+          opacity: 0.78;
+        }
+        16% {
+          transform: scale(1.24) translateY(-2.5px);
+          opacity: 1;
+        }
+        34% {
+          transform: scale(0.98) translateY(0.5px);
+          opacity: 0.88;
+        }
+        48% {
+          transform: scale(1.0) translateY(0px);
+          opacity: 0.78;
+        }
+      }
+
+      /* Subtle prismatic chromatic offset echoes behind DataDate */
+      .dd-prism-r, .dd-prism-c {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 29px;
+        font-weight: 300;
+        text-anchor: middle;
+        dominant-baseline: central;
+        fill: none;
+        stroke-width: 0.7;
+        transform-origin: center;
+        transform-box: fill-box;
+        animation: letterWave 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .dd-prism-r { stroke: rgba(255,155,135,0.28); }
+      .dd-prism-c { stroke: rgba(140,235,255,0.30); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .s1, .s2, .s3, .s4, .s5, .s6, .sym-orbit-ring,
+        .flash-burst, .prism-snap-ring, .calendar-root,
+        .cal-rings, .cal-grid-fade, .cal-flip-1, .cal-flip-2, .cal-flip-3,
+        .glint-1, .glint-2, .glint-3, .flip-shadow, .cal-under-page,
+        .dd-letter, .dd-prism-r, .dd-prism-c {
+          animation-duration: 10s;
+        }
+      }
+    ]]></style>
+  </defs>
+
+  <!-- =========================================================
+       LAYER 1: 7 ORBITING COLORLESS OPTICAL CRYSTAL SPHERES
+       (Diameters: 64px, 42px, 42px, 28px, 28px, 15px, 15px)
+       ========================================================= -->
+  <!-- Subtle prismatic orbital track ring emphasizing symmetry -->
+  <g class="sym-orbit-ring" pointer-events="none">
+    <circle cx="150" cy="142" r="68" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.9"/>
+    <circle cx="150" cy="142" r="68" fill="none" stroke="url(#prismEdgeTop)" stroke-width="1.35" opacity="0.65"/>
+    <circle cx="150" cy="142" r="68" fill="none" stroke="url(#prismEdgeBottom)" stroke-width="1.15" opacity="0.55"/>
+  </g>
+
+  <g id="crystalSpheresLayer" filter="url(#crystalRefract)">
+    <g class="s6"><use href="#crystalSphereUnit"/></g>
+    <g class="s5"><use href="#crystalSphereUnit"/></g>
+    <g class="s4"><use href="#crystalSphereUnit"/></g>
+    <g class="s3"><use href="#crystalSphereUnit"/></g>
+    <g class="s2"><use href="#crystalSphereUnit"/></g>
+    <g class="s1"><use href="#crystalSphereUnit"/></g>
+  </g>
+
+  <!-- =========================================================
+       LAYER 2: FLOATING TRANSPARENT CRYSTAL GLASS CALENDAR
+       (Centered at 150, 142 so DataDate sits cleanly below)
+       ========================================================= -->
+  <g transform="translate(150, 142)">
+    <g class="calendar-root">
+      <ellipse cx="0" cy="76" rx="58" ry="9" fill="url(#crystalShadow)"/>
+
+      <!-- Micro chromatic aberration outer edges -->
+      <rect x="-57.2" y="-45" width="114.4" height="108" rx="19" ry="19"
+            fill="none" stroke="rgba(255,155,135,0.22)" stroke-width="1.0"/>
+      <rect x="-54.8" y="-43" width="109.6" height="104" rx="17" ry="17"
+            fill="none" stroke="rgba(140,232,255,0.24)" stroke-width="1.0"/>
+
+      <!-- Main colorless crystal body -->
+      <rect x="-56" y="-44" width="112" height="106" rx="18" ry="18"
+            fill="url(#calBodyGlass)" stroke="url(#glassRim)" stroke-width="1.8"
+            filter="url(#crystalRefract)"/>
+
+      <!-- Inner bevel frame -->
+      <rect x="-52.5" y="-40.5" width="105" height="99" rx="14.5" ry="14.5"
+            fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.8"/>
+
+      <g clip-path="url(#calBodyClip)">
+        <rect x="-56" y="-44" width="112" height="32" fill="url(#calHeaderGlass)"/>
+        <path d="M -52,-43 L 48,-43 C 42,-34 -34,-34 -52,-32 Z" fill="rgba(255,255,255,0.34)"/>
+        <line x1="-54" y1="-12" x2="54" y2="-12" stroke="url(#prismEdgePage)" stroke-width="1.15" opacity="0.72"/>
+        <path d="M -42,58 C -8,44 26,46 52,58 L 56,62 L -56,62 Z" fill="rgba(255,255,255,0.22)"/>
+        <rect x="-20" y="-31" width="40" height="6.5" rx="3.25"
+              fill="rgba(255,255,255,0.44)" stroke="rgba(255,255,255,0.65)" stroke-width="0.6"/>
+        <polygon points="-58,-46 -12,-46 -58,2" fill="rgba(255,255,255,0.22)"/>
+      </g>
+
+      <!-- Prismatic corner edge highlights -->
+      <path d="M -56,-26 L -56,-28 A 18,18 0 0,1 -38,-44 L -12,-44"
+            fill="none" stroke="url(#prismEdgeTop)" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>
+      <path d="M 56,42 L 56,44 A 18,18 0 0,1 38,62 L 10,62"
+            fill="none" stroke="url(#prismEdgeBottom)" stroke-width="1.5" stroke-linecap="round" opacity="0.70"/>
+
+      <!-- Base revealed crystal page (visible after flip 3) -->
+      <g class="cal-under-page">
+        <rect x="-52" y="-11.5" width="104" height="69.5" rx="13" ry="13"
+              fill="url(#calPageSheet)" stroke="rgba(255,255,255,0.46)" stroke-width="1.0"/>
+        <g class="cal-grid-fade">
+          <use href="#calGridUnit"/>
+          <rect x="25" y="35" width="16" height="12" rx="3.5"
+                fill="url(#selectedCellGlass)" stroke="rgba(255,255,255,0.94)" stroke-width="1.05"/>
+        </g>
+      </g>
+
+      <!-- Neutral cast shadow pulsing on each flip -->
+      <rect class="flip-shadow" x="-52" y="-12" width="104" height="70" rx="13" ry="13"
+            fill="rgba(45,50,58,0.26)"/>
+
+      <!-- Flipping Page 3 (bottom of flipping stack, flips 2.55s–3.15s) -->
+      <g class="cal-flip-3">
+        <path d="M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z"
+              fill="url(#calPageSheet)" stroke="url(#prismEdgePage)" stroke-width="1.3">
+          <animate attributeName="d" dur="4.2s" repeatCount="indefinite"
+            keyTimes="0;0.607;0.655;0.681;0.725;0.75;1"
+            values="
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 58,42 Q 56,59 38,61 L -34,56 Q -49,56 -49,42 Z;
+              M -52,-12 L 52,-12 L 60,38 Q 52,52 24,52 L -28,48 Q -46,48 -46,38 Z;
+              M -52,-12 L 52,-12 L 54,44 Q 54,58 38,58 L -38,58 Q -54,58 -54,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z"/>
+        </path>
+        <g class="cal-grid-fade">
+          <use href="#calGridUnit"/>
+          <rect x="3" y="35" width="16" height="12" rx="3.5"
+                fill="url(#selectedCellGlass)" stroke="rgba(255,255,255,0.95)" stroke-width="1.0"/>
+        </g>
+        <g clip-path="url(#calPageClip)">
+          <rect class="glint-3" x="-26" y="-22" width="52" height="96" transform="skewX(-22)" fill="url(#specularSweep)"/>
+        </g>
+        <path d="M -38,57.5 L 38,57.5" stroke="rgba(255,255,255,0.92)" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Flipping Page 2 (middle of flipping stack, flips 1.95s–2.55s) -->
+      <g class="cal-flip-2">
+        <path d="M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z"
+              fill="url(#calPageSheet)" stroke="url(#prismEdgePage)" stroke-width="1.3">
+          <animate attributeName="d" dur="4.2s" repeatCount="indefinite"
+            keyTimes="0;0.464;0.512;0.538;0.582;0.607;1"
+            values="
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 58,42 Q 56,59 38,61 L -34,56 Q -49,56 -49,42 Z;
+              M -52,-12 L 52,-12 L 60,38 Q 52,52 24,52 L -28,48 Q -46,48 -46,38 Z;
+              M -52,-12 L 52,-12 L 54,44 Q 54,58 38,58 L -38,58 Q -54,58 -54,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z"/>
+        </path>
+        <g class="cal-grid-fade">
+          <use href="#calGridUnit"/>
+          <rect x="-19" y="17" width="16" height="12" rx="3.5"
+                fill="url(#selectedCellGlass)" stroke="rgba(255,255,255,0.95)" stroke-width="1.0"/>
+        </g>
+        <g clip-path="url(#calPageClip)">
+          <rect class="glint-2" x="-26" y="-22" width="52" height="96" transform="skewX(-22)" fill="url(#specularSweep)"/>
+        </g>
+        <path d="M -38,57.5 L 38,57.5" stroke="rgba(255,255,255,0.92)" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Flipping Page 1 (topmost sheet, flips 1.35s–1.95s) -->
+      <g class="cal-flip-1">
+        <path d="M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z"
+              fill="url(#calPageSheet)" stroke="url(#prismEdgePage)" stroke-width="1.35">
+          <animate attributeName="d" dur="4.2s" repeatCount="indefinite"
+            keyTimes="0;0.321;0.369;0.395;0.439;0.464;1"
+            values="
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 58,42 Q 56,59 38,61 L -34,56 Q -49,56 -49,42 Z;
+              M -52,-12 L 52,-12 L 60,38 Q 52,52 24,52 L -28,48 Q -46,48 -46,38 Z;
+              M -52,-12 L 52,-12 L 54,44 Q 54,58 38,58 L -38,58 Q -54,58 -54,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z;
+              M -52,-12 L 52,-12 L 52,44 Q 52,58 38,58 L -38,58 Q -52,58 -52,44 Z"/>
+        </path>
+        <g class="cal-grid-fade">
+          <use href="#calGridUnit"/>
+          <rect x="3" y="-1" width="16" height="12" rx="3.5"
+                fill="url(#selectedCellGlass)" stroke="rgba(255,255,255,0.95)" stroke-width="1.0"/>
+        </g>
+        <g clip-path="url(#calPageClip)">
+          <rect class="glint-1" x="-26" y="-22" width="52" height="96" transform="skewX(-22)" fill="url(#specularSweep)"/>
+        </g>
+        <path d="M -38,57.5 L 38,57.5" stroke="rgba(255,255,255,0.92)" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Two clear optical glass binding rings at top -->
+      <g class="cal-rings">
+        <circle cx="-26" cy="-40" r="4.2" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.72)" stroke-width="0.9"/>
+        <rect x="-30.5" y="-61" width="9" height="25" rx="4.5" ry="4.5"
+              fill="url(#calRingGlass)" stroke="rgba(255,255,255,0.92)" stroke-width="0.95"/>
+        <line x1="-27.8" y1="-57" x2="-27.8" y2="-40" stroke="rgba(255,255,255,0.95)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M -29.5,-57 A 4,4 0 0,1 -22.5,-57" fill="none" stroke="url(#prismEdgeTop)" stroke-width="1.2"/>
+
+        <circle cx="26" cy="-40" r="4.2" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.72)" stroke-width="0.9"/>
+        <rect x="21.5" y="-61" width="9" height="25" rx="4.5" ry="4.5"
+              fill="url(#calRingGlass)" stroke="rgba(255,255,255,0.92)" stroke-width="0.95"/>
+        <line x1="24.2" y1="-57" x2="24.2" y2="-40" stroke="rgba(255,255,255,0.95)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 22.5,-57 A 4,4 0 0,1 29.5,-57" fill="none" stroke="url(#prismEdgeTop)" stroke-width="1.2"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- =========================================================
+       LAYER 3: OPTICAL WHITE CONVERGENCE FLASH & PRISM RING
+       ========================================================= -->
+  <g class="prism-snap-ring" filter="url(#prismGlow)" pointer-events="none">
+    <circle cx="150" cy="142" r="44" fill="none" stroke="url(#prismEdgeTop)" stroke-width="2.2"/>
+    <circle cx="150" cy="142" r="46" fill="none" stroke="url(#prismEdgeBottom)" stroke-width="1.5"/>
+    <circle cx="150" cy="142" r="45" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.1"/>
+  </g>
+
+  <g class="flash-burst" pointer-events="none">
+    <circle cx="150" cy="142" r="68" fill="url(#opticalFlash)"/>
+    <path d="M 150,74 L 152.2,139.8 L 218,142 L 152.2,144.2 L 150,210 L 147.8,144.2 L 82,142 L 147.8,139.8 Z"
+          fill="rgba(255,255,255,0.88)"/>
+  </g>
+
+  <!-- =========================================================
+       LAYER 4: "DataDate" LIQUID CRYSTAL GLASS TYPOGRAPHY
+       Shimmering moving specular sheen + sequential letter scale wave
+       ========================================================= -->
+  <g transform="translate(150, 294)" filter="url(#glassTextGlow)" aria-label="DataDate">
+    <!-- Micro chromatic refraction edges -->
+    <g transform="translate(-0.9, -0.5)" opacity="0.9">
+      <text class="dd-prism-r dd-l1" x="-75" y="0">D</text>
+      <text class="dd-prism-r dd-l2" x="-52" y="0">a</text>
+      <text class="dd-prism-r dd-l3" x="-33" y="0">t</text>
+      <text class="dd-prism-r dd-l4" x="-14" y="0">a</text>
+      <text class="dd-prism-r dd-l5" x="12"  y="0">D</text>
+      <text class="dd-prism-r dd-l6" x="35"  y="0">a</text>
+      <text class="dd-prism-r dd-l7" x="54"  y="0">t</text>
+      <text class="dd-prism-r dd-l8" x="73"  y="0">e</text>
+    </g>
+    <g transform="translate(0.9, 0.5)" opacity="0.9">
+      <text class="dd-prism-c dd-l1" x="-75" y="0">D</text>
+      <text class="dd-prism-c dd-l2" x="-52" y="0">a</text>
+      <text class="dd-prism-c dd-l3" x="-33" y="0">t</text>
+      <text class="dd-prism-c dd-l4" x="-14" y="0">a</text>
+      <text class="dd-prism-c dd-l5" x="12"  y="0">D</text>
+      <text class="dd-prism-c dd-l6" x="35"  y="0">a</text>
+      <text class="dd-prism-c dd-l7" x="54"  y="0">t</text>
+      <text class="dd-prism-c dd-l8" x="73"  y="0">e</text>
+    </g>
+
+    <!-- Primary colorless shimmering glass letters with sequential wave-scaling -->
+    <g>
+      <text class="dd-letter dd-l1" x="-75" y="0">D</text>
+      <text class="dd-letter dd-l2" x="-52" y="0">a</text>
+      <text class="dd-letter dd-l3" x="-33" y="0">t</text>
+      <text class="dd-letter dd-l4" x="-14" y="0">a</text>
+      <text class="dd-letter dd-l5" x="12"  y="0">D</text>
+      <text class="dd-letter dd-l6" x="35"  y="0">a</text>
+      <text class="dd-letter dd-l7" x="54"  y="0">t</text>
+      <text class="dd-letter dd-l8" x="73"  y="0">e</text>
+    </g>
+  </g>
+
+</svg>

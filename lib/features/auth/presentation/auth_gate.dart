@@ -30,7 +30,9 @@ class _CloudLoadingPage extends StatelessWidget {
     return const Scaffold(
       backgroundColor: Color(0xFFFFF8F3),
       body: SafeArea(
-        child: AppLoadingView(message: 'در حال دریافت اطلاعات مجموعه'),
+        child: Center(
+          child: AppLoadingView(message: 'در حال دریافت اطلاعات مجموعه'),
+        ),
       ),
     );
   }

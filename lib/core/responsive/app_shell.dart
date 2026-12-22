@@ -28,6 +28,8 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    // Keep the mobile navigation out of the keyboard's resized viewport.
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     // فقط هویت حساب را watch می‌کنیم تا تغییرات داده، کل پوسته را بازسازی نکند.
     context.select<AppDatabase, String>((db) => db.currentAccessAccount.id);
     final database = context.read<AppDatabase>();
@@ -51,8 +53,11 @@ class AppShell extends StatelessWidget {
       return Scaffold(
         backgroundColor: context.pal.background,
         extendBody: true,
+        // The body can still resize for text fields; the nav is hidden while
+        // the keyboard is open instead of being pushed above the keyboard.
+        resizeToAvoidBottomInset: true,
         body: child,
-        bottomNavigationBar: MobileBottomNav(
+        bottomNavigationBar: keyboardVisible ? null : MobileBottomNav(
           destinations: destinations,
           currentIndex: selectedIndex < 0 ? 0 : selectedIndex,
           showAdd: database.hasPermission('appointments.create'),
@@ -108,6 +113,8 @@ class MobileBottomNav extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.bottomCenter,
             children: [
+              // Glass panel is a background layer; nav content is painted
+              // separately above it so the selected circle can overflow its top.
               Positioned(
                 left: 12,
                 right: 12,
@@ -136,14 +143,20 @@ class MobileBottomNav extends StatelessWidget {
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
                       ),
-                      child: Row(
-                        children: [
-                          for (var slot = 0; slot < 5; slot++)
-                            Expanded(child: _buildSlot(context, slot)),
-                        ],
-                      ),
                     ),
                   ),
+                ),
+              ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 10,
+                height: 68,
+                child: Row(
+                  children: [
+                    for (var slot = 0; slot < 5; slot++)
+                      Expanded(child: _buildSlot(context, slot)),
+                  ],
                 ),
               ),
               if (showAdd) Positioned(bottom: 42, child: _AddButton(onTap: onAdd)),
@@ -328,7 +341,7 @@ class MobileBottomNav extends StatelessWidget {
         children: [
           AnimatedSlide(
             duration: const Duration(milliseconds: 260), curve: Curves.easeOutBack,
-            offset: selected ? const Offset(0, -0.22) : Offset.zero,
+            offset: selected ? const Offset(0, -0.48) : Offset.zero,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic,
               width: selected ? 42 : 36, height: selected ? 42 : 36,

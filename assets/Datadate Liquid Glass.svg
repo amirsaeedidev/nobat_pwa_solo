@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="DataDate Clear Liquid Glass Animation">
+  <title>DataDate — Seamless Clear Liquid Glass Typography</title>
+  <defs>
+
+    <style>
+      .glass-text {
+        font-family: 'SF Pro Display', 'Inter', 'Helvetica Neue', 'Arial Black', 'Arial', sans-serif;
+        font-weight: 900;
+        font-size: 162px;
+        text-anchor: middle;
+        dominant-baseline: alphabetic;
+        letter-spacing: 0;
+      }
+
+      @keyframes jellyWave {
+        0%   { transform: translateY(0px) scale(1, 1); }
+        10%  { transform: translateY(3px) scale(1.09, 0.91); }
+        24%  { transform: translateY(-28px) scale(0.92, 1.11); }
+        34%  { transform: translateY(-33px) scale(0.97, 1.04); }
+        47%  { transform: translateY(4px) scale(1.11, 0.89); }
+        56%  { transform: translateY(-5px) scale(0.97, 1.03); }
+        65%  { transform: translateY(0px) scale(1, 1); }
+        100% { transform: translateY(0px) scale(1, 1); }
+      }
+
+      @keyframes shadowSync {
+        0%   { transform: scale(1, 1); opacity: 0.72; }
+        10%  { transform: scale(1.08, 1.06); opacity: 0.82; }
+        24%  { transform: scale(0.72, 0.75); opacity: 0.30; }
+        34%  { transform: scale(0.66, 0.70); opacity: 0.24; }
+        47%  { transform: scale(1.13, 1.10); opacity: 0.88; }
+        56%  { transform: scale(0.94, 0.95); opacity: 0.65; }
+        65%  { transform: scale(1, 1); opacity: 0.72; }
+        100% { transform: scale(1, 1); opacity: 0.72; }
+      }
+
+      .l0 {
+        transform-box: view-box;
+        transform-origin: 264px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.00s infinite;
+      }
+      .s0 {
+        transform-box: view-box;
+        transform-origin: 264px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.00s infinite;
+      }
+      .l1 {
+        transform-box: view-box;
+        transform-origin: 376px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.14s infinite;
+      }
+      .s1 {
+        transform-box: view-box;
+        transform-origin: 376px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.14s infinite;
+      }
+      .l2 {
+        transform-box: view-box;
+        transform-origin: 462px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.28s infinite;
+      }
+      .s2 {
+        transform-box: view-box;
+        transform-origin: 462px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.28s infinite;
+      }
+      .l3 {
+        transform-box: view-box;
+        transform-origin: 546px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.42s infinite;
+      }
+      .s3 {
+        transform-box: view-box;
+        transform-origin: 546px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.42s infinite;
+      }
+      .l4 {
+        transform-box: view-box;
+        transform-origin: 662px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.56s infinite;
+      }
+      .s4 {
+        transform-box: view-box;
+        transform-origin: 662px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.56s infinite;
+      }
+      .l5 {
+        transform-box: view-box;
+        transform-origin: 774px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.70s infinite;
+      }
+      .s5 {
+        transform-box: view-box;
+        transform-origin: 774px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.70s infinite;
+      }
+      .l6 {
+        transform-box: view-box;
+        transform-origin: 860px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.84s infinite;
+      }
+      .s6 {
+        transform-box: view-box;
+        transform-origin: 860px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.84s infinite;
+      }
+      .l7 {
+        transform-box: view-box;
+        transform-origin: 946px 250px;
+        animation: jellyWave 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.98s infinite;
+      }
+      .s7 {
+        transform-box: view-box;
+        transform-origin: 946px 274px;
+        animation: shadowSync 3.2s cubic-bezier(0.37, 0.0, 0.23, 1.0) 0.98s infinite;
+      }
+    </style>
+
+    <!-- Colorless semi-transparent glass interior fill (0.22 -> 0.02) -->
+    <linearGradient id="glassFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="46%" stop-color="#ffffff" stop-opacity="0.06" />
+      <stop offset="82%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14" />
+    </linearGradient>
+
+    <!-- Sweeping diagonal white light sheen -->
+    <linearGradient id="lightSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.60" />
+      <stop offset="58%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Soft neutral drop shadow gradient -->
+    <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#141821" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#141821" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#141821" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Seamless unified Liquid Glass filter: NO overlapping SVG strokes inside letters! -->
+    <filter id="liquidGlassSeamless" x="-20%" y="-25%" width="140%" height="150%" color-interpolation-filters="sRGB">
+      <!-- Continuous smooth liquid refraction turbulence -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.014 0.032" numOctaves="2" seed="7" result="noise">
+        <animate attributeName="baseFrequency" values="0.013 0.030; 0.020 0.042; 0.015 0.034; 0.013 0.030" dur="5.6s" repeatCount="indefinite" />
+      </feTurbulence>
+
+      <!-- Subtle liquid distortion of the solid glyph silhouette alpha -->
+      <feDisplacementMap in="SourceAlpha" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="liquidAlpha">
+        <animate attributeName="scale" values="3.2; 5.8; 3.8; 3.2" dur="4.4s" repeatCount="indefinite" />
+      </feDisplacementMap>
+
+      <!-- Liquid-refracted clear interior body -->
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G" result="liquidBody">
+        <animate attributeName="scale" values="3.2; 5.8; 3.8; 3.2" dur="4.4s" repeatCount="indefinite" />
+      </feDisplacementMap>
+
+      <!-- 1. Outer subtle dark edge ONLY outside the unified silhouette (for light-bg readability) -->
+      <feMorphology in="liquidAlpha" operator="dilate" radius="1.4" result="outerDilated" />
+      <feComposite in="outerDilated" in2="liquidAlpha" operator="out" result="outerRingOnly" />
+      <feFlood flood-color="#101622" flood-opacity="0.28" result="darkColor" />
+      <feComposite in="darkColor" in2="outerRingOnly" operator="in" result="outerDarkContour" />
+
+      <!-- 2. Delicate prismatic dispersion strictly on the OUTER silhouette edge (zero inner tint or lines) -->
+      <feOffset in="outerRingOnly" dx="-1.8" dy="-0.7" result="cyanShift">
+        <animate attributeName="dx" values="-2.1; 1.2; -2.1" dur="5.0s" repeatCount="indefinite" />
+        <animate attributeName="dy" values="-0.9; 0.7; -0.9" dur="5.0s" repeatCount="indefinite" />
+      </feOffset>
+      <feComposite in="cyanShift" in2="liquidAlpha" operator="out" result="cyanOuterOnly" />
+      <feFlood flood-color="#78dcff" flood-opacity="0.72" result="cyanColor" />
+      <feComposite in="cyanColor" in2="cyanOuterOnly" operator="in" result="prismCyanEdge" />
+
+      <feOffset in="outerRingOnly" dx="1.8" dy="0.7" result="pinkShift">
+        <animate attributeName="dx" values="2.1; -1.2; 2.1" dur="5.0s" repeatCount="indefinite" />
+        <animate attributeName="dy" values="0.9; -0.7; 0.9" dur="5.0s" repeatCount="indefinite" />
+      </feOffset>
+      <feComposite in="pinkShift" in2="liquidAlpha" operator="out" result="pinkOuterOnly" />
+      <feFlood flood-color="#ffa6da" flood-opacity="0.64" result="pinkColor" />
+      <feComposite in="pinkColor" in2="pinkOuterOnly" operator="in" result="prismPinkEdge" />
+
+      <!-- 3. Seamless white inner bevel rim (morphological erosion -> outer edge only) -->
+      <feMorphology in="liquidAlpha" operator="erode" radius="2.0" result="innerEroded" />
+      <feComposite in="liquidAlpha" in2="innerEroded" operator="out" result="innerRimMask" />
+      <feGaussianBlur in="innerRimMask" stdDeviation="0.55" result="softInnerRimMask" />
+      <feFlood flood-color="#ffffff" flood-opacity="0.88" result="whiteColor" />
+      <feComposite in="whiteColor" in2="softInnerRimMask" operator="in" result="whiteBevelRim" />
+
+      <!-- 4. Smooth rounded glass surface normal map + moving white specular lighting -->
+      <feGaussianBlur in="liquidAlpha" stdDeviation="3.4" result="softSurface" />
+      <feSpecularLighting in="softSurface" surfaceScale="5.5" specularConstant="1.65" specularExponent="26" lighting-color="#ffffff" result="specLight">
+        <fePointLight x="150" y="75" z="220">
+          <animate attributeName="x" values="80; 1120; 80" dur="4.8s" repeatCount="indefinite" />
+          <animate attributeName="y" values="55; 175; 55" dur="4.8s" repeatCount="indefinite" />
+        </fePointLight>
+      </feSpecularLighting>
+      <feComposite in="specLight" in2="liquidAlpha" operator="in" result="clippedSpec" />
+
+      <!-- Merge all seamless layers cleanly from back to front -->
+      <feMerge>
+        <feMergeNode in="prismCyanEdge" />
+        <feMergeNode in="prismPinkEdge" />
+        <feMergeNode in="outerDarkContour" />
+        <feMergeNode in="liquidBody" />
+        <feMergeNode in="clippedSpec" />
+        <feMergeNode in="whiteBevelRim" />
+      </feMerge>
+    </filter>
+
+    <!-- Subtle glow only for tiny white sparkles -->
+    <filter id="sparkleGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Per-letter masks for diagonal light sheen -->
+      <mask id="sheenMask0" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="264" y="250" fill="#ffffff">D</text>
+      </mask>
+      <mask id="sheenMask1" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="376" y="250" fill="#ffffff">a</text>
+      </mask>
+      <mask id="sheenMask2" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="462" y="250" fill="#ffffff">t</text>
+      </mask>
+      <mask id="sheenMask3" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="546" y="250" fill="#ffffff">a</text>
+      </mask>
+      <mask id="sheenMask4" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="662" y="250" fill="#ffffff">D</text>
+      </mask>
+      <mask id="sheenMask5" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="774" y="250" fill="#ffffff">a</text>
+      </mask>
+      <mask id="sheenMask6" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="860" y="250" fill="#ffffff">t</text>
+      </mask>
+      <mask id="sheenMask7" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="400">
+        <text class="glass-text" x="946" y="250" fill="#ffffff">e</text>
+      </mask>
+  </defs>
+
+  <!-- Neutral soft shadows synchronized with each letter -->
+  <g id="shadows">
+    <ellipse class="s0" cx="264" cy="274" rx="58" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s1" cx="376" cy="274" rx="48" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s2" cx="462" cy="274" rx="34" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s3" cx="546" cy="274" rx="48" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s4" cx="662" cy="274" rx="58" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s5" cx="774" cy="274" rx="48" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s6" cx="860" cy="274" rx="34" ry="10.5" fill="url(#shadowGrad)" />
+    <ellipse class="s7" cx="946" cy="274" rx="48" ry="10.5" fill="url(#shadowGrad)" />
+  </g>
+
+  <!-- Sequential jelly-wave seamless liquid glass letters -->
+  <g id="typography">
+    <g class="l0">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="264" y="250" fill="url(#glassFill)" stroke="none">D</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask0)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l1">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="376" y="250" fill="url(#glassFill)" stroke="none">a</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask1)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l2">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="462" y="250" fill="url(#glassFill)" stroke="none">t</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask2)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l3">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="546" y="250" fill="url(#glassFill)" stroke="none">a</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask3)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l4">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="662" y="250" fill="url(#glassFill)" stroke="none">D</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask4)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l5">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="774" y="250" fill="url(#glassFill)" stroke="none">a</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask5)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l6">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="860" y="250" fill="url(#glassFill)" stroke="none">t</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask6)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+    <g class="l7">
+      <!-- Unified seamless liquid glass glyph (zero internal stroke lines) -->
+      <g filter="url(#liquidGlassSeamless)">
+        <text class="glass-text" x="946" y="250" fill="url(#glassFill)" stroke="none">e</text>
+      </g>
+
+      <!-- Smooth diagonal white light sheen clipped strictly inside the letter silhouette -->
+      <g mask="url(#sheenMask7)">
+        <rect x="-260" y="60" width="220" height="240" fill="url(#lightSheen)" transform="skewX(-24)">
+          <animateTransform attributeName="transform" type="translate" values="-220,0; 1550,0; 1550,0" keyTimes="0; 0.68; 1" dur="4.2s" repeatCount="indefinite" additive="sum" />
+        </rect>
+      </g>
+    </g>
+  </g>
+
+  <!-- Tiny twinkling white stars around the typography -->
+  <g id="sparkles">
+    <g transform="translate(184, 122)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.8s" begin="0.1s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.95; 0.45; 0.81; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.8s" begin="0.1s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(330, 96)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.3s" begin="0.7s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.65; 0.45; 0.55; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.3s" begin="0.7s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(438, 286)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.5s" begin="1.2s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.55; 0.45; 0.47; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.5s" begin="1.2s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(598, 108)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.1s" begin="0.4s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 1.05; 0.45; 0.89; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.1s" begin="0.4s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(718, 294)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.9s" begin="1.6s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.70; 0.45; 0.59; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.9s" begin="1.6s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(832, 92)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.6s" begin="0.9s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.60; 0.45; 0.51; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.6s" begin="0.9s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(1022, 140)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.7s" begin="0.3s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.90; 0.45; 0.77; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="2.7s" begin="0.3s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(996, 268)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.2s" begin="1.4s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.58; 0.45; 0.49; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.2s" begin="1.4s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g transform="translate(220, 276)">
+      <path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" fill="#ffffff" filter="url(#sparkleGlow)" opacity="0">
+        <animate attributeName="opacity" values="0; 0.95; 0.15; 0.85; 0" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.4s" begin="2.0s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="scale" values="0.25; 0.52; 0.45; 0.44; 0.25" keyTimes="0; 0.28; 0.52; 0.74; 1" dur="3.4s" begin="2.0s" repeatCount="indefinite" />
+      </path>
+    </g>
+  </g>
+</svg>

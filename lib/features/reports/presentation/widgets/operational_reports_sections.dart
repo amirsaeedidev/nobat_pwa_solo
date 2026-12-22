@@ -354,14 +354,14 @@ class _SegmentMetric extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
     decoration: BoxDecoration(
-      color: context.pal.isDark ? color.withValues(alpha: 0.08) : context.pal.primaryBright.withValues(alpha: 0.10),
+      color: context.pal.isDark ? color.withValues(alpha: 0.08) : context.pal.primaryBright.withValues(alpha: 0.09),
       borderRadius: BorderRadius.circular(AppRadius.md),
-      border: Border.all(color: context.pal.isDark ? color.withValues(alpha: 0.18) : context.pal.primaryBright.withValues(alpha: 0.20)),
+      border: Border.all(color: context.pal.isDark ? color.withValues(alpha: 0.18) : context.pal.primaryBright.withValues(alpha: 0.18)),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(percent ? '${FaNum.convert(value.toStringAsFixed(1))}٪' : decimal ? '${FaNum.convert(value.toStringAsFixed(1))} $suffix' : '${FaNum.ofInt(value.round())} $suffix',
-        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: color)),
-      Text(label, style: TextStyle(fontSize: 9.5, color: context.pal.textMuted)),
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: context.pal.isDark ? color : const Color(0xFF000000))),
+      Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: context.pal.isDark ? context.pal.textMuted : const Color(0xFF000000))),
     ]),
   );
 }

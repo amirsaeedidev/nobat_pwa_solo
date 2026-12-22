@@ -31,10 +31,10 @@ class ReportSelectionChip extends StatelessWidget {
         ? accent
         : palette.isDark
             ? const Color(0xFF34363B)
-            : const Color(0xFFE9EAEE);
+            : const Color(0xFFF0EAFE);
     final foreground = selected ? Colors.white : palette.isDark
         ? const Color(0xFFE0E2E7)
-        : const Color(0xFF60636B);
+        : const Color(0xFF625477);
 
     return Semantics(
       button: true,
@@ -55,7 +55,7 @@ class ReportSelectionChip extends StatelessWidget {
               border: Border.all(
                 color: selected ? accent : (palette.isDark
                     ? const Color(0xFF4A4D54)
-                    : const Color(0xFFD8DAE0)),
+                    : const Color(0xFFDDD2F5)),
               ),
             ),
             child: Row(

@@ -71,18 +71,12 @@ class AppTopBar extends StatelessWidget {
           tooltip: 'منو',
           onTap: onMenu,
         ),
-      if (onClose != null)
-        _TopBarIconButton(
-          icon: HugeIcons.strokeRoundedCancel01,
-          tooltip: 'بستن',
-          onTap: onClose,
-        ),
     ];
 
     return LiquidGlassLayer(
       settings: LiquidGlassSettings.ios27Regular(
         brightness: Theme.of(context).brightness,
-        tintAmount: 0.55,
+        tintAmount: 0.28,
       ),
       defaultAppearance: LiquidGlassAppearance.ios27Regular(
         brightness: Theme.of(context).brightness,
@@ -98,14 +92,14 @@ class AppTopBar extends StatelessWidget {
         ],
         child: Container(
           decoration: BoxDecoration(
-            color: pal.backgroundAlt.withValues(alpha: 0.16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
+            color: pal.backgroundAlt.withValues(alpha: 0.09),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             borderRadius: BorderRadius.circular(24),
           ),
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

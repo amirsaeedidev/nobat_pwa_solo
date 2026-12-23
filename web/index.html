@@ -20,6 +20,8 @@
     :root { color-scheme: dark; background: #261D38; }
     html, body { width: 100%; min-width: 100%; min-height: 100%; margin: 0; padding: 0; background: #261D38 !important; }
     body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none; }
+    flt-glass-pane, flutter-view, flt-scene-host { background: #261D38 !important; }
+    canvas { background-color: transparent !important; }
     /* Visible before Flutter's first frame, so startup never flashes white. */
     #loading {
       position: fixed; z-index: 20000; inset: 0; display: flex;
@@ -94,6 +96,16 @@
     #offline-startup p { color:#D0C2E2; font-size:13px; line-height:2; }
     #offline-startup button { border:0; border-radius:12px; padding:12px 20px;
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
+    #startup-failure {
+      display:none; position:fixed; z-index:14000; inset:0; padding:28px;
+      background:#261D38; color:#F7F1FF; font-family:Tahoma,sans-serif;
+      align-items:center; justify-content:center; text-align:center;
+    }
+    #startup-failure .failure-card { max-width:360px; }
+    #startup-failure h2 { font-size:17px; }
+    #startup-failure p { color:#D0C2E2; font-size:12px; line-height:2; }
+    #startup-failure button { border:0; border-radius:12px; padding:12px 20px;
+      background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @media (prefers-reduced-motion: reduce) {
       #loading .boot-loader, #loading .boot-loader::after { animation: none; }
       *, *::before, *::after { transition-duration:.01ms!important; }
@@ -124,6 +136,15 @@
     </div>
   </div>
 
+  <div id="startup-failure" dir="rtl">
+    <div class="failure-card">
+      <div style="font-size:42px">◈</div>
+      <h2>برنامه بارگذاری نشد</h2>
+      <p>شروع Flutter بیش از حد معمول طول کشید یا یکی از فایل‌های برنامه بارگذاری نشد. صفحه را دوباره بارگذاری کنید؛ اگر تکرار شد، خطای کنسول مرورگر باید بررسی شود.</p>
+      <button type="button" onclick="window.location.reload()">بارگذاری مجدد</button>
+    </div>
+  </div>
+
   <div id="offline-startup" dir="rtl">
     <div class="offline-card">
       <div style="font-size:42px">☁</div>
@@ -139,6 +160,7 @@
       var loading = document.getElementById('loading');
       var network = document.getElementById('network-status');
       var offlineStartup = document.getElementById('offline-startup');
+      var startupFailure = document.getElementById('startup-failure');
       var installPrompt = document.getElementById('install-prompt');
       var installButton = document.getElementById('install-button');
       var installDismiss = document.getElementById('install-dismiss');
@@ -175,6 +197,14 @@
           offlineStartup.style.display = 'flex';
         }
       }, 12000);
+
+      // Replace the endless boot spinner with a recoverable error if Flutter never renders.
+      window.setTimeout(function () {
+        if (!firstFrame) {
+          loading.style.display = 'none';
+          startupFailure.style.display = 'flex';
+        }
+      }, 20000);
 
       function showInstall() {
         if (!isStandalone() && !sessionStorage.getItem('datetime-install-dismissed')) {

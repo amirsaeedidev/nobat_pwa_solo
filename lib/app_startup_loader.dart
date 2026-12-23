@@ -62,8 +62,8 @@ class _AppLoadingViewState extends State<AppLoadingView> {
 
   @override
   Widget build(BuildContext context) {
-    final imageWidth = widget.compact ? 110.0 : 128.0;
-    final imageHeight = widget.compact ? 125.0 : 145.0;
+    final imageWidth = widget.compact ? 220.0 : 256.0;
+    final imageHeight = widget.compact ? 250.0 : 290.0;
 
     return Semantics(
       liveRegion: true,
@@ -71,7 +71,7 @@ class _AppLoadingViewState extends State<AppLoadingView> {
       child: SizedBox(
         width: double.infinity,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: widget.compact ? 230 : 340),
+          constraints: BoxConstraints(minHeight: widget.compact ? 390 : 480),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -106,17 +106,17 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                     },
                   ),
                   if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 22),
                     Text(
                       widget.message!,
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(
                         fontFamily: 'Vazirmatn',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
                         color: _messageColor,
-                        height: 1.7,
+                        height: 1.8,
                       ),
                     ),
                   ],

@@ -344,7 +344,7 @@ class _HeroStatsCard extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final periodToggle = PillToggle(
-                dense: constraints.maxWidth < 360,
+                dense: constraints.maxWidth < 400,
                 options: const ['روزانه', 'هفتگی', 'ماهانه'],
                 selectedIndex: switch (period) {
                   StatsPeriod.daily => 0,

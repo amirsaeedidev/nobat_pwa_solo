@@ -84,18 +84,18 @@ class _AuthPageState extends State<AuthPage> {
                           TextSpan(
                             text: 'Data',
                             style: TextStyle(
-                              fontFamily: 'Lalezar',
+                              fontFamily: 'CatzRegular',
                               fontSize: 34,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w400,
                               color: pal.textPrimary,
                             ),
                           ),
                           TextSpan(
                             text: 'Date',
                             style: TextStyle(
-                              fontFamily: 'Lalezar',
+                              fontFamily: 'CatzRegular',
                               fontSize: 34,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w400,
                               color: pal.primaryBright,
                             ),
                           ),

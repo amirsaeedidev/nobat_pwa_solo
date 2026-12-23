@@ -50,6 +50,7 @@ class DashboardPage extends StatelessWidget {
       subtitle: 'نمای کلی عملکرد مجموعه',
       icon: Icons.dashboard_rounded,
       showLogo: true,
+      showGlobalSearch: true,
       onClose: () => context.go('/dashboard'),
       onBell: () {
         context.read<NotificationsProvider>().markAllSeen();

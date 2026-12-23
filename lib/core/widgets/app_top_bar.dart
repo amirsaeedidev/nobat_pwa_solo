@@ -126,7 +126,7 @@ class AppTopBar extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              _DataDateBrandText(fontSize: narrowHeader ? 21 : (screenWidth * 0.055).clamp(22.0, 30.0)),
+                              _DataDateBrandText(fontSize: (screenWidth * 0.055).clamp(18.0, 30.0)),
                               if (!compactLogoHeader && actions.isNotEmpty)
                                 Expanded(
                                   child: SingleChildScrollView(

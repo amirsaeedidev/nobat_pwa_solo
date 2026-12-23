@@ -448,7 +448,7 @@ class PillToggle extends StatelessWidget {
                   onTap: () => onChanged(i),
                   child: AnimatedContainer(
                     duration: AppDurations.fast,
-                    padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16, vertical: compact ? 6 : 7),
+                    padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18, vertical: compact ? 8 : 9),
                     decoration: BoxDecoration(
                       color: i == selectedIndex ? pal.primary : Colors.transparent,
                       borderRadius: AppRadius.brPill,
@@ -457,7 +457,7 @@ class PillToggle extends StatelessWidget {
                       options[i],
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: compact ? 11.5 : 12.5,
+                        fontSize: compact ? 12 : 13,
                         fontWeight: i == selectedIndex ? FontWeight.w700 : FontWeight.w500,
                         color: i == selectedIndex ? Colors.white : pal.textSecondary,
                       ),

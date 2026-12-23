@@ -1,4 +1,4 @@
-const CACHE_NAME = 'datetime-pwa-v6';
+const CACHE_NAME = 'datetime-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,13 +13,42 @@ const APP_SHELL = [
   './icons/Icon-maskable-512.png'
 ];
 
+const isAppCode = (request, url) =>
+  request.destination === 'script' ||
+  /(?:^|\\/)(?:flutter_bootstrap|flutter_service_worker|flutter|main\\.dart)\\.(?:js|mjs)$/i.test(url.pathname) ||
+  /(?:^|\\/)version\\.json$/i.test(url.pathname) ||
+  /(?:^|\\/)AssetManifest\\.(?:bin|json)(?:\\.json)?$/i.test(url.pathname);
+
+async function fetchAndCache(request, cache) {
+  try {
+    const response = await fetch(request, { cache: 'no-store' });
+    if (response && response.ok && response.type === 'basic') {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } catch (_) {
+    return (await cache.match(request)) || Response.error();
+  }
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .catch(() => Promise.resolve())
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Cache shell files independently: one optional/missing asset must not
+    // cancel caching of the remaining startup files.
+    await Promise.all(APP_SHELL.map(async (url) => {
+      try {
+        const response = await fetch(url, { cache: 'reload' });
+        if (response && response.ok && response.type === 'basic') {
+          await cache.put(url, response);
+        }
+      } catch (_) {
+        // Flutter-generated assets may be absent from the source web folder
+        // and are filled by the runtime cache after the first successful load.
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -41,32 +70,28 @@ self.addEventListener('fetch', (event) => {
   // Never cache Supabase, APIs, auth, or other cross-origin data.
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(async () => (await caches.match('./index.html')) || Response.error())
-    );
+  const criticalAppCode = isAppCode(request, url);
+
+  // Documents and executable Flutter files must prefer the newest deployment.
+  // Cache is only a fallback while offline, preventing an old JS bundle from
+  // being served forever after a new web release.
+  if (request.mode === 'navigate' || criticalAppCode) {
+    event.respondWith(fetchAndCache(request, caches.open(CACHE_NAME)));
     return;
   }
 
-  // Runtime cache for Flutter engine, JS, fonts and local assets.
-  // Refresh in background while immediately serving a cached copy.
+  // Static media/fonts can be served cache-first and refreshed in background.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    const network = fetch(request).then((response) => {
-      if (response && response.ok && response.type === 'basic') {
-        cache.put(request, response.clone());
-      }
-      return response;
-    }).catch(() => null);
-    return cached || (await network) || Response.error();
+    if (cached) {
+      fetch(request).then((response) => {
+        if (response && response.ok && response.type === 'basic') {
+          cache.put(request, response.clone());
+        }
+      }).catch(() => {});
+      return cached;
+    }
+    return (await fetchAndCache(request, cache)) || Response.error();
   })());
 });

@@ -43,10 +43,9 @@ class AppTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final narrowHeader = screenWidth < 360;
 
     final brandControls = <Widget>[
-      if (onSearch != null && !narrowHeader)
+      if (onSearch != null)
         _TopBarIconButton(
           icon: HugeIcons.strokeRoundedSearch01,
           tooltip: 'جست‌وجوی سراسری',
@@ -104,7 +103,9 @@ class AppTopBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (showLogo)
-                    Directionality(
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Directionality(
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
@@ -130,9 +131,12 @@ class AppTopBar extends StatelessWidget {
                           ...brandControls,
                         ],
                       ),
-                    )
+                    ),
+                  )
                   else
-                    Directionality(
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Directionality(
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
@@ -227,6 +231,7 @@ class AppTopBar extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
                   if (bottom != null) ...[
                     const SizedBox(height: 10),
                     _RtlTextAction(child: bottom!),

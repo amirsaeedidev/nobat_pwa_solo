@@ -78,7 +78,8 @@ class _AppLoadingViewState extends State<AppLoadingView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Lottie.asset(
+                  RepaintBoundary(
+                    child: Lottie.asset(
                     'assets/prismatic_glass_loader.json',
                     width: imageWidth,
                     height: imageHeight,
@@ -105,6 +106,7 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                       );
                     },
                   ),
+                  ),
                   if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
                     const SizedBox(height: 22),
                     Text(
@@ -112,7 +114,6 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(
-                        fontFamily: 'Vazirmatn',
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
                         color: _messageColor,

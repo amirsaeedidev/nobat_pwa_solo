@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-import 'core/widgets/datadate_brand_logo.dart';
 
 /// Controls the one persistent loader layered above the whole application.
 class AppLoadingController {
@@ -18,7 +17,7 @@ class AppLoadingController {
   void dispose() => isVisible.dispose();
 }
 
-/// Shared startup loader with a transparent, lightweight brand SVG.
+/// Shared startup loader using the Datadate Liquid Glass Lottie animation.
 class AppStartupLoader extends StatelessWidget {
   const AppStartupLoader({super.key, this.message});
 
@@ -43,7 +42,7 @@ class AppStartupLoader extends StatelessWidget {
   }
 }
 
-/// Lightweight loader: the logo enters once, then stays still while data loads.
+/// Loader animation plays once, holds its final frame, and fades away when ready.
 class AppLoadingView extends StatefulWidget {
   const AppLoadingView({
     super.key,

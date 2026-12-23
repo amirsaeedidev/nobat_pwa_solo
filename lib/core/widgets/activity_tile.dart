@@ -38,7 +38,9 @@ class ActivityTile extends StatelessWidget {
     final pal = context.pal;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: dense ? 7 : 9),
-      child: Row(
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -162,7 +164,8 @@ class ActivityTile extends StatelessWidget {
               ],
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

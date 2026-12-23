@@ -10,6 +10,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_hero.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../core/widgets/feedback.dart';
@@ -172,18 +173,25 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 62,
-                      height: 62,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: pal.primaryGradient,
-                        boxShadow: AppShadows.glow(pal.primary, opacity: 0.3, blur: 18),
-                      ),
-                      child: Text(
-                        customer.initials,
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+                    HeroMode(
+                      enabled: !MediaQuery.disableAnimationsOf(context),
+                      child: Hero(
+                        tag: 'customer-avatar-${customer.id}',
+                        flightShuttleBuilder: appHeroFlightShuttleBuilder,
+                        child: Container(
+                          width: 62,
+                          height: 62,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: pal.primaryGradient,
+                            boxShadow: AppShadows.glow(pal.primary, opacity: 0.3, blur: 18),
+                          ),
+                          child: Text(
+                            customer.initials,
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),

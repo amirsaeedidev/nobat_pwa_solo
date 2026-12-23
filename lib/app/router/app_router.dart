@@ -46,93 +46,209 @@ GoRouter buildRouter(AppDatabase database) {
     refreshListenable: database,
     redirect: (context, state) => database.canOpenRoute(state.uri.path) ? null : '/access-denied',
     routes: [
-      ShellRoute(
-        builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
-        routes: [
-          GoRoute(path: '/dashboard', pageBuilder: (context, state) => const NoTransitionPage(child: DashboardPage())),
-          GoRoute(path: '/search', builder: (context, state) => const GlobalSearchPage()),
-          GoRoute(
-            path: '/search/result',
-            builder: (context, state) {
-              final result = state.extra;
-              return result is GlobalSearchResult
-                  ? GlobalSearchResultDetailsPage(result: result)
-                  : const GlobalSearchPage();
-            },
-          ),
-          GoRoute(
-            path: '/appointments',
-            pageBuilder: (context, state) => const NoTransitionPage(child: AppointmentsPage()),
-            routes: [
-              GoRoute(path: 'new', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const AppointmentFormPage(), style: AppTransitionStyle.sharedAxis)), 
-              GoRoute(path: 'receipts', builder: (context, state) => const AppointmentReceiptsPage()),
-              GoRoute(
-                path: ':id',
-                pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: AppointmentDetailsPage(appointmentId: state.pathParameters['id']!), style: AppTransitionStyle.hierarchy),
-                routes: [
-                  GoRoute(
-                    path: 'edit',
-                    pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: AppointmentFormPage(appointmentId: state.pathParameters['id']), style: AppTransitionStyle.sharedAxis),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) => AppShell(
+          navigationShell: navigationShell,
+          location: state.uri.path,
+        ),
+        branches: [
+          // Dashboard branch also owns global search so the app shell stays visible.
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/dashboard',
+              pageBuilder: (context, state) => const NoTransitionPage(child: DashboardPage()),
+            ),
+            GoRoute(
+              path: '/search',
+              pageBuilder: (context, state) => appTransitionPage(
+                key: state.pageKey,
+                child: const GlobalSearchPage(),
+                style: AppTransitionStyle.fadeScale,
+              ),
+              routes: [
+                GoRoute(
+                  path: 'result',
+                  pageBuilder: (context, state) {
+                    final result = state.extra;
+                    return appTransitionPage(
+                      key: state.pageKey,
+                      child: result is GlobalSearchResult
+                          ? GlobalSearchResultDetailsPage(result: result)
+                          : const GlobalSearchPage(),
+                      style: AppTransitionStyle.hierarchy,
+                    );
+                  },
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/appointments',
+              pageBuilder: (context, state) => const NoTransitionPage(child: AppointmentsPage()),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: const AppointmentFormPage(),
+                    style: AppTransitionStyle.sharedAxis,
                   ),
-                ],
-              ),
-            ],
-          ),
-          GoRoute(path: '/calendar', pageBuilder: (context, state) => const NoTransitionPage(child: CalendarPage())),
-          GoRoute(
-            path: '/customers',
-            pageBuilder: (context, state) => const NoTransitionPage(child: CustomersPage()),
-            routes: [
-              GoRoute(path: 'new', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const CustomerFormPage(), style: AppTransitionStyle.sharedAxis)), 
-              GoRoute(
-                path: ':id',
-                pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: CustomerProfilePage(customerId: state.pathParameters['id']!), style: AppTransitionStyle.hierarchy),
-                routes: [
-                  GoRoute(
-                    path: 'edit',
-                    pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: CustomerFormPage(customerId: state.pathParameters['id']), style: AppTransitionStyle.sharedAxis),
+                ),
+                GoRoute(
+                  path: 'receipts',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: const AppointmentReceiptsPage(),
+                    style: AppTransitionStyle.hierarchy,
                   ),
-                ],
+                ),
+                GoRoute(
+                  path: ':id',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: AppointmentDetailsPage(appointmentId: state.pathParameters['id']!),
+                    style: AppTransitionStyle.hierarchy,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      pageBuilder: (context, state) => appTransitionPage(
+                        key: state.pageKey,
+                        child: AppointmentFormPage(appointmentId: state.pathParameters['id']),
+                        style: AppTransitionStyle.sharedAxis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/calendar', pageBuilder: (context, state) => const NoTransitionPage(child: CalendarPage())),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/customers',
+              pageBuilder: (context, state) => const NoTransitionPage(child: CustomersPage()),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: const CustomerFormPage(),
+                    style: AppTransitionStyle.sharedAxis,
+                  ),
+                ),
+                GoRoute(
+                  path: ':id',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: CustomerProfilePage(customerId: state.pathParameters['id']!),
+                    style: AppTransitionStyle.hierarchy,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      pageBuilder: (context, state) => appTransitionPage(
+                        key: state.pageKey,
+                        child: CustomerFormPage(customerId: state.pathParameters['id']),
+                        style: AppTransitionStyle.sharedAxis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/services',
+              pageBuilder: (context, state) => const NoTransitionPage(child: ServicesPage()),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: const ServiceFormPage(),
+                    style: AppTransitionStyle.sharedAxis,
+                  ),
+                ),
+                GoRoute(
+                  path: ':id',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: ServiceDetailsPage(serviceId: state.pathParameters['id']!),
+                    style: AppTransitionStyle.hierarchy,
+                  ),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      pageBuilder: (context, state) => appTransitionPage(
+                        key: state.pageKey,
+                        child: ServiceFormPage(serviceId: state.pathParameters['id']),
+                        style: AppTransitionStyle.sharedAxis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/sms',
+              pageBuilder: (context, state) => const NoTransitionPage(child: SmsMonitorPage()),
+              routes: [
+                GoRoute(
+                  path: 'settings',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: const SmsSettingsPage(),
+                    style: AppTransitionStyle.hierarchy,
+                  ),
+                ),
+                GoRoute(
+                  path: 'templates',
+                  pageBuilder: (context, state) => appTransitionPage(
+                    key: state.pageKey,
+                    child: const SmsTemplatesPage(),
+                    style: AppTransitionStyle.hierarchy,
+                  ),
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/reports', pageBuilder: (context, state) => const NoTransitionPage(child: ReportsPage())),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/activity', pageBuilder: (context, state) => const NoTransitionPage(child: ActivityLogsPage())),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/settings',
+              pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage()),
+              routes: [
+                GoRoute(path: 'business', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const BusinessSettingsPage())),
+                GoRoute(path: 'gallery', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const BusinessGalleryPage())),
+                GoRoute(path: 'hours', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const AdvancedSettingsPage())),
+                GoRoute(path: 'rules', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const BookingRulesPage())),
+                GoRoute(path: 'location', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const LocationSettingsPage())),
+                GoRoute(path: 'appearance', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const AppearanceSettingsPage())),
+                GoRoute(path: 'notifications', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const NotificationsPage())),
+                GoRoute(path: 'link', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const PublicLinkPage())),
+              ],
+            ),
+            GoRoute(
+              path: '/book',
+              pageBuilder: (context, state) => appTransitionPage(
+                key: state.pageKey,
+                child: const PublicLinkPage(),
+                style: AppTransitionStyle.hierarchy,
               ),
-            ],
-          ),
-          GoRoute(
-            path: '/services',
-            pageBuilder: (context, state) => const NoTransitionPage(child: ServicesPage()),
-            routes: [
-              GoRoute(path: 'new', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const ServiceFormPage(), style: AppTransitionStyle.sharedAxis)), 
-              GoRoute(
-                path: ':id',
-                pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: ServiceDetailsPage(serviceId: state.pathParameters['id']!), style: AppTransitionStyle.hierarchy),
-                routes: [GoRoute(path: 'edit', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: ServiceFormPage(serviceId: state.pathParameters['id']), style: AppTransitionStyle.sharedAxis))],
-              ),
-            ],
-          ),
-          GoRoute(
-            path: '/sms',
-            pageBuilder: (context, state) => const NoTransitionPage(child: SmsMonitorPage()),
-            routes: [
-              GoRoute(path: 'settings', builder: (context, state) => const SmsSettingsPage()),
-              GoRoute(path: 'templates', builder: (context, state) => const SmsTemplatesPage()),
-            ],
-          ),
-          GoRoute(path: '/reports', pageBuilder: (context, state) => const NoTransitionPage(child: ReportsPage())),
-          GoRoute(path: '/activity', pageBuilder: (context, state) => const NoTransitionPage(child: ActivityLogsPage())),
-          GoRoute(path: '/book', builder: (context, state) => const PublicLinkPage()),
-          GoRoute(
-            path: '/settings',
-            pageBuilder: (context, state) => const NoTransitionPage(child: SettingsPage()),
-            routes: [
-              GoRoute(path: 'business', builder: (context, state) => const BusinessSettingsPage()),
-              GoRoute(path: 'gallery', builder: (context, state) => const BusinessGalleryPage()),
-              GoRoute(path: 'hours', builder: (context, state) => const AdvancedSettingsPage()),
-              GoRoute(path: 'rules', builder: (context, state) => const BookingRulesPage()),
-              GoRoute(path: 'location', builder: (context, state) => const LocationSettingsPage()),
-              GoRoute(path: 'appearance', builder: (context, state) => const AppearanceSettingsPage()),
-              GoRoute(path: 'notifications', builder: (context, state) => const NotificationsPage()),
-              GoRoute(path: 'link', builder: (context, state) => const PublicLinkPage()),
-            ],
-          ),
+            ),
+          ]),
         ],
       ),
       GoRoute(

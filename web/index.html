@@ -7,7 +7,7 @@
   <meta name="description" content="DateTime — سامانه حرفه‌ای مدیریت نوبت‌دهی، رزرو آنلاین و CRM">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="theme-color" content="#261D38">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,9 +17,9 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <title>DateTime — مدیریت نوبت‌دهی</title>
   <style>
-    :root { color-scheme: dark; }
-    html, body { margin: 0; padding: 0; background: #261D38; min-height: 100%; }
-    body { min-height: 100dvh; overscroll-behavior-y: none; }
+    :root { color-scheme: dark; background: #261D38; }
+    html, body { width: 100%; min-width: 100%; min-height: 100%; margin: 0; padding: 0; background: #261D38 !important; }
+    body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none; }
     /* Visible before Flutter's first frame, so startup never flashes white. */
     #loading {
       position: fixed; z-index: 20000; inset: 0; display: flex;
@@ -28,11 +28,22 @@
       background: #261D38; opacity: 1; visibility: visible;
       transition: opacity 180ms ease-out;
     }
-    #loading img {
-      display: block; width: min(42vw, 128px); height: min(46vw, 145px);
-      aspect-ratio: 300 / 340; object-fit: contain;
-      animation: none; opacity: 1; transform: none;
+    #loading .boot-loader {
+      position: relative; display: block; width: 54px; height: 54px;
+      border: 2px solid rgba(255,255,255,.13); border-radius: 50%;
+      border-top-color: rgba(235,220,255,.98);
+      border-right-color: rgba(165,112,255,.9);
+      box-shadow: 0 0 28px rgba(155,93,229,.18), inset 0 0 16px rgba(255,255,255,.06);
+      animation: boot-spin 1.05s linear infinite;
     }
+    #loading .boot-loader::after {
+      content: ""; position: absolute; inset: 10px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.24);
+      border-left-color: rgba(255,255,255,.9);
+      animation: boot-spin-reverse 1.8s linear infinite;
+    }
+    @keyframes boot-spin { to { transform: rotate(360deg); } }
+    @keyframes boot-spin-reverse { to { transform: rotate(-360deg); } }
     #network-status {
       display: none; position: fixed; z-index: 11000; top: max(8px, env(safe-area-inset-top));
       left: 12px; right: 12px; margin: auto; max-width: 520px;
@@ -84,13 +95,13 @@
     #offline-startup button { border:0; border-radius:12px; padding:12px 20px;
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @media (prefers-reduced-motion: reduce) {
-      #loading img { animation: none; opacity: 1; transform: none; }
+      #loading .boot-loader, #loading .boot-loader::after { animation: none; }
       *, *::before, *::after { transition-duration:.01ms!important; }
     }
   </style>
 </head>
 <body>
-  <div id="loading" aria-hidden="true"><img src="assets/assets/datadate_liquid_glass_optimized.svg" alt=""></div>
+  <div id="loading" role="status" aria-label="در حال بارگذاری برنامه"><span class="boot-loader" aria-hidden="true"></span></div>
 
   <div id="network-status" role="status" aria-live="polite">اتصال اینترنت قطع شده است؛ اطلاعات آنلاین پس از اتصال دوباره به‌روزرسانی می‌شوند.</div>
 

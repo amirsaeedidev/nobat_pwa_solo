@@ -38,6 +38,7 @@ flutter:
   assets:
     - assets/image/
     - assets/prismatic_glass_loader_v2.json
+    - 'assets/DataDate_liquid_glass (2).json'
     - assets/icons/nav/
   fonts:
     - family: Lalezar

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
+import '../widgets/offline_connection_overlay.dart';
+
 import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
@@ -76,7 +78,7 @@ class AppShell extends StatelessWidget {
         // The body can still resize for text fields; the nav is hidden while
         // the keyboard is open instead of being pushed above the keyboard.
         resizeToAvoidBottomInset: true,
-        body: navigationShell,
+        body: OfflineConnectionOverlay(child: navigationShell),
         bottomNavigationBar: keyboardVisible ? null : MobileBottomNav(
           destinations: destinations,
           currentIndex: selectedIndex < 0 ? 0 : selectedIndex,
@@ -98,7 +100,7 @@ class AppShell extends StatelessWidget {
             onSelect: (i) => _navigate(context, destinations[i].route),
             onAdd: () => context.push('/appointments/new'),
           ),
-          Expanded(child: navigationShell),
+          Expanded(child: OfflineConnectionOverlay(child: navigationShell)),
         ],
       ),
     );

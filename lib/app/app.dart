@@ -24,7 +24,7 @@ class _DateTimeAppState extends State<DateTimeApp> {
   Widget build(BuildContext context) {
     final palette = context.select<SettingsProvider, AppPalette>((p) => p.palette);
     return MaterialApp.router(
-      title: 'DateTime — مدیریت نوبت‌دهی',
+      title: 'DataDate — مدیریت نوبت‌دهی',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
       theme: AppTheme.build(palette, formAccentColor: context.select<SettingsProvider, Color>((p) => p.formAccentColor)),

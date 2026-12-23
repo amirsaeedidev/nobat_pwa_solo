@@ -69,139 +69,159 @@ class AppTopBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
           ),
           child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(narrowHeader ? 12 : 14, 8, narrowHeader ? 12 : 14, 10),
-          child: Column(
-            children: [
-              if (showLogo)
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Row(
-                    children: [
-                      const _DateTimeLogo(),
-                      if (!compactLogoHeader && actions.isNotEmpty)
-                        Expanded(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            reverse: true,
-                            padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-                          ),
-                        )
-                      else
-                        const Spacer(),
-                      if (onSearch != null && !narrowHeader) ...[
-                        HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, iconSize: 5, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
-                      ],
-                      if (onBell != null) ...[
-                        CircleIconButton(
-                          icon: Icons.notifications_none_rounded,
-                          size: 40,
-                          badge: hasNotification,
-                          onTap: onBell,
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      if (onProfile != null)
-                        GestureDetector(
-                          onTap: onProfile,
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: pal.surfaceAlt,
-                              border: Border.all(color: pal.borderStrong),
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                  narrowHeader ? 12 : 14, 8, narrowHeader ? 12 : 14, 10),
+              child: Column(
+                children: [
+                  if (showLogo)
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        children: [
+                          const _DateTimeLogo(),
+                          if (!compactLogoHeader && actions.isNotEmpty)
+                            Expanded(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                reverse: true,
+                                padding: const EdgeInsetsDirectional.only(
+                                    start: 8, end: 8),
+                                child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: actions),
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          if (onSearch != null && !narrowHeader) ...[
+                            HugeIconCircleButton(
+                                icon: HugeIcons.strokeRoundedSearch01,
+                                size: 40,
+                                iconSize: 5,
+                                tooltip: 'جست‌وجوی سراسری',
+                                onTap: onSearch,
+                                borderless: true),
+                          ],
+                          if (onBell != null) ...[
+                            CircleIconButton(
+                              icon: Icons.notifications_none_rounded,
+                              size: 40,
+                              badge: hasNotification,
+                              onTap: onBell,
                             ),
-                            child: Icon(Icons.person_outline_rounded, size: 20, color: pal.textSecondary),
-                          ),
-                        ),
-                    ],
-                  ),
-                )
-              else
-                Row(
-                  children: [
-                    if (onMenu != null) ...[
-                      CircleIconButton(icon: Icons.menu_rounded, size: 40, onTap: onMenu),
-                      const SizedBox(width: 10),
-                    ],
-                    if (leading != null) ...[
-                      leading!,
-                      const SizedBox(width: 10),
-                    ],
-                    if (title != null)
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment:
-                              centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title!,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: pal.textPrimary,
+                            const SizedBox(width: 8),
+                          ],
+                          if (onProfile != null)
+                            GestureDetector(
+                              onTap: onProfile,
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: pal.surfaceAlt,
+                                  border: Border.all(color: pal.borderStrong),
+                                ),
+                                child: Icon(Icons.person_outline_rounded,
+                                    size: 20, color: pal.textSecondary),
                               ),
                             ),
-                            if (subtitle != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  subtitle!,
+                        ],
+                      ),
+                    )
+                  else
+                    Row(
+                      children: [
+                        if (onMenu != null) ...[
+                          CircleIconButton(
+                              icon: Icons.menu_rounded, size: 40, onTap: onMenu),
+                          const SizedBox(width: 10),
+                        ],
+                        if (leading != null) ...[
+                          leading!,
+                          const SizedBox(width: 10),
+                        ],
+                        if (title != null)
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: centerTitle
+                                  ? CrossAxisAlignment.center
+                                  : CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title!,
                                   style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: pal.textMuted,
-                                    letterSpacing: 0.4,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: pal.textPrimary,
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                      )
-                    else
-                      const Spacer(),
-                    ...actions,
-                    if (actions.isNotEmpty) const SizedBox(width: 8),
-                    if (onSearch != null) ...[
-                      HugeIconCircleButton(icon: HugeIcons.strokeRoundedSearch01, size: 40, iconSize: 5, tooltip: 'جست‌وجوی سراسری', onTap: onSearch, borderless: true),
-                    ],
-                    if (onBell != null) ...[
-                      CircleIconButton(
-                        icon: Icons.notifications_none_rounded,
-                        size: 40,
-                        badge: hasNotification,
-                        onTap: onBell,
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    if (onProfile != null)
-                      GestureDetector(
-                        onTap: onProfile,
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: pal.surfaceAlt,
-                            border: Border.all(color: pal.borderStrong),
+                                if (subtitle != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Text(
+                                      subtitle!,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: pal.textMuted,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          )
+                        else
+                          const Spacer(),
+                        ...actions,
+                        if (actions.isNotEmpty) const SizedBox(width: 8),
+                        if (onSearch != null) ...[
+                          HugeIconCircleButton(
+                              icon: HugeIcons.strokeRoundedSearch01,
+                              size: 40,
+                              iconSize: 5,
+                              tooltip: 'جست‌وجوی سراسری',
+                              onTap: onSearch,
+                              borderless: true),
+                        ],
+                        if (onBell != null) ...[
+                          CircleIconButton(
+                            icon: Icons.notifications_none_rounded,
+                            size: 40,
+                            badge: hasNotification,
+                            onTap: onBell,
                           ),
-                          child: Icon(Icons.person_outline_rounded, size: 20, color: pal.textSecondary),
-                        ),
-                      ),
+                          const SizedBox(width: 8),
+                        ],
+                        if (onProfile != null)
+                          GestureDetector(
+                            onTap: onProfile,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: pal.surfaceAlt,
+                                border: Border.all(color: pal.borderStrong),
+                              ),
+                              child: Icon(Icons.person_outline_rounded,
+                                  size: 20, color: pal.textSecondary),
+                            ),
+                          ),
+                      ],
+                    ),
+                  if (bottom != null) ...[
+                    const SizedBox(height: 10),
+                    bottom!,
                   ],
-                ),
-              if (bottom != null) ...[
-                const SizedBox(height: 10),
-                bottom!,
-              ],
-            ],
-          ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -217,13 +237,13 @@ class _DateTimeLogo extends StatelessWidget {
       label: 'DataDate',
       header: true,
       child: SizedBox(
-        height: 40,
-        width: 124,
+        height: 80,
+        width: 248,
         child: Align(
           alignment: Alignment.centerLeft,
           child: DatadateBrandLogo(
-            width: 124,
-            height: 40,
+            width: 248,
+            height: 80,
           ),
         ),
       ),

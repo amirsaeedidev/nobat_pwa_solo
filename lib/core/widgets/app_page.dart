@@ -64,7 +64,7 @@ class PageScaffold extends StatelessWidget {
   final bool hasNotification;
   final VoidCallback? onMenu;
   final Widget? leading;
-  final bool showGlobalSearch;
+  final bool showGlobalSearch = false;
 
   @override
   Widget build(BuildContext context) {

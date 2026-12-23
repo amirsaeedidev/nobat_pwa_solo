@@ -22,6 +22,7 @@ dependencies:
   file_saver: ^0.7.0
   image_picker: ^1.1.2
   flutter_svg: ^2.2.3
+  lottie: ^3.8.2
   url_launcher: ^6.3.3
   pdf: ^3.11.3
   printing: ^5.14.2
@@ -38,6 +39,7 @@ flutter:
     - assets/image/
     - assets/Prismatic Glass Loader (1).svg
     - assets/datadate_liquid_glass_optimized.svg
+    - assets/datadate_liquid_glass.json
     - assets/icons/nav/
   fonts:
     - family: Lalezar

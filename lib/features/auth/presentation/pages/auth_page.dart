@@ -82,7 +82,7 @@ class _AuthPageState extends State<AuthPage> {
                       text: TextSpan(
                         children: [
                           TextSpan(
-                            text: 'Date',
+                            text: 'Data',
                             style: TextStyle(
                               fontFamily: 'Lalezar',
                               fontSize: 34,
@@ -91,7 +91,7 @@ class _AuthPageState extends State<AuthPage> {
                             ),
                           ),
                           TextSpan(
-                            text: 'Time',
+                            text: 'Date',
                             style: TextStyle(
                               fontFamily: 'Lalezar',
                               fontSize: 34,

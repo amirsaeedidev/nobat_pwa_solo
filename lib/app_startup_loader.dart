@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 
 import 'core/widgets/datadate_brand_logo.dart';
 
@@ -43,44 +44,70 @@ class AppStartupLoader extends StatelessWidget {
 }
 
 /// Lightweight loader: the logo enters once, then stays still while data loads.
-class AppLoadingView extends StatelessWidget {
+class AppLoadingView extends StatefulWidget {
   const AppLoadingView({
     super.key,
     this.message,
     this.compact = false,
   });
 
-  static const Color _messageColor = Color(0xFFE4DDEC);
-
   final String? message;
   final bool compact;
 
   @override
+  State<AppLoadingView> createState() => _AppLoadingViewState();
+}
+
+class _AppLoadingViewState extends State<AppLoadingView>
+    with SingleTickerProviderStateMixin {
+  static const Color _messageColor = Color(0xFFE4DDEC);
+  late final AnimationController _animationController =
+      AnimationController(vsync: this);
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _playOnce(LottieComposition composition) {
+    if (_animationController.duration == null) {
+      _animationController.duration = composition.duration;
+      _animationController.forward();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final imageWidth = compact ? 170.0 : 258.0;
+    final imageWidth = widget.compact ? 170.0 : 258.0;
     final imageHeight = imageWidth / 3;
 
     return Semantics(
       liveRegion: true,
-      label: message ?? 'بارگذاری برنامه',
+      label: widget.message ?? 'بارگذاری برنامه',
       child: SizedBox(
         width: double.infinity,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: compact ? 230 : 340),
+          constraints: BoxConstraints(minHeight: widget.compact ? 230 : 340),
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  DatadateBrandLogo(
+                  Lottie.asset(
+                    'assets/datadate_liquid_glass.json',
                     width: imageWidth,
                     height: imageHeight,
+                    fit: BoxFit.contain,
+                    controller: _animationController,
+                    onLoaded: _playOnce,
+                    repeat: false,
                   ),
-                  if (message != null && message!.trim().isNotEmpty) ...[
+                  if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
                     const SizedBox(height: 14),
                     Text(
-                      message!,
+                      widget.message!,
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(

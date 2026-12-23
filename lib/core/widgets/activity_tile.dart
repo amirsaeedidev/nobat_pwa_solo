@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../app/theme/app_palette.dart';
 import '../utils/formatters.dart';
@@ -15,7 +16,9 @@ class ActivityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    return Padding(
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Padding(
       padding: EdgeInsets.symmetric(vertical: dense ? 7 : 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,7 +31,7 @@ class ActivityTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(11),
               border: Border.all(color: log.type.color.withValues(alpha: 0.28)),
             ),
-            child: Icon(log.type.icon, size: dense ? 15 : 17, color: log.type.color),
+            child: HugeIcon(icon: log.type.hugeIcon, size: dense ? 15 : 17, color: log.type.color),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -111,6 +114,7 @@ class ActivityTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

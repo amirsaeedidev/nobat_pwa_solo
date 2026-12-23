@@ -17,7 +17,7 @@ List<List<dynamic>> activityTypeHugeIcon(ActivityType type) => switch (type) {
       ActivityType.employeeAdded => HugeIcons.strokeRoundedAddTeam,
       ActivityType.smsSent => HugeIcons.strokeRoundedMessage01,
       ActivityType.smsFailed => HugeIcons.strokeRoundedMessage01,
-      ActivityType.settingsChanged => HugeIcons.strokeRoundedSettings,
+      ActivityType.settingsChanged => HugeIcons.strokeRoundedSettings01,
     };
 
 /// یک ردیف از گزارش فعالیت.

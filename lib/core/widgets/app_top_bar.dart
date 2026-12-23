@@ -218,12 +218,6 @@ class AppTopBar extends StatelessWidget {
                               tooltip: 'منو',
                               onTap: onMenu,
                             ),
-                          if (onClose != null)
-                            _TopBarIconButton(
-                              icon: HugeIcons.strokeRoundedCancel01,
-                              tooltip: 'بستن',
-                              onTap: onClose,
-                            ),
                           if (leading != null)
                             SizedBox(
                               width: 40,

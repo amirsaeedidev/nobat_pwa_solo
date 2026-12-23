@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../app/theme/app_palette.dart';
 import 'app_buttons.dart';
@@ -46,11 +45,7 @@ class AppTopBar extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final compactLogoHeader = screenWidth < 620;
     final narrowHeader = screenWidth < 360;
-    // The dashboard can remain mounted under pushed routes; stop its logo ticker off-route.
-    final routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
     // Slightly smaller, flush to the left edge of the glass header.
-    final brandWidth = (screenWidth * 0.34).clamp(112.0, 184.0);
-    final brandHeight = brandWidth / 3.0;
     final brandControls = <Widget>[
       if (onSearch != null && !narrowHeader)
         HugeIconCircleButton(
@@ -131,11 +126,7 @@ class AppTopBar extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              _DataDateBrandAnimation(
-                                isActive: routeIsCurrent,
-                                width: brandWidth,
-                                height: brandHeight,
-                              ),
+                              _DataDateBrandText(fontSize: narrowHeader ? 21 : (screenWidth * 0.055).clamp(22.0, 30.0)),
                               if (!compactLogoHeader && actions.isNotEmpty)
                                 Expanded(
                                   child: SingleChildScrollView(
@@ -265,17 +256,11 @@ class AppTopBar extends StatelessWidget {
   }
 }
 
-/// Animated DataDate branding, active only while the dashboard route is visible.
-class _DataDateBrandAnimation extends StatelessWidget {
-  const _DataDateBrandAnimation({
-    required this.isActive,
-    required this.width,
-    required this.height,
-  });
+/// Responsive text-only DataDate branding for the AppBar (no SVG or animation).
+class _DataDateBrandText extends StatelessWidget {
+  const _DataDateBrandText({required this.fontSize});
 
-  final bool isActive;
-  final double width;
-  final double height;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -283,45 +268,31 @@ class _DataDateBrandAnimation extends StatelessWidget {
     return Semantics(
       label: 'DataDate',
       header: true,
-      child: TickerMode(
-        enabled: isActive,
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Lottie.asset(
-            'assets/DataDate_liquid_glass (2).json',
-            fit: BoxFit.contain,
-            repeat: true,
-            animate: isActive,
-            addRepaintBoundary: true,
-            errorBuilder: (context, error, stackTrace) {
-              debugPrint('[DateTime][TopBar] DataDate Lottie failed: $error');
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Data',
-                        style: TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.w900,
-                          color: pal.textPrimary,
-                        ),
-                      ),
-                      TextSpan(
-                        text: 'Date',
-                        style: TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.w900,
-                          color: pal.primaryBright,
-                        ),
-                      ),
-                    ],
-                  ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: 'Data',
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w900,
+                  color: pal.textPrimary,
+                  letterSpacing: -0.6,
                 ),
-              );
-            },
+              ),
+              TextSpan(
+                text: 'Date',
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w900,
+                  color: pal.primaryBright,
+                  letterSpacing: -0.6,
+                ),
+              ),
+            ],
           ),
         ),
       ),

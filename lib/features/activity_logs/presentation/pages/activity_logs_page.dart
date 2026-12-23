@@ -326,7 +326,7 @@ class _ActivityRefreshAction extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               HugeIcon(
-                icon: HugeIcons.strokeRoundedRefresh,
+                icon: HugeIcons.strokeRoundedCircleArrowReload01,
                 size: 16,
                 color: pal.primaryBright,
               ),
@@ -372,7 +372,7 @@ class _ActivityUndoAction extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: HugeIcon(
-              icon: HugeIcons.strokeRoundedUndo,
+              icon: HugeIcons.strokeRoundedUndo02,
               size: 17,
               color: pal.primaryBright,
             ),

@@ -43,6 +43,7 @@ class ActivityTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         log.title,
+                        textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: dense ? 12 : 12.5,
                           fontWeight: FontWeight.w700,
@@ -61,12 +62,14 @@ class ActivityTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   log.description,
+                  textAlign: TextAlign.right,
                   style: TextStyle(fontSize: dense ? 10.5 : 11, color: pal.textMuted, height: 1.7),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   '${Fmt.jalaliDate(log.createdAt)} • ${Fmt.time(log.createdAt.hour, log.createdAt.minute)}',
+                  textAlign: TextAlign.right,
                   style: TextStyle(fontSize: 9, color: pal.textMuted),
                 ),
                 if (log.idempotencyKey != null)
@@ -74,6 +77,7 @@ class ActivityTile extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       'کلید یکتا: ${log.idempotencyKey}',
+                      textAlign: TextAlign.right,
                       style: TextStyle(fontSize: 8.5, color: pal.textMuted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -107,6 +111,7 @@ class ActivityTile extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 3),
                     child: Text(
                       'توسط ${log.actor}',
+                      textAlign: TextAlign.right,
                       style: TextStyle(fontSize: 9.5, color: pal.textSecondary.withValues(alpha: 0.8)),
                     ),
                   ),

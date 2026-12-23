@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_palette.dart';
 import 'app_tokens.dart';
+import '../router/app_transitions.dart';
 
 /// ساخت ThemeData بر اساس پالت انتخاب‌شده (Material 3 + تنظیمات اختصاصی).
 class AppTheme {
@@ -30,6 +31,15 @@ class AppTheme {
     final text = _textTheme(base, palette);
 
     return base.copyWith(
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: AppPageTransitionsBuilder(),
+          TargetPlatform.iOS: AppPageTransitionsBuilder(),
+          TargetPlatform.macOS: AppPageTransitionsBuilder(),
+          TargetPlatform.windows: AppPageTransitionsBuilder(),
+          TargetPlatform.linux: AppPageTransitionsBuilder(),
+        },
+      ),
       textTheme: text,
       primaryTextTheme: text,
       extensions: [palette],

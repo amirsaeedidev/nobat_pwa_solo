@@ -137,7 +137,7 @@ class AppTopBar extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 44),
                       child: Directionality(
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                       child: Row(
                         children: [
                           if (title != null)

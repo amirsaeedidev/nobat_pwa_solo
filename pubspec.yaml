@@ -37,9 +37,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/image/
-    - assets/Prismatic Glass Loader (1).svg
-    - assets/datadate_liquid_glass_optimized.svg
-    - assets/datadate_liquid_glass.json
     - assets/prismatic_glass_loader.json
     - assets/icons/nav/
   fonts:

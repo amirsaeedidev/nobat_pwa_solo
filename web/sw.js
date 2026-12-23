@@ -1,9 +1,11 @@
-const CACHE_NAME = 'datetime-pwa-v9';
+const CACHE_NAME = 'datetime-pwa-v10';
 const APP_SHELL = [
   './',
   './index.html',
   './assets/booking-loader.svg',
   './assets/assets/datadate_liquid_glass_optimized.svg',
+  './assets/assets/prismatic_glass_loader.json',
+  './assets/assets/fonts/Vazirmatn-Regular.ttf',
   './flutter_bootstrap.js',
   './manifest.json',
   './favicon.png',

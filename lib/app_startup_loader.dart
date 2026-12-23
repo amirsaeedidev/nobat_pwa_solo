@@ -17,7 +17,7 @@ class AppLoadingController {
   void dispose() => isVisible.dispose();
 }
 
-/// Shared startup loader using the Datadate Liquid Glass Lottie animation.
+/// Shared startup loader using the looping Prismatic Glass Lottie animation.
 class AppStartupLoader extends StatelessWidget {
   const AppStartupLoader({super.key, this.message});
 
@@ -42,7 +42,7 @@ class AppStartupLoader extends StatelessWidget {
   }
 }
 
-/// Loader animation plays once, holds its final frame, and fades away when ready.
+/// Lightweight centered startup animation loops until app initialization completes.
 class AppLoadingView extends StatefulWidget {
   const AppLoadingView({
     super.key,
@@ -57,29 +57,13 @@ class AppLoadingView extends StatefulWidget {
   State<AppLoadingView> createState() => _AppLoadingViewState();
 }
 
-class _AppLoadingViewState extends State<AppLoadingView>
-    with SingleTickerProviderStateMixin {
+class _AppLoadingViewState extends State<AppLoadingView> {
   static const Color _messageColor = Color(0xFFE4DDEC);
-  late final AnimationController _animationController =
-      AnimationController(vsync: this);
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  void _playOnce(LottieComposition composition) {
-    if (_animationController.duration == null) {
-      _animationController.duration = composition.duration;
-      _animationController.forward();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
-    final imageWidth = widget.compact ? 170.0 : 258.0;
-    final imageHeight = imageWidth / 3;
+    final imageWidth = widget.compact ? 110.0 : 128.0;
+    final imageHeight = widget.compact ? 125.0 : 145.0;
 
     return Semantics(
       liveRegion: true,
@@ -95,13 +79,11 @@ class _AppLoadingViewState extends State<AppLoadingView>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Lottie.asset(
-                    'assets/datadate_liquid_glass.json',
+                    'assets/prismatic_glass_loader.json',
                     width: imageWidth,
                     height: imageHeight,
                     fit: BoxFit.contain,
-                    controller: _animationController,
-                    onLoaded: _playOnce,
-                    repeat: false,
+                    repeat: true,
                   ),
                   if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
                     const SizedBox(height: 14),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:lottie/lottie.dart';
 
 import '../../app/theme/app_palette.dart';
 import 'app_buttons.dart';
@@ -79,7 +80,7 @@ class AppTopBar extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
-                          const _DataDateBrandText(),
+                          const _DataDateBrandAnimation(),
                           if (!compactLogoHeader && actions.isNotEmpty)
                             Expanded(
                               child: SingleChildScrollView(
@@ -226,44 +227,20 @@ class AppTopBar extends StatelessWidget {
   }
 }
 
-/// نام متنی برند در نوار بالای برنامه؛ بدون تصویر و انیمیشن.
-class _DataDateBrandText extends StatelessWidget {
-  const _DataDateBrandText();
+/// انیمیشن برند DataDate در نوار بالای برنامه با لودر پریزماتیک.
+class _DataDateBrandAnimation extends StatelessWidget {
+  const _DataDateBrandAnimation();
 
   @override
   Widget build(BuildContext context) {
-    final pal = context.pal;
-    return Semantics(
-      label: 'DataDate',
-      header: true,
-      child: SizedBox(
-        width: 112,
-        height: 44,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: 'Data',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w900,
-                    color: pal.textPrimary,
-                  ),
-                ),
-                TextSpan(
-                  text: 'Date',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w900,
-                    color: pal.primaryBright,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return SizedBox(
+      width: 112,
+      height: 44,
+      child: Lottie.asset(
+        'assets/prismatic_glass_loader.json',
+        fit: BoxFit.contain,
+        repeat: true,
+        animate: true,
       ),
     );
   }

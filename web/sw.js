@@ -13,11 +13,14 @@ const APP_SHELL = [
   './icons/Icon-maskable-512.png'
 ];
 
-const isAppCode = (request, url) =>
-  request.destination === 'script' ||
-  /(?:^|\\/)(?:flutter_bootstrap|flutter_service_worker|flutter|main\\.dart)\\.(?:js|mjs)$/i.test(url.pathname) ||
-  /(?:^|\\/)version\\.json$/i.test(url.pathname) ||
-  /(?:^|\\/)AssetManifest\\.(?:bin|json)(?:\\.json)?$/i.test(url.pathname);
+const isAppCode = (request, url) => {
+  const fileName = url.pathname.slice(url.pathname.lastIndexOf('/') + 1);
+  return request.destination === 'script' ||
+    /^(?:flutter_bootstrap|flutter_service_worker|flutter|main\.dart)\.(?:js|mjs)$/i.test(fileName) ||
+    /^(?:version|FontManifest)\.json$/i.test(fileName) ||
+    /^AssetManifest\.(?:bin|json)(?:\.json)?$/i.test(fileName) ||
+    /\.wasm$/i.test(fileName);
+};
 
 async function fetchAndCache(request, cache) {
   try {
@@ -95,6 +98,6 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => {});
       return cached;
     }
-    return (await fetchAndCache(request, cache)) || Response.error();
+    return fetchAndCache(request, cache);
   })());
 });

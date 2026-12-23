@@ -3,11 +3,11 @@
 Branch audited: `solo-salon`
 
 ## Current routing
-- `MaterialApp.router` + `GoRouter` + root `ShellRoute` (`lib/app/router/app_router.dart`)
-- Shell navigation is driven by `AppShell` and `context.go()`; the dashboard and other primary destinations use `NoTransitionPage`.
-- Most pushed child routes use GoRouter's default page construction.
+- `MaterialApp.router` + `GoRouter` + `StatefulShellRoute.indexedStack` (`lib/app/router/app_router.dart`). Each primary destination owns a separate branch Navigator.
+- `AppShell` switches primary destinations with `StatefulNavigationShell.goBranch`; branch navigators remain mounted in an `IndexedStack`, preserving nested routes, scroll positions and widget state. Root tab pages use `NoTransitionPage`.
+- Pushed forms, detail pages, settings pages, search and receipt review use the shared `appTransitionPage` builder with route-appropriate motion.
 - Dialogs, pickers and bottom sheets are imperative Material overlays, not GoRouter routes.
-- Authentication is gated by `SupabaseAuthGate`; auth/setup states are outside the main ShellRoute.
+- Global search is hosted in the dashboard branch and public booking-link information in the settings branch so the app shell remains visible. Authentication is gated by `SupabaseAuthGate`; auth/setup states are outside the stateful shell.
 
 ## Screen / route inventory
 
@@ -52,9 +52,9 @@ Branch audited: `solo-salon`
 - Central builder in `lib/app/router/app_transitions.dart`: short ease-out slide/fade with a subtle outgoing-route parallax; direction-aware for RTL.
 - App-wide `PageTransitionsTheme` registered in `lib/app/theme/app_theme.dart`.
 - `MediaQuery.disableAnimationsOf(context)` bypasses the transition when system motion is disabled.
-- Existing `NoTransitionPage` main destinations remain immediate; tab switching is still `context.go()` in `AppShell`.
-- A lightweight reusable Hero shuttle helper is provided, but a Hero animation only works when source and destination widgets are explicitly wrapped in matching unique `Hero` tags. No route-wide Hero can be safely invented without adding matching widgets in the actual list/profile/detail UIs.
-- The route builder uses translation and fade only; it does not animate blur, dynamic shadows, or clipping. `RepaintBoundary` is used only for the Hero shuttle, not added indiscriminately to every screen.
+- Main tab roots remain immediate `NoTransitionPage`s. Branch switching uses `StatefulShellRoute.indexedStack`, not route replacement, so each branch's nested Navigator and state are retained.
+- A real shared-element Hero is wired between each customer row's initials avatar and that customer's profile avatar, using the stable customer ID as its unique tag. Other routes intentionally have no Hero until a matching source and destination element exist.
+- Forms use a short RTL-aware shared-axis slide/fade (260 ms forward, 210 ms reverse); details and settings use a subtler hierarchy slide/fade (270/220 ms); search uses a restrained fade-scale. The previous page shifts only 1.8% and is not faded or scaled, avoiding expensive compositing across Liquid Glass and chart surfaces. `disableAnimations` disables route and Hero motion.
 
 ## Follow-up profiling notes
 

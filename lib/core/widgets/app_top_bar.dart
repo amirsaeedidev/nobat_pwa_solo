@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:lottie/lottie.dart';
 
 import '../../app/theme/app_palette.dart';
 import 'app_buttons.dart';
@@ -44,6 +45,10 @@ class AppTopBar extends StatelessWidget {
     final pal = context.pal;
     final compactLogoHeader = MediaQuery.sizeOf(context).width < 620;
     final narrowHeader = MediaQuery.sizeOf(context).width < 360;
+    // The dashboard can remain mounted under pushed routes; stop its logo ticker off-route.
+    final routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    final brandWidth = narrowHeader ? 148.0 : 172.0;
+    final brandHeight = narrowHeader ? 50.0 : 58.0;
     return LiquidGlassLayer(
       settings: LiquidGlassSettings.ios27Regular(
         brightness: Theme.of(context).brightness,
@@ -79,7 +84,11 @@ class AppTopBar extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
-                          const _DataDateBrandText(),
+                          _DataDateBrandAnimation(
+                            isActive: routeIsCurrent,
+                            width: brandWidth,
+                            height: brandHeight,
+                          ),
                           if (!compactLogoHeader && actions.isNotEmpty)
                             Expanded(
                               child: SingleChildScrollView(
@@ -226,9 +235,17 @@ class AppTopBar extends StatelessWidget {
   }
 }
 
-/// نام متنی برند در نوار بالای برنامه؛ بدون تصویر و انیمیشن.
-class _DataDateBrandText extends StatelessWidget {
-  const _DataDateBrandText();
+/// Animated DataDate branding, active only while the dashboard route is visible.
+class _DataDateBrandAnimation extends StatelessWidget {
+  const _DataDateBrandAnimation({
+    required this.isActive,
+    required this.width,
+    required this.height,
+  });
+
+  final bool isActive;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -236,32 +253,45 @@ class _DataDateBrandText extends StatelessWidget {
     return Semantics(
       label: 'DataDate',
       header: true,
-      child: SizedBox(
-        width: 112,
-        height: 44,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: 'Data',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w900,
-                    color: pal.textPrimary,
+      child: TickerMode(
+        enabled: isActive,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Lottie.asset(
+            'assets/DataDate_liquid_glass (2).json',
+            fit: BoxFit.contain,
+            repeat: true,
+            animate: isActive,
+            addRepaintBoundary: true,
+            errorBuilder: (context, error, stackTrace) {
+              debugPrint('[DateTime][TopBar] DataDate Lottie failed: $error');
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Data',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w900,
+                          color: pal.textPrimary,
+                        ),
+                      ),
+                      TextSpan(
+                        text: 'Date',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w900,
+                          color: pal.primaryBright,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                TextSpan(
-                  text: 'Date',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w900,
-                    color: pal.primaryBright,
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

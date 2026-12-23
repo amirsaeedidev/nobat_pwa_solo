@@ -6,7 +6,7 @@ import '../../app/theme/app_palette.dart';
 import 'app_buttons.dart';
 import 'badges.dart';
 
-/// نوار بالای صفحه؛ دو حالت: لوگوی DateTime و عنوان ساده.
+/// AppBar شیشه‌ای با همان زبان بصری نوار ناوبری پایین.
 class AppTopBar extends StatelessWidget {
   const AppTopBar({
     super.key,
@@ -43,204 +43,201 @@ class AppTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final compactLogoHeader = screenWidth < 620;
     final narrowHeader = screenWidth < 360;
-    // Slightly smaller, flush to the left edge of the glass header.
+
     final brandControls = <Widget>[
       if (onSearch != null && !narrowHeader)
-        HugeIconCircleButton(
+        _TopBarIconButton(
           icon: HugeIcons.strokeRoundedSearch01,
-          size: 40,
-          iconSize: 5,
           tooltip: 'جست‌وجوی سراسری',
           onTap: onSearch,
-          borderless: true,
         ),
-      if (onBell != null) ...[
-        CircleIconButton(
-          icon: Icons.notifications_none_rounded,
-          size: 40,
+      if (onBell != null)
+        _TopBarIconButton(
+          icon: HugeIcons.strokeRoundedNotification01,
+          tooltip: 'اعلان‌ها',
           badge: hasNotification,
           onTap: onBell,
         ),
-        const SizedBox(width: 8),
-      ],
       if (onProfile != null)
-        GestureDetector(
+        _TopBarIconButton(
+          icon: HugeIcons.strokeRoundedUser,
+          tooltip: 'حساب کاربری',
           onTap: onProfile,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: pal.surfaceAlt,
-              border: Border.all(color: pal.borderStrong),
-            ),
-            child: Icon(
-              Icons.person_outline_rounded,
-              size: 20,
-              color: pal.textSecondary,
-            ),
-          ),
+        ),
+      if (onMenu != null)
+        _TopBarIconButton(
+          icon: HugeIcons.strokeRoundedMenu01,
+          tooltip: 'منو',
+          onTap: onMenu,
+        ),
+      if (onClose != null)
+        _TopBarIconButton(
+          icon: HugeIcons.strokeRoundedCancel01,
+          tooltip: 'بستن',
+          onTap: onClose,
         ),
     ];
+
     return LiquidGlassLayer(
       settings: LiquidGlassSettings.ios27Regular(
         brightness: Theme.of(context).brightness,
-        tintAmount: 0.46,
+        tintAmount: 0.55,
       ),
       defaultAppearance: LiquidGlassAppearance.ios27Regular(
         brightness: Theme.of(context).brightness,
       ),
       child: LiquidGlass(
-        shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+        shape: const LiquidRoundedSuperellipse(borderRadius: 24),
         shadows: const [
           BoxShadow(
-            color: Color(0x18000000),
+            color: Color(0x22000000),
             offset: Offset(0, 5),
             blurRadius: 18,
           ),
         ],
         child: Container(
           decoration: BoxDecoration(
-            color: pal.backgroundAlt.withValues(alpha: 0.055),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-            borderRadius: BorderRadius.circular(22),
+            color: pal.backgroundAlt.withValues(alpha: 0.16),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
+            borderRadius: BorderRadius.circular(24),
           ),
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                showLogo ? 0 : (narrowHeader ? 12 : 14),
-                showLogo ? 0 : 8,
-                showLogo ? 12 : (narrowHeader ? 12 : 14),
-                showLogo ? 6 : 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   if (showLogo)
                     Directionality(
                       textDirection: TextDirection.ltr,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          Row(
-                            children: [
-                              _DataDateBrandText(fontSize: (screenWidth * 0.055).clamp(18.0, 30.0)),
-                              if (!compactLogoHeader && actions.isNotEmpty)
-                                Expanded(
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    reverse: true,
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 8,
-                                      end: 8,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: actions,
-                                    ),
-                                  ),
-                                )
-                              else
-                                const Spacer(),
-                              if (!compactLogoHeader) ...brandControls,
-                            ],
-                          ),
-                          if (compactLogoHeader && brandControls.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: brandControls,
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _DataDateBrandText(
+                                fontSize: (screenWidth * 0.07).clamp(22.0, 32.0),
                               ),
                             ),
-                          ],
+                          ),
+                          if (actions.isNotEmpty)
+                            Flexible(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                reverse: true,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: actions,
+                                ),
+                              ),
+                            ),
+                          ...brandControls,
                         ],
                       ),
                     )
                   else
-                    Row(
-                      children: [
-                        if (onMenu != null) ...[
-                          CircleIconButton(
-                              icon: Icons.menu_rounded, size: 40, onTap: onMenu),
-                          const SizedBox(width: 10),
-                        ],
-                        if (leading != null) ...[
-                          leading!,
-                          const SizedBox(width: 10),
-                        ],
-                        if (title != null)
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: centerTitle
-                                  ? CrossAxisAlignment.center
-                                  : CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title!,
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                    color: pal.textPrimary,
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        children: [
+                          if (title != null)
+                            Expanded(
+                              child: Align(
+                                alignment: centerTitle
+                                    ? Alignment.center
+                                    : Alignment.centerLeft,
+                                child: Directionality(
+                                  textDirection: TextDirection.rtl,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        title!,
+                                        textAlign: TextAlign.left,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w800,
+                                          color: pal.textPrimary,
+                                        ),
+                                      ),
+                                      if (subtitle != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 2),
+                                          child: Text(
+                                            subtitle!,
+                                            textAlign: TextAlign.left,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: pal.textMuted,
+                                              letterSpacing: 0.2,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                                if (subtitle != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 2),
-                                    child: Text(
-                                      subtitle!,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: pal.textMuted,
-                                        letterSpacing: 0.4,
-                                      ),
-                                    ),
-                                  ),
-                              ],
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          if (actions.isNotEmpty)
+                            Flexible(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                reverse: true,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: actions,
+                                ),
+                              ),
                             ),
-                          )
-                        else
-                          const Spacer(),
-                        ...actions,
-                        if (actions.isNotEmpty) const SizedBox(width: 8),
-                        if (onSearch != null) ...[
-                          HugeIconCircleButton(
+                          if (onSearch != null)
+                            _TopBarIconButton(
                               icon: HugeIcons.strokeRoundedSearch01,
-                              size: 40,
-                              iconSize: 5,
                               tooltip: 'جست‌وجوی سراسری',
                               onTap: onSearch,
-                              borderless: true),
-                        ],
-                        if (onBell != null) ...[
-                          CircleIconButton(
-                            icon: Icons.notifications_none_rounded,
-                            size: 40,
-                            badge: hasNotification,
-                            onTap: onBell,
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        if (onProfile != null)
-                          GestureDetector(
-                            onTap: onProfile,
-                            child: Container(
+                            ),
+                          if (onBell != null)
+                            _TopBarIconButton(
+                              icon: HugeIcons.strokeRoundedNotification01,
+                              tooltip: 'اعلان‌ها',
+                              badge: hasNotification,
+                              onTap: onBell,
+                            ),
+                          if (onProfile != null)
+                            _TopBarIconButton(
+                              icon: HugeIcons.strokeRoundedUser,
+                              tooltip: 'حساب کاربری',
+                              onTap: onProfile,
+                            ),
+                          if (onMenu != null)
+                            _TopBarIconButton(
+                              icon: HugeIcons.strokeRoundedMenu01,
+                              tooltip: 'منو',
+                              onTap: onMenu,
+                            ),
+                          if (onClose != null)
+                            _TopBarIconButton(
+                              icon: HugeIcons.strokeRoundedCancel01,
+                              tooltip: 'بستن',
+                              onTap: onClose,
+                            ),
+                          if (leading != null)
+                            SizedBox(
                               width: 40,
                               height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: pal.surfaceAlt,
-                                border: Border.all(color: pal.borderStrong),
-                              ),
-                              child: Icon(Icons.person_outline_rounded,
-                                  size: 20, color: pal.textSecondary),
+                              child: Center(child: leading!),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   if (bottom != null) ...[
                     const SizedBox(height: 10),
@@ -256,7 +253,7 @@ class AppTopBar extends StatelessWidget {
   }
 }
 
-/// Responsive text-only DataDate branding for the AppBar (no SVG or animation).
+/// DataDate همیشه با فونت اختصاصی برند نمایش داده می‌شود.
 class _DataDateBrandText extends StatelessWidget {
   const _DataDateBrandText({required this.fontSize});
 
@@ -272,27 +269,90 @@ class _DataDateBrandText extends StatelessWidget {
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
         child: RichText(
+          textDirection: TextDirection.ltr,
           text: TextSpan(
             children: [
               TextSpan(
                 text: 'Data',
                 style: TextStyle(
+                  fontFamily: 'CatzRegular',
                   fontSize: fontSize,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w400,
                   color: pal.textPrimary,
-                  letterSpacing: -0.6,
+                  letterSpacing: 0.1,
                 ),
               ),
               TextSpan(
                 text: 'Date',
                 style: TextStyle(
+                  fontFamily: 'CatzRegular',
                   fontSize: fontSize,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w400,
                   color: pal.primaryBright,
-                  letterSpacing: -0.6,
+                  letterSpacing: 0.1,
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// کنترل آیکونی AppBar؛ بدون قاب دایره‌ای و با اندازه ثابت.
+class _TopBarIconButton extends StatelessWidget {
+  const _TopBarIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.badge = false,
+  });
+
+  final List<List<dynamic>> icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                HugeIcon(
+                  icon: icon,
+                  size: 22,
+                  color: pal.textPrimary,
+                ),
+                if (badge)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: pal.primaryBright,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: pal.backgroundAlt, width: 1),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

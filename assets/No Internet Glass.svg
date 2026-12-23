@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 300 340"
+     preserveAspectRatio="xMidYMid meet"
+     width="100%"
+     height="100%"
+     role="img"
+     aria-label="اینترنت قطع است"
+     style="background:transparent;display:block;overflow:visible">
+
+  <defs>
+    <!-- Pure colorless neutral glass gradients -->
+    <radialGradient id="crystalShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="rgba(40,44,52,0.18)"/>
+      <stop offset="55%"  stop-color="rgba(55,60,68,0.07)"/>
+      <stop offset="100%" stop-color="rgba(70,74,82,0)"/>
+    </radialGradient>
+
+    <linearGradient id="glassRim" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.96)"/>
+      <stop offset="28%"  stop-color="rgba(255,255,255,0.52)"/>
+      <stop offset="54%"  stop-color="rgba(205,210,218,0.24)"/>
+      <stop offset="80%"  stop-color="rgba(235,238,242,0.48)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.86)"/>
+    </linearGradient>
+
+    <linearGradient id="glassCardBody" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.22)"/>
+      <stop offset="30%"  stop-color="rgba(255,255,255,0.06)"/>
+      <stop offset="58%"  stop-color="rgba(235,238,244,0.04)"/>
+      <stop offset="82%"  stop-color="rgba(210,214,222,0.12)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.26)"/>
+    </linearGradient>
+
+    <linearGradient id="glassArcFill" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.52)"/>
+      <stop offset="42%"  stop-color="rgba(255,255,255,0.16)"/>
+      <stop offset="78%"  stop-color="rgba(220,224,232,0.14)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.42)"/>
+    </linearGradient>
+
+    <linearGradient id="glassSlashFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.78)"/>
+      <stop offset="38%"  stop-color="rgba(255,255,255,0.34)"/>
+      <stop offset="72%"  stop-color="rgba(225,230,238,0.26)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.70)"/>
+    </linearGradient>
+
+    <radialGradient id="glassDotFill" cx="34%" cy="30%" r="68%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.92)"/>
+      <stop offset="32%"  stop-color="rgba(255,255,255,0.34)"/>
+      <stop offset="72%"  stop-color="rgba(200,205,214,0.18)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.72)"/>
+    </radialGradient>
+
+    <!-- Micro prismatic spectral dispersion fringes (edges only) -->
+    <linearGradient id="prismEdgeTop" x1="0%" y1="0%" x2="100%" y2="40%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.0)"/>
+      <stop offset="18%"  stop-color="rgba(255,140,120,0.48)"/>
+      <stop offset="34%"  stop-color="rgba(255,215,130,0.40)"/>
+      <stop offset="50%"  stop-color="rgba(170,255,205,0.36)"/>
+      <stop offset="66%"  stop-color="rgba(145,235,255,0.48)"/>
+      <stop offset="82%"  stop-color="rgba(195,165,255,0.42)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.0)"/>
+    </linearGradient>
+
+    <linearGradient id="prismEdgeBottom" x1="100%" y1="60%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.0)"/>
+      <stop offset="22%"  stop-color="rgba(150,235,255,0.42)"/>
+      <stop offset="44%"  stop-color="rgba(185,255,215,0.34)"/>
+      <stop offset="64%"  stop-color="rgba(255,220,145,0.36)"/>
+      <stop offset="84%"  stop-color="rgba(255,155,140,0.42)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.0)"/>
+    </linearGradient>
+
+    <linearGradient id="liquidTextFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="rgba(255,255,255,0.92)"/>
+      <stop offset="35%"  stop-color="rgba(235,238,244,0.46)"/>
+      <stop offset="65%"  stop-color="rgba(255,255,255,0.88)"/>
+      <stop offset="100%" stop-color="rgba(220,224,232,0.42)"/>
+    </linearGradient>
+
+    <!-- Optical specular refraction filter -->
+    <filter id="crystalRefract" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="blurAlpha"/>
+      <feSpecularLighting in="blurAlpha" surfaceScale="3.2" specularConstant="1.15" specularExponent="28" lighting-color="#ffffff" result="spec">
+        <fePointLight x="-85" y="-95" z="140"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specMask"/>
+      <feColorMatrix in="specMask" type="matrix"
+        values="1 0 0 0 0
+                0 1 0 0 0
+                0 0 1 0 0
+                0 0 0 0.65 0" result="specSoft"/>
+      <feMerge>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="specSoft"/>
+      </feMerge>
+    </filter>
+
+    <filter id="glassTextGlow" x="-25%" y="-45%" width="150%" height="190%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="tBlur"/>
+      <feFlood flood-color="#ffffff" flood-opacity="0.55" result="wFlood"/>
+      <feComposite in="wFlood" in2="tBlur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="cardClip">
+      <rect x="-66" y="-66" width="132" height="132" rx="34" ry="34"/>
+    </clipPath>
+  </defs>
+
+  <!-- CENTERED COLORLESS PRISMATIC CRYSTAL NO-INTERNET EMBLEM -->
+  <g transform="translate(150, 136)">
+    <!-- Soft neutral floating shadow -->
+    <ellipse cx="0" cy="84" rx="60" ry="10" fill="url(#crystalShadow)"/>
+
+    <!-- Chromatic aberration outer rim offsets -->
+    <rect x="-67.4" y="-67" width="134.8" height="134" rx="35" ry="35"
+          fill="none" stroke="rgba(255,155,135,0.28)" stroke-width="1.15"/>
+    <rect x="-64.6" y="-65" width="129.2" height="130" rx="33" ry="33"
+          fill="none" stroke="rgba(140,232,255,0.30)" stroke-width="1.15"/>
+
+    <!-- Transparent sculpted crystal housing -->
+    <rect x="-66" y="-66" width="132" height="132" rx="34" ry="34"
+          fill="url(#glassCardBody)" stroke="url(#glassRim)" stroke-width="1.9"
+          filter="url(#crystalRefract)"/>
+
+    <!-- Inner polished bevel frame -->
+    <rect x="-61.5" y="-61.5" width="123" height="123" rx="30" ry="30"
+          fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="0.9"/>
+
+    <!-- Internal diagonal upper-left glare and soft lower caustic bounce -->
+    <g clip-path="url(#cardClip)">
+      <polygon points="-68,-68 -8,-68 -68,-8" fill="rgba(255,255,255,0.26)"/>
+      <path d="M -52,58 C -10,44 26,46 56,58 L 66,66 L -66,66 Z" fill="rgba(255,255,255,0.22)"/>
+      <path d="M -58,-46 C -42,-58 -16,-62 24,-62"
+            fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Prismatic dispersion corner arcs -->
+    <path d="M -66,-32 A 34,34 0 0,1 -32,-66 L -8,-66"
+          fill="none" stroke="url(#prismEdgeTop)" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
+    <path d="M 66,32 A 34,34 0 0,1 32,66 L 8,66"
+          fill="none" stroke="url(#prismEdgeBottom)" stroke-width="2.0" stroke-linecap="round" opacity="0.82"/>
+
+    <!-- Crystal Wi-Fi Signal Arcs (colorless liquid glass) -->
+    <g filter="url(#crystalRefract)" transform="translate(0, 6)">
+      <!-- Outer arc -->
+      <path d="M -42,-16 A 58,58 0 0,1 42,-16"
+            fill="none" stroke="rgba(255,155,135,0.34)" stroke-width="11.5" stroke-linecap="round" transform="translate(-1,-0.6)"/>
+      <path d="M -42,-16 A 58,58 0 0,1 42,-16"
+            fill="none" stroke="rgba(140,232,255,0.36)" stroke-width="11.5" stroke-linecap="round" transform="translate(1,0.6)"/>
+      <path d="M -42,-16 A 58,58 0 0,1 42,-16"
+            fill="none" stroke="url(#glassArcFill)" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M -42,-16 A 58,58 0 0,1 42,-16"
+            fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M -38,-19 A 54,54 0 0,1 14,-31"
+            fill="none" stroke="url(#prismEdgeTop)" stroke-width="1.9" stroke-linecap="round" opacity="0.88"/>
+
+      <!-- Middle arc -->
+      <path d="M -28,0 A 38,38 0 0,1 28,0"
+            fill="none" stroke="url(#glassArcFill)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M -28,0 A 38,38 0 0,1 28,0"
+            fill="none" stroke="rgba(255,255,255,0.90)" stroke-width="1.35" stroke-linecap="round"/>
+
+      <!-- Inner arc -->
+      <path d="M -14,16 A 20,20 0 0,1 14,16"
+            fill="none" stroke="url(#glassArcFill)" stroke-width="9.5" stroke-linecap="round"/>
+      <path d="M -14,16 A 20,20 0 0,1 14,16"
+            fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.3" stroke-linecap="round"/>
+
+      <!-- Bottom crystal droplet node -->
+      <circle cx="0" cy="33" r="8.2" fill="url(#glassDotFill)" stroke="url(#glassRim)" stroke-width="1.3"/>
+      <circle cx="-2.4" cy="30.2" r="2.2" fill="rgba(255,255,255,0.96)"/>
+    </g>
+
+    <!-- Sculpted diagonal crystal slash (disconnected indicator) -->
+    <g transform="rotate(-45)" filter="url(#crystalRefract)">
+      <!-- Chromatic offset ghost lines -->
+      <rect x="-58" y="-6.8" width="116" height="13.6" rx="6.8"
+            fill="none" stroke="rgba(255,155,135,0.36)" stroke-width="1.2" transform="translate(-1,-0.8)"/>
+      <rect x="-58" y="-6.8" width="116" height="13.6" rx="6.8"
+            fill="none" stroke="rgba(140,232,255,0.38)" stroke-width="1.2" transform="translate(1,0.8)"/>
+      <!-- Main crystal slash bar -->
+      <rect x="-58" y="-6.5" width="116" height="13" rx="6.5"
+            fill="url(#glassSlashFill)" stroke="rgba(255,255,255,0.96)" stroke-width="1.5"/>
+      <!-- Crisp razor upper highlight along slash -->
+      <line x1="-50" y1="-3.4" x2="50" y2="-3.4"
+            stroke="rgba(255,255,255,0.95)" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Subtle prismatic shimmer edge -->
+      <line x1="-42" y1="4.8" x2="42" y2="4.8"
+            stroke="url(#prismEdgeBottom)" stroke-width="1.5" stroke-linecap="round" opacity="0.88"/>
+    </g>
+  </g>
+
+  <!-- PERSIAN LIQUID CRYSTAL GLASS TEXT: اینترنت قطع است -->
+  <g transform="translate(150, 286)" filter="url(#glassTextGlow)" aria-label="اینترنت قطع است">
+    <!-- Subtle micro chromatic aberration echoes -->
+    <text x="-0.9" y="-0.5"
+          direction="rtl"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="none"
+          stroke="rgba(255,155,135,0.30)"
+          stroke-width="0.45"
+          font-family="Peyda, 'Yekan Bakh', Estedad, IRANYekanX, Vazirmatn, Sahel, 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif"
+          font-size="26"
+          font-weight="600">اینترنت قطع است</text>
+    <text x="0.9" y="0.5"
+          direction="rtl"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="none"
+          stroke="rgba(140,235,255,0.32)"
+          stroke-width="0.45"
+          font-family="Peyda, 'Yekan Bakh', Estedad, IRANYekanX, Vazirmatn, Sahel, 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif"
+          font-size="26"
+          font-weight="600">اینترنت قطع است</text>
+    <!-- Primary transparent crystal text -->
+    <text x="0" y="0"
+          direction="rtl"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="url(#liquidTextFill)"
+          stroke="rgba(255,255,255,0.90)"
+          stroke-width="0.55"
+          paint-order="stroke fill"
+          font-family="Peyda, 'Yekan Bakh', Estedad, IRANYekanX, Vazirmatn, Sahel, 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif"
+          font-size="26"
+          font-weight="600">اینترنت قطع است</text>
+  </g>
+
+</svg>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_palette.dart';
+import 'app_transitions.dart';
 import '../../data/mock/app_database.dart';
 import '../../core/responsive/app_shell.dart';
 import '../../core/widgets/app_buttons.dart';
@@ -63,15 +64,15 @@ GoRouter buildRouter(AppDatabase database) {
             path: '/appointments',
             pageBuilder: (context, state) => const NoTransitionPage(child: AppointmentsPage()),
             routes: [
-              GoRoute(path: 'new', builder: (context, state) => const AppointmentFormPage()),
+              GoRoute(path: 'new', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const AppointmentFormPage(), style: AppTransitionStyle.sharedAxis)), 
               GoRoute(path: 'receipts', builder: (context, state) => const AppointmentReceiptsPage()),
               GoRoute(
                 path: ':id',
-                builder: (context, state) => AppointmentDetailsPage(appointmentId: state.pathParameters['id']!),
+                pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: AppointmentDetailsPage(appointmentId: state.pathParameters['id']!), style: AppTransitionStyle.hierarchy),
                 routes: [
                   GoRoute(
                     path: 'edit',
-                    builder: (context, state) => AppointmentFormPage(appointmentId: state.pathParameters['id']),
+                    pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: AppointmentFormPage(appointmentId: state.pathParameters['id']), style: AppTransitionStyle.sharedAxis),
                   ),
                 ],
               ),
@@ -82,14 +83,14 @@ GoRouter buildRouter(AppDatabase database) {
             path: '/customers',
             pageBuilder: (context, state) => const NoTransitionPage(child: CustomersPage()),
             routes: [
-              GoRoute(path: 'new', builder: (context, state) => const CustomerFormPage()),
+              GoRoute(path: 'new', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const CustomerFormPage(), style: AppTransitionStyle.sharedAxis)), 
               GoRoute(
                 path: ':id',
-                builder: (context, state) => CustomerProfilePage(customerId: state.pathParameters['id']!),
+                pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: CustomerProfilePage(customerId: state.pathParameters['id']!), style: AppTransitionStyle.hierarchy),
                 routes: [
                   GoRoute(
                     path: 'edit',
-                    builder: (context, state) => CustomerFormPage(customerId: state.pathParameters['id']),
+                    pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: CustomerFormPage(customerId: state.pathParameters['id']), style: AppTransitionStyle.sharedAxis),
                   ),
                 ],
               ),
@@ -99,11 +100,11 @@ GoRouter buildRouter(AppDatabase database) {
             path: '/services',
             pageBuilder: (context, state) => const NoTransitionPage(child: ServicesPage()),
             routes: [
-              GoRoute(path: 'new', builder: (context, state) => const ServiceFormPage()),
+              GoRoute(path: 'new', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: const ServiceFormPage(), style: AppTransitionStyle.sharedAxis)), 
               GoRoute(
                 path: ':id',
-                builder: (context, state) => ServiceDetailsPage(serviceId: state.pathParameters['id']!),
-                routes: [GoRoute(path: 'edit', builder: (context, state) => ServiceFormPage(serviceId: state.pathParameters['id']))],
+                pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: ServiceDetailsPage(serviceId: state.pathParameters['id']!), style: AppTransitionStyle.hierarchy),
+                routes: [GoRoute(path: 'edit', pageBuilder: (context, state) => appTransitionPage(key: state.pageKey, child: ServiceFormPage(serviceId: state.pathParameters['id']), style: AppTransitionStyle.sharedAxis))],
               ),
             ],
           ),

@@ -8,6 +8,7 @@ import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_hero.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
@@ -173,18 +174,25 @@ class _CustomerCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent,
-              boxShadow: AppShadows.glow(accent, opacity: 0.25, blur: 12),
-            ),
-            child: Text(
-              customer.initials,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
+          HeroMode(
+            enabled: !MediaQuery.disableAnimationsOf(context),
+            child: Hero(
+              tag: 'customer-avatar-${customer.id}',
+              flightShuttleBuilder: appHeroFlightShuttleBuilder,
+              child: Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accent,
+                  boxShadow: AppShadows.glow(accent, opacity: 0.25, blur: 12),
+                ),
+                child: Text(
+                  customer.initials,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),

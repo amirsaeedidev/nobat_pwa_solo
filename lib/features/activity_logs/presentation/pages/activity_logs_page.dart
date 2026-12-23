@@ -358,8 +358,10 @@ class _ActivityUndoAction extends StatelessWidget {
     final pal = context.pal;
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 4, top: 5),
-      child: Material(
-        color: Colors.transparent,
+      child: Tooltip(
+        message: 'بازگردانی این تغییر',
+        child: Material(
+          color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(11),
           onTap: onTap,
@@ -377,6 +379,7 @@ class _ActivityUndoAction extends StatelessWidget {
               size: 17,
               color: pal.primaryBright,
             ),
+          ),
           ),
         ),
       ),

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// A small, cached vector wordmark. Its entrance animation runs once and then
-/// settles into a static frame; it never owns a repeating ticker.
-class DatadateBrandLogo extends StatelessWidget {
+/// Lightweight brand mark with a subtle, continuously repeating motion.
+class DatadateBrandLogo extends StatefulWidget {
   const DatadateBrandLogo({
     super.key,
     required this.width,
@@ -19,46 +18,72 @@ class DatadateBrandLogo extends StatelessWidget {
       'assets/datadate_liquid_glass_optimized.svg';
 
   @override
+  State<DatadateBrandLogo> createState() => _DatadateBrandLogoState();
+}
+
+class _DatadateBrandLogoState extends State<DatadateBrandLogo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
+    if (widget.animate) _controller.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant DatadateBrandLogo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate && !_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    } else if (!widget.animate && _controller.isAnimating) {
+      _controller.stop();
+      _controller.value = 0.5;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final image = RepaintBoundary(
       child: SvgPicture.asset(
-        assetPath,
-        width: width,
-        height: height,
+        widget.assetPath,
+        width: widget.width,
+        height: widget.height,
         fit: BoxFit.contain,
         semanticsLabel: 'DataDate',
       ),
     );
 
-    if (!animate || reduceMotion) {
-      return SizedBox(width: width, height: height, child: image);
-    }
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 820),
-      curve: Curves.easeOutBack,
-      child: image,
-      builder: (context, progress, child) {
-        final visible = progress.clamp(0.0, 1.0).toDouble();
-        final scale = 0.88 + (progress * 0.12);
-        return SizedBox(
-          width: width,
-          height: height,
-          child: Opacity(
-            opacity: visible,
-            child: Transform.translate(
-              offset: Offset(0, (1 - visible) * 4),
-              child: Transform.scale(
-                scale: scale,
-                child: child,
-              ),
-            ),
-          ),
-        );
-      },
+    return SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: widget.animate && !reduceMotion
+          ? AnimatedBuilder(
+              animation: _controller,
+              child: image,
+              builder: (context, child) {
+                final pulse = Curves.easeInOut.transform(_controller.value);
+                final scale = 0.985 + (pulse * 0.03);
+                final lift = (pulse - 0.5) * 1.8;
+                return Transform.translate(
+                  offset: Offset(0, lift),
+                  child: Transform.scale(scale: scale, child: child),
+                );
+              },
+            )
+          : image,
     );
   }
 }

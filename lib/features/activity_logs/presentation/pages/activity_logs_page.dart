@@ -133,7 +133,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                     const SizedBox(height: 8),
                     for (final log in entry.value) ...[
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: ActivityTile(log: log)),
+                        Expanded(child: _ActivityGlassRow(log: log)),
                         if (provider.canUndo(log)) HugeIconCircleButton(
                           icon: HugeIcons.strokeRoundedArrowLeft01,
                           size: 38,
@@ -217,6 +217,31 @@ class _ActivityGlassCard extends StatelessWidget {
           ],
         ),
         child: child,
+      ),
+    );
+  }
+}
+
+class _ActivityGlassRow extends StatelessWidget {
+  const _ActivityGlassRow({required this.log});
+
+  final ActivityLog log;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: LiquidGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: pal.surfaceAlt.withValues(alpha: pal.isDark ? 0.26 : 0.36),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: pal.border.withValues(alpha: 0.60)),
+          ),
+          child: ActivityTile(log: log),
+        ),
       ),
     );
   }
@@ -362,34 +387,39 @@ class _TypeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final tint = color ?? pal.primaryBright;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected
-              ? tint.withValues(alpha: pal.isDark ? 0.24 : 0.18)
-              : pal.surface.withValues(alpha: pal.isDark ? 0.24 : 0.38),
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(
-            color: selected ? tint.withValues(alpha: 0.88) : pal.border.withValues(alpha: 0.78),
-          ),
-        ),
-        child: Row(
-          children: [
-            if (icon != null) ...[
-              HugeIcon(icon: icon!, size: 13, color: tint),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? pal.textPrimary : pal.textSecondary,
-              ),
+    return LiquidGlass(
+      shape: const LiquidRoundedSuperellipse(borderRadius: 14),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected
+                ? tint.withValues(alpha: pal.isDark ? 0.24 : 0.18)
+                : pal.surface.withValues(alpha: pal.isDark ? 0.24 : 0.38),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            border: Border.all(
+              color: selected ? tint.withValues(alpha: 0.88) : pal.border.withValues(alpha: 0.78),
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                HugeIcon(icon: icon!, size: 13, color: tint),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                label,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? pal.textPrimary : pal.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

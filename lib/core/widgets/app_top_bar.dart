@@ -5,7 +5,6 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import '../../app/theme/app_palette.dart';
 import 'app_buttons.dart';
 import 'badges.dart';
-import 'datadate_brand_logo.dart';
 
 /// نوار بالای صفحه؛ دو حالت: لوگوی DateTime و عنوان ساده.
 class AppTopBar extends StatelessWidget {
@@ -80,7 +79,7 @@ class AppTopBar extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       child: Row(
                         children: [
-                          const _DateTimeLogo(),
+                          const _DataDateBrandText(),
                           if (!compactLogoHeader && actions.isNotEmpty)
                             Expanded(
                               child: SingleChildScrollView(
@@ -227,23 +226,42 @@ class AppTopBar extends StatelessWidget {
   }
 }
 
-/// لوگوی تصویری برند در نوار بالای برنامه.
-class _DateTimeLogo extends StatelessWidget {
-  const _DateTimeLogo();
+/// نام متنی برند در نوار بالای برنامه؛ بدون تصویر و انیمیشن.
+class _DataDateBrandText extends StatelessWidget {
+  const _DataDateBrandText();
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
     return Semantics(
       label: 'DataDate',
       header: true,
       child: SizedBox(
-        height: 80,
-        width: 248,
+        width: 112,
+        height: 44,
         child: Align(
           alignment: Alignment.centerLeft,
-          child: DatadateBrandLogo(
-            width: 248,
-            height: 80,
+          child: RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Data',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w900,
+                    color: pal.textPrimary,
+                  ),
+                ),
+                TextSpan(
+                  text: 'Date',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w900,
+                    color: pal.primaryBright,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

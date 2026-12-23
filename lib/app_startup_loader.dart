@@ -90,7 +90,7 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                       children: [
                         RepaintBoundary(
                           child: Lottie.asset(
-                            'assets/prismatic_glass_loader.json',
+                            'assets/prismatic_glass_loader_v2.json',
                             width: imageWidth,
                             height: imageHeight,
                             fit: BoxFit.contain,

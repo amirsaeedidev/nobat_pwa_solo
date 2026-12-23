@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 /// وضعیت نوبت با برچسب و رنگ فارسی.
 enum AppointmentStatus {
@@ -72,6 +73,20 @@ enum ActivityType {
   final String label;
   final IconData icon;
   final Color color;
+
+  /// آیکون‌های اختصاصی Hugeicons برای نمایش یکپارچه گزارش فعالیت‌ها.
+  List<List<dynamic>> get hugeIcon => switch (this) {
+        ActivityType.appointmentCreated => HugeIcons.strokeRoundedAppointment01,
+        ActivityType.appointmentUpdated => HugeIcons.strokeRoundedCalendar03,
+        ActivityType.appointmentCancelled => HugeIcons.strokeRoundedCalendar03,
+        ActivityType.appointmentCompleted => HugeIcons.strokeRoundedCheckmarkCircle01,
+        ActivityType.customerRegistered => HugeIcons.strokeRoundedUser,
+        ActivityType.serviceModified => HugeIcons.strokeRoundedScissor,
+        ActivityType.employeeAdded => HugeIcons.strokeRoundedUser,
+        ActivityType.smsSent => HugeIcons.strokeRoundedMessage01,
+        ActivityType.smsFailed => HugeIcons.strokeRoundedMessage01,
+        ActivityType.settingsChanged => HugeIcons.strokeRoundedSettings02,
+      };
 
   String get key => name;
 

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
 /// Lightweight app-wide route motion.
@@ -67,5 +68,66 @@ Widget appHeroFlightShuttle(
   return FadeTransition(
     opacity: animation,
     child: RepaintBoundary(child: hero),
+  );
+}
+
+
+/// Route-specific motion styles for forms, details and modal-like routes.
+/// Forward is 300ms; reverse is intentionally faster at 260ms.
+enum AppTransitionStyle { hierarchy, sharedAxis, bottomSheet, fadeScale }
+
+CustomTransitionPage<T> appTransitionPage<T>({
+  required LocalKey key,
+  required Widget child,
+  AppTransitionStyle style = AppTransitionStyle.hierarchy,
+}) {
+  return CustomTransitionPage<T>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 260),
+    opaque: true,
+    barrierDismissible: false,
+    transitionsBuilder: (context, animation, secondaryAnimation, pageChild) {
+      if (MediaQuery.disableAnimationsOf(context)) return pageChild;
+      final curve = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      switch (style) {
+        case AppTransitionStyle.sharedAxis:
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          final begin = rtl ? const Offset(0.12, 0) : const Offset(-0.12, 0);
+          return SlideTransition(
+            textDirection: Directionality.of(context),
+            position: curve.drive(Tween<Offset>(begin: begin, end: Offset.zero)),
+            child: FadeTransition(opacity: curve, child: pageChild),
+          );
+        case AppTransitionStyle.bottomSheet:
+          return SlideTransition(
+            position: curve.drive(
+              Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero),
+            ),
+            child: FadeTransition(opacity: curve, child: pageChild),
+          );
+        case AppTransitionStyle.fadeScale:
+          return FadeTransition(
+            opacity: curve,
+            child: ScaleTransition(
+              scale: curve.drive(Tween<double>(begin: 0.96, end: 1)),
+              child: pageChild,
+            ),
+          );
+        case AppTransitionStyle.hierarchy:
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          final begin = rtl ? const Offset(0.045, 0) : const Offset(-0.045, 0);
+          return SlideTransition(
+            textDirection: Directionality.of(context),
+            position: curve.drive(Tween<Offset>(begin: begin, end: Offset.zero)),
+            child: FadeTransition(opacity: curve, child: pageChild),
+          );
+      }
+    },
   );
 }

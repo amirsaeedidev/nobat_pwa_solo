@@ -49,7 +49,7 @@ class AppTopBar extends StatelessWidget {
     // The dashboard can remain mounted under pushed routes; stop its logo ticker off-route.
     final routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
     // Slightly smaller, flush to the left edge of the glass header.
-    final brandWidth = 150.0;
+    final brandWidth = (screenWidth * 0.34).clamp(112.0, 184.0);
     final brandHeight = brandWidth / 3.0;
     final brandControls = <Widget>[
       if (onSearch != null && !narrowHeader)

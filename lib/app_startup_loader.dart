@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-
 /// Controls the one persistent loader layered above the whole application.
 class AppLoadingController {
   final ValueNotifier<bool> isVisible = ValueNotifier<bool>(true);
@@ -73,6 +72,7 @@ class _AppLoadingViewState extends State<AppLoadingView> {
           final viewportHeight = constraints.maxHeight.isFinite
               ? constraints.maxHeight
               : 0.0;
+
           return SizedBox(
             width: double.infinity,
             child: SingleChildScrollView(
@@ -86,55 +86,62 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                       vertical: 18,
                     ),
                     child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  RepaintBoundary(
-                    child: Lottie.asset(
-                    'assets/prismatic_glass_loader.json',
-                    width: imageWidth,
-                    height: imageHeight,
-                    fit: BoxFit.contain,
-                    repeat: true,
-                    errorBuilder: (context, error, stackTrace) {
-                      debugPrint('[DateTime][Loader] Lottie failed; showing safe fallback: $error');
-                      return SizedBox(
-                        width: imageWidth,
-                        height: imageHeight,
-                        child: Center(
-                          child: SizedBox(
-                            width: 42,
-                            height: 42,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.4,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color(0xFFE9D9FF),
-                              ),
-                              backgroundColor: const Color(0x334D3A68),
-                            ),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        RepaintBoundary(
+                          child: Lottie.asset(
+                            'assets/prismatic_glass_loader.json',
+                            width: imageWidth,
+                            height: imageHeight,
+                            fit: BoxFit.contain,
+                            repeat: true,
+                            errorBuilder: (context, error, stackTrace) {
+                              debugPrint(
+                                '[DateTime][Loader] Lottie failed; '
+                                'showing safe fallback: $error',
+                              );
+                              return SizedBox(
+                                width: imageWidth,
+                                height: imageHeight,
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 42,
+                                    height: 42,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                        Color(0xFFE9D9FF),
+                                      ),
+                                      backgroundColor:
+                                          const Color(0x334D3A68),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  ),
-                  if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 22),
-                    Text(
-                      widget.message!,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                      style: const TextStyle(
-                        fontFamily: 'Vazirmatn',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: _messageColor,
-                        height: 1.8,
-                        decoration: TextDecoration.none,
-                        decorationColor: Colors.transparent,
-                      ),
+                        if (widget.message != null &&
+                            widget.message!.trim().isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          Text(
+                            widget.message!,
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              fontFamily: 'Vazirmatn',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: _messageColor,
+                              height: 1.8,
+                              decoration: TextDecoration.none,
+                              decorationColor: Colors.transparent,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                    ],
                   ),
                 ),
               ),

@@ -81,7 +81,7 @@ class ActivityTile extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       Fmt.timeAgo(log.createdAt),
-                      textAlign: TextAlign.left,
+                      textAlign: TextAlign.right,
                       style: TextStyle(fontSize: 9.5, color: pal.textMuted),
                     ),
                   ],

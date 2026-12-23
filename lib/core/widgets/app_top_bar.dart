@@ -123,7 +123,7 @@ class AppTopBar extends StatelessWidget {
                                 reverse: true,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: actions,
+                                  children: actions.map((action) => _RtlTextAction(child: action)).toList(),
                                 ),
                               ),
                             ),
@@ -189,7 +189,7 @@ class AppTopBar extends StatelessWidget {
                                 reverse: true,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: actions,
+                                  children: actions.map((action) => _RtlTextAction(child: action)).toList(),
                                 ),
                               ),
                             ),
@@ -229,7 +229,7 @@ class AppTopBar extends StatelessWidget {
                     ),
                   if (bottom != null) ...[
                     const SizedBox(height: 10),
-                    bottom!,
+                    _RtlTextAction(child: bottom!),
                   ],
                 ],
               ),
@@ -239,6 +239,22 @@ class AppTopBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// متن اقدام‌های سفارشی AppBar در تمام حالت‌ها راست‌چین باقی می‌ماند.
+class _RtlTextAction extends StatelessWidget {
+  const _RtlTextAction({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: DefaultTextStyle.merge(
+          textAlign: TextAlign.right,
+          child: child,
+        ),
+      );
 }
 
 /// DataDate همیشه با فونت اختصاصی برند نمایش داده می‌شود.
@@ -405,12 +421,20 @@ class DesktopPageHeader extends StatelessWidget {
         ),
       ],
     );
-    final actionRow = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: actions,
+    final actionRow = Directionality(
+      textDirection: TextDirection.rtl,
+      child: DefaultTextStyle.merge(
+        textAlign: TextAlign.right,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: actions
+              .map((action) => _RtlTextAction(child: action))
+              .toList(),
+        ),
+      ),
     );
     return LayoutBuilder(
       builder: (context, constraints) {

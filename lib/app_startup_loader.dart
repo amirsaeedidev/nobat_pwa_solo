@@ -68,14 +68,24 @@ class _AppLoadingViewState extends State<AppLoadingView> {
     return Semantics(
       liveRegion: true,
       label: widget.message ?? 'بارگذاری برنامه',
-      child: SizedBox(
-        width: double.infinity,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: widget.compact ? 390 : 480),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-              child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final viewportHeight = constraints.maxHeight.isFinite
+              ? constraints.maxHeight
+              : 0.0;
+          return SizedBox(
+            width: double.infinity,
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: viewportHeight),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 18,
+                    ),
+                    child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   RepaintBoundary(
@@ -114,18 +124,23 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(
+                        fontFamily: 'Vazirmatn',
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
                         color: _messageColor,
                         height: 1.8,
+                        decoration: TextDecoration.none,
+                        decorationColor: Colors.transparent,
                       ),
                     ),
                   ],
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

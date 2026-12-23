@@ -48,8 +48,8 @@ class AppTopBar extends StatelessWidget {
     final narrowHeader = screenWidth < 360;
     // The dashboard can remain mounted under pushed routes; stop its logo ticker off-route.
     final routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
-    // Keep the full 3:1 artwork ratio and use almost the whole phone width.
-    final brandWidth = (screenWidth - 16).clamp(0.0, 344.0).toDouble();
+    // Slightly smaller, flush to the left edge of the glass header.
+    final brandWidth = (screenWidth - 24).clamp(0.0, 280.0).toDouble();
     final brandHeight = brandWidth / 3.0;
     final brandControls = <Widget>[
       if (onSearch != null && !narrowHeader)
@@ -116,8 +116,8 @@ class AppTopBar extends StatelessWidget {
             bottom: false,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                showLogo ? 4 : (narrowHeader ? 12 : 14),
-                showLogo ? 4 : 8,
+                showLogo ? 0 : (narrowHeader ? 12 : 14),
+                showLogo ? 0 : 8,
                 showLogo ? 12 : (narrowHeader ? 12 : 14),
                 showLogo ? 6 : 10,
               ),

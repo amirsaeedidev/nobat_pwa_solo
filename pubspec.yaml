@@ -42,6 +42,10 @@ flutter:
     - 'assets/DataDate_liquid_glass (2).json'
     - assets/icons/nav/
   fonts:
+    - family: CatzRegular
+      fonts:
+        - asset: assets/fonts/CatzRegular-K74J7.ttf
+          weight: 400
     - family: Lalezar
       fonts:
         - asset: assets/fonts/Lalezar-Regular.ttf

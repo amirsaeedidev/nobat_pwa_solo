@@ -141,16 +141,16 @@ class AppTopBar extends StatelessWidget {
                               child: Align(
                                 alignment: centerTitle
                                     ? Alignment.center
-                                    : Alignment.centerLeft,
+                                    : Alignment.centerRight,
                                 child: Directionality(
                                   textDirection: TextDirection.rtl,
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
                                         title!,
-                                        textAlign: TextAlign.left,
+                                        textAlign: TextAlign.right,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -164,7 +164,7 @@ class AppTopBar extends StatelessWidget {
                                           padding: const EdgeInsets.only(top: 2),
                                           child: Text(
                                             subtitle!,
-                                            textAlign: TextAlign.left,
+                                            textAlign: TextAlign.right,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -375,6 +375,7 @@ class DesktopPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final heading = Row(
+      textDirection: TextDirection.rtl,
       children: [
         if (hugeIcon != null || icon != null) ...[
           if (hugeIcon != null)
@@ -395,14 +396,14 @@ class DesktopPageHeader extends StatelessWidget {
         ],
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              Text(title, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: pal.textPrimary)),
               if (subtitle != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
-                  child: Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis,
+                  child: Text(subtitle!, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: pal.textMuted)),
                 ),
             ],

@@ -43,12 +43,52 @@ class AppTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final compactLogoHeader = MediaQuery.sizeOf(context).width < 620;
-    final narrowHeader = MediaQuery.sizeOf(context).width < 360;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compactLogoHeader = screenWidth < 620;
+    final narrowHeader = screenWidth < 360;
     // The dashboard can remain mounted under pushed routes; stop its logo ticker off-route.
     final routeIsCurrent = ModalRoute.of(context)?.isCurrent ?? true;
-    final brandWidth = narrowHeader ? 148.0 : 172.0;
-    final brandHeight = narrowHeader ? 50.0 : 58.0;
+    // Keep the full 3:1 artwork ratio and use almost the whole phone width.
+    final brandWidth = (screenWidth - 16).clamp(0.0, 344.0).toDouble();
+    final brandHeight = brandWidth / 3.0;
+    final brandControls = <Widget>[
+      if (onSearch != null && !narrowHeader)
+        HugeIconCircleButton(
+          icon: HugeIcons.strokeRoundedSearch01,
+          size: 40,
+          iconSize: 5,
+          tooltip: 'جست‌وجوی سراسری',
+          onTap: onSearch,
+          borderless: true,
+        ),
+      if (onBell != null) ...[
+        CircleIconButton(
+          icon: Icons.notifications_none_rounded,
+          size: 40,
+          badge: hasNotification,
+          onTap: onBell,
+        ),
+        const SizedBox(width: 8),
+      ],
+      if (onProfile != null)
+        GestureDetector(
+          onTap: onProfile,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: pal.surfaceAlt,
+              border: Border.all(color: pal.borderStrong),
+            ),
+            child: Icon(
+              Icons.person_outline_rounded,
+              size: 20,
+              color: pal.textSecondary,
+            ),
+          ),
+        ),
+    ];
     return LiquidGlassLayer(
       settings: LiquidGlassSettings.ios27Regular(
         brightness: Theme.of(context).brightness,
@@ -76,66 +116,56 @@ class AppTopBar extends StatelessWidget {
             bottom: false,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                  narrowHeader ? 12 : 14, 8, narrowHeader ? 12 : 14, 10),
+                showLogo ? 4 : (narrowHeader ? 12 : 14),
+                showLogo ? 4 : 8,
+                showLogo ? 12 : (narrowHeader ? 12 : 14),
+                showLogo ? 6 : 10,
+              ),
               child: Column(
                 children: [
                   if (showLogo)
                     Directionality(
                       textDirection: TextDirection.ltr,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _DataDateBrandAnimation(
-                            isActive: routeIsCurrent,
-                            width: brandWidth,
-                            height: brandHeight,
+                          Row(
+                            children: [
+                              _DataDateBrandAnimation(
+                                isActive: routeIsCurrent,
+                                width: brandWidth,
+                                height: brandHeight,
+                              ),
+                              if (!compactLogoHeader && actions.isNotEmpty)
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    reverse: true,
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 8,
+                                      end: 8,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: actions,
+                                    ),
+                                  ),
+                                )
+                              else
+                                const Spacer(),
+                              if (!compactLogoHeader) ...brandControls,
+                            ],
                           ),
-                          if (!compactLogoHeader && actions.isNotEmpty)
-                            Expanded(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                reverse: true,
-                                padding: const EdgeInsetsDirectional.only(
-                                    start: 8, end: 8),
-                                child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: actions),
-                              ),
-                            )
-                          else
-                            const Spacer(),
-                          if (onSearch != null && !narrowHeader) ...[
-                            HugeIconCircleButton(
-                                icon: HugeIcons.strokeRoundedSearch01,
-                                size: 40,
-                                iconSize: 5,
-                                tooltip: 'جست‌وجوی سراسری',
-                                onTap: onSearch,
-                                borderless: true),
-                          ],
-                          if (onBell != null) ...[
-                            CircleIconButton(
-                              icon: Icons.notifications_none_rounded,
-                              size: 40,
-                              badge: hasNotification,
-                              onTap: onBell,
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                          if (onProfile != null)
-                            GestureDetector(
-                              onTap: onProfile,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: pal.surfaceAlt,
-                                  border: Border.all(color: pal.borderStrong),
-                                ),
-                                child: Icon(Icons.person_outline_rounded,
-                                    size: 20, color: pal.textSecondary),
+                          if (compactLogoHeader && brandControls.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: brandControls,
                               ),
                             ),
+                          ],
                         ],
                       ),
                     )

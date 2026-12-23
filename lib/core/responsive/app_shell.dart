@@ -15,14 +15,34 @@ import 'nav_destinations.dart';
 
 /// پوسته اصلی برنامه: سایدبار در دسکتاپ/تبلت بزرگ، ناوبری پایین در موبایل.
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.child, required this.location});
+  const AppShell({super.key, required this.navigationShell, required this.location});
 
-  final Widget child;
+  final StatefulNavigationShell navigationShell;
   final String location;
+
+  int? _branchIndexForRoute(String route) => switch (route) {
+        '/dashboard' => 0,
+        '/appointments' => 1,
+        '/calendar' => 2,
+        '/customers' => 3,
+        '/services' => 4,
+        '/sms' => 5,
+        '/reports' => 6,
+        '/activity' => 7,
+        '/settings' => 8,
+        _ => null,
+      };
 
   void _navigate(BuildContext context, String route) {
     if (location == route) return;
-    context.go(route);
+    final branchIndex = _branchIndexForRoute(route);
+    if (branchIndex == null) {
+      context.go(route);
+    } else {
+      // Returning to a tab root is intentional; its nested navigator and
+      // widget state remain mounted inside StatefulShellRoute's IndexedStack.
+      navigationShell.goBranch(branchIndex, initialLocation: true);
+    }
   }
 
   @override
@@ -56,7 +76,7 @@ class AppShell extends StatelessWidget {
         // The body can still resize for text fields; the nav is hidden while
         // the keyboard is open instead of being pushed above the keyboard.
         resizeToAvoidBottomInset: true,
-        body: child,
+        body: navigationShell,
         bottomNavigationBar: keyboardVisible ? null : MobileBottomNav(
           destinations: destinations,
           currentIndex: selectedIndex < 0 ? 0 : selectedIndex,
@@ -78,7 +98,7 @@ class AppShell extends StatelessWidget {
             onSelect: (i) => _navigate(context, destinations[i].route),
             onAdd: () => context.push('/appointments/new'),
           ),
-          Expanded(child: child),
+          Expanded(child: navigationShell),
         ],
       ),
     );

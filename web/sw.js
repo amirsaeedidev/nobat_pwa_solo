@@ -76,7 +76,10 @@ self.addEventListener('fetch', (event) => {
   // Cache is only a fallback while offline, preventing an old JS bundle from
   // being served forever after a new web release.
   if (request.mode === 'navigate' || criticalAppCode) {
-    event.respondWith(fetchAndCache(request, caches.open(CACHE_NAME)));
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      return fetchAndCache(request, cache);
+    })());
     return;
   }
 

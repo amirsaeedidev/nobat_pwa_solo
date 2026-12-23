@@ -486,20 +486,20 @@ class AppSidebar extends StatelessWidget {
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: 'Date',
+                                text: 'Data',
                                 style: TextStyle(
-                                  fontFamily: 'Lalezar',
+                                  fontFamily: 'CatzRegular',
                                   fontSize: 17,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w400,
                                   color: pal.textPrimary,
                                 ),
                               ),
                               TextSpan(
-                                text: 'Time',
+                                text: 'Date',
                                 style: TextStyle(
-                                  fontFamily: 'Lalezar',
+                                  fontFamily: 'CatzRegular',
                                   fontSize: 17,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w400,
                                   color: pal.primaryBright,
                                 ),
                               ),

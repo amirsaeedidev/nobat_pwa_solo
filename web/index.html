@@ -46,20 +46,12 @@
       animation: boot-spin 1.15s linear infinite;
       will-change: transform;
     }
-    #loading .boot-loader::after {
-      content: ""; position: absolute; inset: 10px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,.18);
-      border-left-color: rgba(255,255,255,.88);
-      animation: boot-spin-reverse 1.9s linear infinite;
-      will-change: transform;
-    }
     #loading .boot-message {
       margin: 0; color: #E4DDEC; font-size: 13px; font-weight: 400;
       line-height: 1.8; text-align: center; letter-spacing: 0;
       text-decoration: none; border: 0; background: transparent;
     }
     @keyframes boot-spin { to { transform: rotate(360deg); } }
-    @keyframes boot-spin-reverse { to { transform: rotate(-360deg); } }
     #network-status {
       display: none; position: fixed; z-index: 11000; top: max(8px, env(safe-area-inset-top));
       left: 12px; right: 12px; margin: auto; max-width: 520px;
@@ -121,7 +113,7 @@
     #startup-failure button { border:0; border-radius:12px; padding:12px 20px;
       background:#8632E6; color:#fff; font: bold 13px Tahoma,sans-serif; }
     @media (prefers-reduced-motion: reduce) {
-      #loading .boot-loader, #loading .boot-loader::after { animation: none; }
+      #loading .boot-loader { animation: none; }
       *, *::before, *::after { transition-duration:.01ms!important; }
     }
   </style>

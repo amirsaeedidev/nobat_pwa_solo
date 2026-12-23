@@ -84,6 +84,26 @@ class _AppLoadingViewState extends State<AppLoadingView> {
                     height: imageHeight,
                     fit: BoxFit.contain,
                     repeat: true,
+                    errorBuilder: (context, error, stackTrace) {
+                      debugPrint('[DateTime][Loader] Lottie failed; showing safe fallback: $error');
+                      return SizedBox(
+                        width: imageWidth,
+                        height: imageHeight,
+                        child: Center(
+                          child: SizedBox(
+                            width: 42,
+                            height: 42,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Color(0xFFE9D9FF),
+                              ),
+                              backgroundColor: const Color(0x334D3A68),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   if (widget.message != null && widget.message!.trim().isNotEmpty) ...[
                     const SizedBox(height: 14),

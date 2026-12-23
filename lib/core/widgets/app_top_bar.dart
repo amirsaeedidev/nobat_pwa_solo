@@ -213,7 +213,7 @@ class _DateTimeLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Semantics(
+    return Semantics(
       label: 'DataDate',
       header: true,
       child: SizedBox(

@@ -36,7 +36,7 @@ class PageScaffold extends StatelessWidget {
     this.hasNotification = true,
     this.onMenu,
     this.leading,
-    this.showGlobalSearch = true,
+    this.showGlobalSearch = false,
   });
 
   final String title;
@@ -64,7 +64,7 @@ class PageScaffold extends StatelessWidget {
   final bool hasNotification;
   final VoidCallback? onMenu;
   final Widget? leading;
-  final bool showGlobalSearch = false;
+  final bool showGlobalSearch;
 
   @override
   Widget build(BuildContext context) {

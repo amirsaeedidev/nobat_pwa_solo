@@ -495,6 +495,7 @@ class _AppointmentRow extends StatelessWidget {
       ),
     ),
   );
+  }
 }
 
 /// نوار انتخاب ماه با دکمه‌های ناوبری.

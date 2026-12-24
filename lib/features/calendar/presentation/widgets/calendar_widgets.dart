@@ -274,14 +274,14 @@ class CalendarDayCard extends StatelessWidget {
                 children: [
                   _MiniActionButton(
                     label: 'نوبت جدید',
-                    icon: Icons.add_rounded,
+                    icon: HugeIcons.strokeRoundedAdd01,
                     color: pal.primary,
                     onTap: onAdd,
                   ),
                   const SizedBox(height: 6),
                   _MiniActionButton(
                     label: 'پیام همگانی',
-                    icon: Icons.sms_rounded,
+                    icon: HugeIcons.strokeRoundedMessage01,
                     color: pal.purple,
                     onTap: onBroadcast,
                   ),
@@ -452,7 +452,7 @@ class _AppointmentRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: pal.success.withValues(alpha: 0.3)),
               ),
-              child: Icon(Icons.access_time_rounded, size: 15, color: pal.success),
+              child: HugeIcon(icon: HugeIcons.strokeRoundedClock01, size: 15, color: pal.success),
             ),
           ],
         ),

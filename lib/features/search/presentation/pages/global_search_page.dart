@@ -270,7 +270,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                             _controller.clear();
                             _onQueryChanged('');
                           },
-                          icon: Icon(Icons.close_rounded, color: pal.textMuted, size: 19),
+                          icon: HugeIcon(icon: HugeIcons.strokeRoundedCancel01, color: pal.textMuted, size: 19),
                         ),
                     ],
                   ),
@@ -327,7 +327,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                                   padding: const EdgeInsets.only(top: 8, bottom: 8),
                                   child: Row(
                                     children: [
-                                      Icon(_iconFor(entry.key), size: 17, color: pal.primaryBright),
+                                      HugeIcon(icon: _iconFor(entry.key), size: 17, color: pal.primaryBright),
                                       const SizedBox(width: 7),
                                       Text(
                                         entry.key.pluralLabel,
@@ -366,7 +366,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
         if (_recent.isNotEmpty) ...[
           Row(
             children: [
-              Icon(Icons.history_rounded, size: 18, color: pal.textMuted),
+              HugeIcon(icon: HugeIcons.strokeRoundedHistory, size: 18, color: pal.textMuted),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(
@@ -376,7 +376,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
               ),
               TextButton.icon(
                 onPressed: _clearHistory,
-                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                icon: HugeIcon(icon: HugeIcons.strokeRoundedDelete02, size: 16),
                 label: const Text('پاک‌کردن تاریخچه'),
               ),
             ],
@@ -387,7 +387,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
             children: [
               for (final item in _recent)
                 ActionChip(
-                  avatar: const Icon(Icons.history_rounded, size: 15),
+                  avatar: HugeIcon(icon: HugeIcons.strokeRoundedHistory, size: 15),
                   label: Text(item),
                   onPressed: () => _useQuery(item),
                 ),
@@ -446,14 +446,14 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
     );
   }
 
-  IconData _iconFor(GlobalSearchType type) => switch (type) {
-        GlobalSearchType.customer => Icons.people_alt_outlined,
-        GlobalSearchType.service => Icons.content_cut_rounded,
-        GlobalSearchType.category => Icons.category_outlined,
-        GlobalSearchType.appointment => Icons.event_note_rounded,
-        GlobalSearchType.transaction => Icons.account_balance_wallet_outlined,
-        GlobalSearchType.document => Icons.description_outlined,
-        GlobalSearchType.activity => Icons.history_rounded,
+  List<List<dynamic>> _iconFor(GlobalSearchType type) => switch (type) {
+        GlobalSearchType.customer => HugeIcons.strokeRoundedUserGroup,
+        GlobalSearchType.service => HugeIcons.strokeRoundedScissors,
+        GlobalSearchType.category => HugeIcons.strokeRoundedGrid,
+        GlobalSearchType.appointment => HugeIcons.strokeRoundedCalendar03,
+        GlobalSearchType.transaction => HugeIcons.strokeRoundedWallet01,
+        GlobalSearchType.document => HugeIcons.strokeRoundedFile01,
+        GlobalSearchType.activity => HugeIcons.strokeRoundedHistory,
       };
 }
 
@@ -461,7 +461,7 @@ class _ResultTile extends StatelessWidget {
   const _ResultTile({required this.result, required this.icon, required this.onTap});
 
   final GlobalSearchResult result;
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final VoidCallback onTap;
 
   @override
@@ -481,7 +481,7 @@ class _ResultTile extends StatelessWidget {
                 color: pal.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: pal.primaryBright, size: 20),
+              child: HugeIcon(icon: icon, color: pal.primaryBright, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -504,7 +504,7 @@ class _ResultTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Icon(Icons.chevron_left_rounded, color: pal.textMuted, size: 20),
+            HugeIcon(icon: HugeIcons.strokeRoundedArrowLeft01, color: pal.textMuted, size: 20),
           ],
         ),
       ),
@@ -526,7 +526,7 @@ class GlobalSearchResultDetailsPage extends StatelessWidget {
       return PageScaffold(
         title: 'دسترسی محدود',
         subtitle: 'مجوز مشاهده این نتیجه تغییر کرده است',
-        icon: Icons.lock_outline_rounded,
+        hugeIcon: HugeIcons.strokeRoundedLock,
         showGlobalSearch: false,
         child: const Center(child: Text('این نتیجه دیگر برای حساب فعال قابل مشاهده نیست.')),
       );
@@ -534,7 +534,7 @@ class GlobalSearchResultDetailsPage extends StatelessWidget {
     return PageScaffold(
       title: result.type.label,
       subtitle: 'جزئیات نتیجه جست‌وجو',
-      icon: Icons.description_outlined,
+      hugeIcon: HugeIcons.strokeRoundedFile01,
       showGlobalSearch: false,
       child: AppCard(
         padding: const EdgeInsets.all(18),
@@ -560,7 +560,7 @@ class GlobalSearchResultDetailsPage extends StatelessWidget {
             const SizedBox(height: 18),
             OutlinedButton.icon(
               onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_forward_rounded),
+              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01),
               label: const Text('بازگشت به نتایج'),
             ),
           ],

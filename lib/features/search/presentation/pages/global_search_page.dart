@@ -204,23 +204,34 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
               child: LiquidGlass(
                 shape: const LiquidRoundedSuperellipse(borderRadius: 18),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 64),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F7F5).withValues(alpha: 0.72),
+                    // Neutral glass surface: do not inherit the pink/beige cast
+                    // from the old hard-coded search background.
+                    color: pal.surface.withValues(alpha: pal.isDark ? 0.58 : 0.88),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFD8D1CB).withValues(alpha: 0.55)),
+                    border: Border.all(
+                      color: (pal.isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : const Color(0xFFDCE2E8).withValues(alpha: 0.82)),
+                    ),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: pal.textMuted, size: 22),
-                      const SizedBox(width: 10),
+                      HugeIcon(
+                        icon: HugeIcons.strokeRoundedSearch01,
+                        color: pal.textMuted,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: TextSelectionTheme(
-                          data: const TextSelectionThemeData(
-                            cursorColor: Color(0xFF817B81),
-                            selectionColor: Color(0x22817B81),
-                            selectionHandleColor: Color(0xFF817B81),
+                          data: TextSelectionThemeData(
+                            cursorColor: pal.textSecondary,
+                            selectionColor: pal.textMuted.withValues(alpha: 0.2),
+                            selectionHandleColor: pal.textSecondary,
                           ),
                           child: TextField(
                             controller: _controller,
@@ -229,17 +240,26 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                             textInputAction: TextInputAction.search,
                             onChanged: _onQueryChanged,
                             onSubmitted: (_) => _submit(),
-                            style: TextStyle(color: pal.textPrimary, fontSize: 13),
-                            cursorColor: const Color(0xFF817B81),
+                            style: TextStyle(
+                              color: pal.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              height: 1.25,
+                            ),
+                            cursorColor: pal.textSecondary,
                             decoration: InputDecoration(
-                            hintText: 'نام، شماره، کد نوبت، خدمت یا مبلغ را جست‌وجو کنید...',
-                            hintStyle: TextStyle(color: pal.textMuted, fontSize: 12),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                          ),
+                              hintText: 'نام، شماره، کد نوبت، خدمت یا مبلغ را جست‌وجو کنید...',
+                              hintStyle: TextStyle(
+                                color: pal.textMuted,
+                                fontSize: 13,
+                                height: 1.25,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              isDense: false,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
                           ),
                         ),
                       ),

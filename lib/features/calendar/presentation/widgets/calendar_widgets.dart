@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +38,7 @@ class JalaliMonthGrid extends StatelessWidget {
     return LiquidGlassLayer(
       settings: LiquidGlassSettings.ios27Regular(
         brightness: brightness,
-        tintAmount: 0.48,
+        tintAmount: 0.14,
       ),
       defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: brightness),
       child: Column(
@@ -355,7 +356,7 @@ class _MiniActionButton extends StatelessWidget {
   const _MiniActionButton({required this.label, required this.icon, required this.color, this.onTap});
 
   final String label;
-  final IconData icon;
+  final List<List<dynamic>> icon;
   final Color color;
   final VoidCallback? onTap;
 
@@ -373,7 +374,7 @@ class _MiniActionButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 13, color: Colors.white),
+            HugeIcon(icon: icon, size: 13, color: Colors.white),
             const SizedBox(width: 4),
             Text(
               label,
@@ -482,7 +483,7 @@ class CalendarHeader extends StatelessWidget {
     final pal = context.pal;
     return Row(
       children: [
-        CircleIconButton(icon: Icons.chevron_left_rounded, size: 34, forceLtrIcon: true, tooltip: 'ماه قبل', onTap: onPrevious),
+        HugeIconCircleButton(icon: HugeIcons.strokeRoundedArrowRight01, size: 34, iconSize: 17, tooltip: 'ماه قبل', onTap: onPrevious),
         const SizedBox(width: 6),
         Expanded(
           child: Center(
@@ -493,9 +494,9 @@ class CalendarHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        CircleIconButton(icon: Icons.chevron_right_rounded, size: 34, forceLtrIcon: true, tooltip: 'ماه بعد', onTap: onNext),
+        HugeIconCircleButton(icon: HugeIcons.strokeRoundedArrowLeft01, size: 34, iconSize: 17, tooltip: 'ماه بعد', onTap: onNext),
         const SizedBox(width: 8),
-        SoftButton(label: 'امروز', icon: Icons.today_rounded, dense: true, onTap: onToday),
+        SoftButton(label: 'امروز', hugeIcon: HugeIcons.strokeRoundedCalendar03, dense: true, onTap: onToday),
         if (trailing != null) ...[const SizedBox(width: 8), trailing!],
       ],
     );
@@ -600,7 +601,7 @@ class DayTimeline extends StatelessWidget {
                             )
                           : Row(
                               children: [
-                                Icon(Icons.add_circle_outline_rounded, size: 14, color: pal.textMuted),
+                                HugeIcon(icon: HugeIcons.strokeRoundedAdd01, size: 14, color: pal.textMuted),
                                 const SizedBox(width: 6),
                                 Text(
                                   slot.isPast ? 'زمان گذشته' : 'آزاد — ثبت نوبت',
@@ -631,7 +632,17 @@ class PublicBookingHint extends StatelessWidget {
       borderColor: pal.primary.withValues(alpha: 0.3),
       child: Row(
         children: [
-          IconTile(icon: Icons.public_rounded, color: pal.primaryBright, size: 36, radius: 11),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: pal.primaryBright.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: pal.primaryBright.withValues(alpha: 0.24)),
+            ),
+            alignment: Alignment.center,
+            child: HugeIcon(icon: HugeIcons.strokeRoundedGlobe, color: pal.primaryBright, size: 20),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

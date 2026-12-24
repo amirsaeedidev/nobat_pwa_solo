@@ -209,7 +209,6 @@ class _AgendaViewState extends State<_AgendaView> {
               ),
             ),
             const SizedBox(height: 10),
-            if (provider.loading)            const SizedBox(height: 10),
             if (provider.loading)
               const LoadingState(kind: SkeletonKind.appointments)
             else if (visible.isEmpty)

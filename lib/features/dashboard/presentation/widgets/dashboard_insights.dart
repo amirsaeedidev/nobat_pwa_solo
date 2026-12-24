@@ -37,10 +37,7 @@ class DashboardInsights extends StatelessWidget {
       }),
       // Compact gap between analytics and combined filters.
       const SizedBox(height: 2),
-      LiquidGlassLayer(
-        settings: LiquidGlassSettings.ios27Regular(brightness: Theme.of(context).brightness, tintAmount: 0.12),
-        defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: Theme.of(context).brightness),
-        child: LiquidGlass(
+      LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 18),
           child: AppCard(color: Colors.transparent, borderColor: Colors.white.withValues(alpha: 0.24), padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -63,7 +60,6 @@ class DashboardInsights extends StatelessWidget {
           onPressed: () => onFilterChanged(const ReportAnalyticsFilter()), child: const Text('پاک‌کردن فیلترها'))),
       ]),
         ),
-      ),
       const SizedBox(height: 12),
       _Chart(title: 'ترکیب روش‌های پرداخت', subtitle: 'مبالغ خالص دریافتی پس از کسر برگشت وجه', child: AppChart(
         type: AppChartType.bar, height: 210,

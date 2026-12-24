@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
-import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_buttons.dart';
@@ -12,7 +13,6 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/enums.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
-import '../../../sms/presentation/providers/sms_provider.dart';
 import '../providers/calendar_provider.dart';
 import '../widgets/calendar_widgets.dart';
 
@@ -28,31 +28,10 @@ class CalendarPage extends StatelessWidget {
       p.view, p.anchor, p.selected, p.services, p.serviceId,
       p.loading, p.appointments, p.isHoliday(JalaliDate.today()),
     ));
-    final sms = context.watch<SmsProvider>();
     final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
-    final smsPill = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: pal.surfaceAlt,
-        borderRadius: AppRadius.brPill,
-        border: Border.all(color: pal.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.sms_outlined, size: 13, color: pal.textMuted),
-          const SizedBox(width: 4),
-          Text(
-            'موجودی: ${FaNum.ofInt(sms.stats?.credit ?? 0)} پیامک',
-            style: TextStyle(fontSize: 10.5, color: pal.textSecondary, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-
-    final controls = AppCard(
+    final controls = _CalendarGlassPanel(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,7 +58,6 @@ class CalendarPage extends StatelessWidget {
                 onChanged: (i) => provider.setView(CalendarView.values[i]),
                 dense: true,
               ),
-              if (!isDesktop) smsPill,
             ],
           ),
           const SizedBox(height: 10),
@@ -102,17 +80,16 @@ class CalendarPage extends StatelessWidget {
       subtitle: 'نمای روزانه، هفتگی و ماهانه',
       icon: Icons.calendar_month_rounded,
       actions: [
-        if (isDesktop) smsPill,
-        SoftButton(label: 'بازآوری', icon: Icons.refresh_rounded, onTap: provider.load),
+        SoftButton(label: 'بازآوری', hugeIcon: HugeIcons.strokeRoundedRefresh, onTap: provider.load),
         SolidButton(
           label: 'نوبت جدید',
-          icon: Icons.add_rounded,
+          hugeIcon: HugeIcons.strokeRoundedCalendarAdd01,
           height: 42,
           onPressed: () => context.push('/appointments/new'),
         ),
       ],
       mobileActions: [
-        CircleIconButton(icon: Icons.refresh_rounded, size: 38, onTap: provider.load),
+        HugeIconCircleButton(icon: HugeIcons.strokeRoundedRefresh, size: 38, iconSize: 18, onTap: provider.load),
       ],
       showBackButton: false,
       child: Column(
@@ -124,7 +101,7 @@ class CalendarPage extends StatelessWidget {
                 Expanded(
                   child: SolidButton(
                     label: 'نوبت جدید',
-                    icon: Icons.add_rounded,
+                    hugeIcon: HugeIcons.strokeRoundedCalendarAdd01,
                     gradient: true,
                     height: 52,
                     onPressed: () => context.push('/appointments/new'),
@@ -176,7 +153,7 @@ class _MonthOrDayView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (provider.view == CalendarView.daily) {
       final slots = provider.slotsFor(provider.selected);
-      return AppCard(
+      return _CalendarGlassPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -193,7 +170,7 @@ class _MonthOrDayView extends StatelessWidget {
         ),
       );
     }
-    return AppCard(
+    return _CalendarGlassPanel(
       child: JalaliMonthGrid(
         provider: provider,
         onSelect: provider.setSelected,
@@ -225,7 +202,7 @@ class _AgendaViewState extends State<_AgendaView> {
       children: [
         SectionHeader(title: 'نوبت‌های ${provider.selected.weekdayName}', subtitle: provider.selected.long, actionLabel: 'نوبت جدید', onAction: () => context.push('/appointments/new')),
         const SizedBox(height: 10),
-        AppCard(
+        _CalendarGlassPanel(
           padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SingleChildScrollView(
@@ -303,6 +280,48 @@ class _AgendaViewState extends State<_AgendaView> {
           ]),
         ),
       ],
+    );
+  }
+}
+
+
+/// پوسته شیشه‌ای خنثی برای پنل‌های اصلی تقویم؛ مستقل از رنگ تم روشن/تیره.
+class _CalendarGlassPanel extends StatelessWidget {
+  const _CalendarGlassPanel({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final pal = context.pal;
+    return LiquidGlassLayer(
+      settings: LiquidGlassSettings.ios27Regular(
+        brightness: brightness,
+        tintAmount: 0.14,
+      ),
+      defaultAppearance: LiquidGlassAppearance.ios27Regular(
+        brightness: brightness,
+      ),
+      child: LiquidGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: pal.border.withValues(alpha: 0.55),
+              width: 0.8,
+            ),
+          ),
+          child: child,
+        ),
+      ),
     );
   }
 }

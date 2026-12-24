@@ -196,7 +196,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
             child: LiquidGlassLayer(
               settings: LiquidGlassSettings.ios27Regular(
                 brightness: Theme.of(context).brightness,
-                tintAmount: 0.0,
+                tintAmount: 0.14,
               ),
               defaultAppearance: LiquidGlassAppearance.ios27Regular(
                 brightness: Theme.of(context).brightness,

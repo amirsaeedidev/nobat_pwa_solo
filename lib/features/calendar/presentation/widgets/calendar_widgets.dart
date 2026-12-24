@@ -449,13 +449,17 @@ class _AppointmentRow extends StatelessWidget {
                       LiquidGlass(
                         shape: const LiquidRoundedSuperellipse(borderRadius: 20),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                           decoration: BoxDecoration(
-                            color: appointment.status.color.withValues(alpha: 0.15),
+                            color: appointment.status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.20 : 0.13),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: appointment.status.color.withValues(alpha: 0.38)),
+                            border: Border.all(color: appointment.status.color.withValues(alpha: 0.48), width: 1),
+                            boxShadow: [BoxShadow(color: appointment.status.color.withValues(alpha: 0.10), blurRadius: 6)],
                           ),
-                          child: Text(appointment.status.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: appointment.status.color)),
+                          child: Text(
+                            appointment.status.label,
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: appointment.status.color),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),

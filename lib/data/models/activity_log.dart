@@ -11,6 +11,7 @@ class ActivityLog {
     required this.createdAt,
     this.entityName = '',
     this.entityId = '',
+    this.entityReference,
     this.undoAction,
     this.undoData,
     this.operationType,
@@ -26,6 +27,8 @@ class ActivityLog {
   final DateTime createdAt;
   final String entityName;
   final String entityId;
+  /// کد پیگیری نوبت؛ UUID فقط برای عملیات داخلی نگه داشته می‌شود.
+  final String? entityReference;
   final String? undoAction;
   final Map<String, dynamic>? undoData;
   /// نوع عملیات دامنه‌ای برای ممیزی و گزارش‌گیری.
@@ -87,6 +90,7 @@ class ActivityLog {
         'created_at': createdAt.toUtc().toIso8601String(),
         'entity_name': entityName,
         'entity_id': entityId,
+        'entity_reference': entityReference,
         'undo_action': undoAction,
         'undo_data': undoData,
         'operation_type': operationType,
@@ -103,6 +107,7 @@ class ActivityLog {
         createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
         entityName: json['entity_name'] as String? ?? '',
         entityId: json['entity_id'] as String? ?? '',
+        entityReference: json['entity_reference'] as String?,
         undoAction: json['undo_action'] as String?,
         undoData: json['undo_data'] == null ? null : Map<String, dynamic>.from(json['undo_data'] as Map),
         operationType: json['operation_type'] as String?,

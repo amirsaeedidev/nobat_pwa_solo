@@ -298,6 +298,7 @@ class AppDatabase extends ChangeNotifier {
         ..clear()
         ..addAll(activityLogs)
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      purgeExpiredActivityLogs();
     }
     if (smsMessages != null) {
       _sms
@@ -334,13 +335,47 @@ class AppDatabase extends ChangeNotifier {
     }
   }
 
+  DateTime _oneMonthBefore(DateTime value) {
+    final previousMonth = DateTime(value.year, value.month - 1, 1);
+    final lastDay = DateTime(previousMonth.year, previousMonth.month + 1, 0).day;
+    final day = value.day > lastDay ? lastDay : value.day;
+    return DateTime(
+      previousMonth.year,
+      previousMonth.month,
+      day,
+      value.hour,
+      value.minute,
+      value.second,
+      value.millisecond,
+      value.microsecond,
+    );
+  }
+
+  /// حذف تاریخچه قدیمی‌تر از یک ماه؛ اطلاعات عملیاتی نوبت‌ها حذف نمی‌شوند.
+  int purgeExpiredActivityLogs({DateTime? now}) {
+    final cutoff = _oneMonthBefore(now ?? DateTime.now());
+    final oldCount = _logs.length;
+    _logs.removeWhere((log) => log.createdAt.isBefore(cutoff));
+    return oldCount - _logs.length;
+  }
+
+  String? _appointmentReferenceFor(String entityName, String entityId) {
+    if (!entityName.contains('نوبت') || entityId.isEmpty) return null;
+    for (final appointment in _appointments) {
+      if (appointment.id == entityId) return appointment.reference;
+    }
+    return null;
+  }
+
   void addLog(ActivityLog log) {
+    purgeExpiredActivityLogs();
     _logs.insert(0, log);
     notifyListeners();
   }
 
   /// ثبت رویداد با عنوان و توضیح.
   void log(ActivityType type, String title, String description, {String? actor, String entity = '', String entityId = '', String? undoAction, Map<String, dynamic>? undoData, String? operationType, bool? isReversible, String? idempotencyKey}) {
+    purgeExpiredActivityLogs();
     _logs.insert(
       0,
       ActivityLog(
@@ -352,6 +387,7 @@ class AppDatabase extends ChangeNotifier {
         createdAt: DateTime.now(),
         entityName: entity,
         entityId: entityId,
+        entityReference: _appointmentReferenceFor(entity, entityId),
         undoAction: undoAction,
         undoData: undoData,
         operationType: operationType,
@@ -376,6 +412,8 @@ class AppDatabase extends ChangeNotifier {
     final key = idempotencyKey.trim();
     if (key.isEmpty) throw ArgumentError('کلید یکتای عملیات الزامی است.');
     if (_executedOperationKeys.contains(key)) throw StateError('این عملیات قبلاً اجرا شده است.');
+    final appointmentReference = _appointmentReferenceFor(entityName, entityId);
+    purgeExpiredActivityLogs();
     final logCount = _logs.length;
     final result = action();
     final consumeKey = shouldConsumeKey?.call(result) ?? true;
@@ -401,6 +439,7 @@ class AppDatabase extends ChangeNotifier {
         actor: audit.actor, createdAt: audit.createdAt,
         entityName: audit.entityName.isEmpty ? entityName : audit.entityName,
         entityId: audit.entityId.isEmpty ? entityId : audit.entityId,
+        entityReference: audit.entityReference ?? appointmentReference,
         undoAction: audit.undoAction, undoData: audit.undoData,
         operationType: audit.operationType ?? operationType,
         isReversible: audit.isReversible && reversible,

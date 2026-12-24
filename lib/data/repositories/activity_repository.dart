@@ -16,12 +16,13 @@ class MockActivityRepository implements ActivityRepository {
   @override
   Future<List<ActivityLog>> fetchLogs({ActivityType? type, String query = '', int? limit}) async {
     await _db.delay(140);
+    _db.purgeExpiredActivityLogs();
     final q = query.trim();
     final matches = _db.activityLogs
         .where((l) {
           if (type != null && l.type != type) return false;
           if (q.isEmpty) return true;
-          return l.title.contains(q) || l.description.contains(q) || l.actor.contains(q) || l.entityName.contains(q) || l.entityId.contains(q) || l.operationLabel.contains(q) || (l.operationType?.contains(q) ?? false);
+          return l.title.contains(q) || l.description.contains(q) || l.actor.contains(q) || l.entityName.contains(q) || l.entityId.contains(q) || (l.entityReference?.contains(q) ?? false) || l.operationLabel.contains(q) || (l.operationType?.contains(q) ?? false);
         })
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -31,6 +32,7 @@ class MockActivityRepository implements ActivityRepository {
   @override
   Future<List<ActivityLog>> fetchRecent({int limit = 6}) async {
     await _db.delay(80);
+    _db.purgeExpiredActivityLogs();
     final logs = _db.activityLogs.toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return logs.take(limit).toList();

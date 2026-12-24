@@ -125,8 +125,12 @@ class ActivityTile extends StatelessWidget {
                       children: [
                         if (log.entityName.isNotEmpty)
                           Text(
-                            log.entityName +
-                                (log.entityId.isNotEmpty ? ' • ' + log.entityId : ''),
+                            log.entityName.contains('نوبت')
+                                ? (log.entityReference?.isNotEmpty == true
+                                    ? '${log.entityName} • کد پیگیری: ${log.entityReference}'
+                                    : log.entityName)
+                                : log.entityName +
+                                    (log.entityId.isNotEmpty ? ' • ' + log.entityId : ''),
                             textAlign: TextAlign.right,
                             style: TextStyle(fontSize: 9, color: pal.textSecondary),
                             maxLines: 1,

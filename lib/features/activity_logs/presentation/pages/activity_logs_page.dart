@@ -60,6 +60,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
     return PageScaffold(
       title: 'گزارش فعالیت‌ها',
       subtitle: 'ردگیری همه رویدادهای سیستم',
+      flushTitleRight: true,
       hugeIcon: HugeIcons.strokeRoundedActivity01,
       bottomContentPadding: 104,
       actions: [refreshAction],
@@ -153,7 +154,12 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                                         'عملیات': log.title,
                                         'نوع عملیات': log.operationLabel,
                                         'رکورد': log.entityName,
-                                        'شناسه رکورد': log.entityId.isEmpty ? 'ثبت نشده' : log.entityId,
+                                        if (log.entityName.contains('نوبت'))
+                                          'کد پیگیری': log.entityReference?.isNotEmpty == true
+                                              ? log.entityReference!
+                                              : 'در دسترس نیست'
+                                        else
+                                          'شناسه رکورد': log.entityId.isEmpty ? 'ثبت نشده' : log.entityId,
                                         'ثبت‌کننده': log.actor,
                                         'زمان': Fmt.jalaliDate(log.createdAt) + '، ' +
                                             Fmt.time(log.createdAt.hour, log.createdAt.minute),
@@ -311,36 +317,27 @@ class _ActivityRefreshAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(13),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          decoration: BoxDecoration(
-            color: pal.primary.withValues(alpha: pal.isDark ? 0.22 : 0.12),
-            border: Border.all(color: pal.primaryBright.withValues(alpha: 0.32)),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              HugeIcon(
-                icon: HugeIcons.strokeRoundedCircleArrowReload01,
-                size: 16,
-                color: pal.primaryBright,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'بازآوری',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: pal.textPrimary,
+    return Tooltip(
+      message: 'بازآوری',
+      child: Semantics(
+        button: true,
+        label: 'بازآوری گزارش فعالیت‌ها',
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: Center(
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedCircleArrowReload01,
+                  size: 27,
+                  color: pal.primaryBright,
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -495,7 +492,7 @@ class _TypeChip extends StatelessWidget {
               HugeIcon(
                 icon: icon!,
                 size: 14,
-                color: selected ? tint : pal.textMuted,
+                color: tint,
               ),
               const SizedBox(width: 5),
             ],

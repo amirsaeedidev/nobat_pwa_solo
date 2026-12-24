@@ -21,6 +21,7 @@ class AppTopBar extends StatelessWidget {
     this.actions = const [],
     this.onMenu,
     this.centerTitle = false,
+    this.flushTitleRight = false,
     this.bottom,
   });
 
@@ -36,6 +37,7 @@ class AppTopBar extends StatelessWidget {
   final List<Widget> actions;
   final VoidCallback? onMenu;
   final bool centerTitle;
+  final bool flushTitleRight;
   final Widget? bottom;
 
   @override
@@ -97,7 +99,9 @@ class AppTopBar extends StatelessWidget {
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: flushTitleRight
+                  ? const EdgeInsets.only(left: 12, right: 4, top: 12, bottom: 12)
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

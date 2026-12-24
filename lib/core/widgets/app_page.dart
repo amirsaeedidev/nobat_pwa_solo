@@ -31,6 +31,7 @@ class PageScaffold extends StatelessWidget {
     this.onHeaderAction,
     this.headerActionLabel,
     this.centerTitle = false,
+    this.flushTitleRight = false,
     this.onBell,
     this.onProfile,
     this.hasNotification = true,
@@ -59,6 +60,7 @@ class PageScaffold extends StatelessWidget {
   final VoidCallback? onHeaderAction;
   final String? headerActionLabel;
   final bool centerTitle;
+  final bool flushTitleRight;
   final VoidCallback? onBell;
   final VoidCallback? onProfile;
   final bool hasNotification;
@@ -86,6 +88,7 @@ class PageScaffold extends StatelessWidget {
               showLogo: showLogo,
               onClose: onClose,
               centerTitle: centerTitle,
+              flushTitleRight: flushTitleRight,
               onBell: onBell,
               onSearch: showGlobalSearch ? () => context.push('/search') : null,
               onProfile: onProfile,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import '../features/auth/presentation/auth_gate.dart';
 import '../features/settings/presentation/providers/settings_provider.dart';
@@ -41,7 +42,16 @@ class _DateTimeAppState extends State<DateTimeApp> {
           child: MediaQuery.withClampedTextScaling(
             minScaleFactor: 1,
             maxScaleFactor: 1.2,
-            child: SupabaseAuthGate(child: child ?? const SizedBox.shrink()),
+            child: LiquidGlassLayer(
+              settings: LiquidGlassSettings.ios27Regular(
+                brightness: Theme.of(context).brightness,
+                tintAmount: 0,
+              ),
+              defaultAppearance: LiquidGlassAppearance.ios27Regular(
+                brightness: Theme.of(context).brightness,
+              ),
+              child: SupabaseAuthGate(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         );
       },

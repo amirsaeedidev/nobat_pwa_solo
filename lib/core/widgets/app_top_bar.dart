@@ -143,6 +143,15 @@ class AppTopBar extends StatelessWidget {
                       textDirection: TextDirection.rtl,
                       child: Row(
                         children: [
+                          // RTL Row: back control sits at the far right, followed by a small gap and the page title.
+                          if (leading != null)
+                            SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Center(child: leading!),
+                            ),
+                          if (leading != null && title != null)
+                            const SizedBox(width: 8),
                           if (title != null)
                             Expanded(
                               child: Align(
@@ -224,12 +233,6 @@ class AppTopBar extends StatelessWidget {
                               icon: HugeIcons.strokeRoundedMenu01,
                               tooltip: 'منو',
                               onTap: onMenu,
-                            ),
-                          if (leading != null)
-                            SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Center(child: leading!),
                             ),
                         ],
                       ),

@@ -37,7 +37,7 @@ class DashboardInsights extends StatelessWidget {
           ]);
       }),
       // Compact gap between analytics and combined filters.
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(brightness: Theme.of(context).brightness, tintAmount: 0.12),
         defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: Theme.of(context).brightness),
@@ -131,8 +131,8 @@ class DashboardInsights extends StatelessWidget {
       final selection = await showMenu<_FilterSelection<T>>(
         context: context,
         position: position,
-        color: Colors.transparent,
-        elevation: 0,
+        color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.96 : 0.98),
+        elevation: 8,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         constraints: const BoxConstraints(minWidth: 220, maxWidth: 320),
         items: [

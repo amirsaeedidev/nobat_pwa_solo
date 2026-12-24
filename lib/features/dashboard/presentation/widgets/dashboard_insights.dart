@@ -116,6 +116,8 @@ class DashboardInsights extends StatelessWidget {
       orElse: () => options.first,
     );
 
+    final fieldKey = GlobalKey();
+
     Future<void> openOptions() async {
       final fieldBox = fieldKey.currentContext?.findRenderObject() as RenderBox?;
       if (fieldBox == null || !fieldBox.hasSize) return;
@@ -153,15 +155,9 @@ class DashboardInsights extends StatelessWidget {
       if (selection != null) changed(selection.value);
     }
 
-    final fieldKey = GlobalKey();
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
-      child: LiquidGlassLayer(
-        settings: LiquidGlassSettings.ios27Regular(
-          brightness: Theme.of(context).brightness,
-          tintAmount: 0.34,
-        ),
-        child: LiquidGlass(
+      child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 14),
           child: Material(
             color: Colors.transparent,
@@ -212,7 +208,6 @@ class DashboardInsights extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }

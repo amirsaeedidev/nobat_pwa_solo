@@ -48,7 +48,7 @@ class JalaliMonthGrid extends StatelessWidget {
             decoration: BoxDecoration(
               color: pal.surfaceAlt.withValues(alpha: 0.30),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+              border: Border.all(color: pal.border.withValues(alpha: 0.75)),
             ),
             child: Row(
               children: [
@@ -427,7 +427,7 @@ class _AppointmentRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.045 : 0.20),
+            color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.48),
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
           ),

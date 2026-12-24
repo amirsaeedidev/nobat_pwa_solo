@@ -143,6 +143,7 @@ class _MonthOrDayView extends StatelessWidget {
       );
     }
     return _CalendarGlassPanel(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: JalaliMonthGrid(
         provider: provider,
         onSelect: provider.setSelected,
@@ -180,12 +181,15 @@ class _AgendaViewState extends State<_AgendaView> {
               height: 50,
               padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 5, 0),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.24,
+                color: Color.alphaBlend(
+                  _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.07 : 0.045),
+                  Colors.white.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.24,
+                  ),
                 ),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
                 border: Border(
-                  bottom: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                  bottom: BorderSide(color: _status.color.withValues(alpha: 0.28)),
                 ),
               ),
               child: SingleChildScrollView(
@@ -207,17 +211,52 @@ class _AgendaViewState extends State<_AgendaView> {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
-            if (provider.loading)
-              const LoadingState(kind: SkeletonKind.appointments)
-            else if (visible.isEmpty)
-              EmptyState(title: 'نوبت ${_status.label} برای این روز وجود ندارد', description: 'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.', compact: true)
-            else
-              for (final appointment in visible)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: AppointmentTile(appointment: appointment, dense: true, liquidGlass: true, onTap: () => context.push('/appointments/${appointment.id}'), onCustomerTap: () => context.push('/customers/${appointment.customerId}')),
+            const SizedBox(height: 8),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeInOutCubic,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.14),
+                    _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.10 : 0.065),
+                  ],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
                 ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.38 : 0.28),
+                  width: 0.9,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (provider.loading)
+                    const LoadingState(kind: SkeletonKind.appointments)
+                  else if (visible.isEmpty)
+                    EmptyState(
+                      title: 'نوبت ${_status.label} برای این روز وجود ندارد',
+                      description: 'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.',
+                      compact: true,
+                    )
+                  else
+                    for (final appointment in visible)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: AppointmentTile(
+                          appointment: appointment,
+                          dense: true,
+                          liquidGlass: true,
+                          onTap: () => context.push('/appointments/${appointment.id}'),
+                          onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
+                        ),
+                      ),
+                ],
+              ),
+            ),
           ]),
         ),
       ],
@@ -244,9 +283,16 @@ class _ChromeAppointmentTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeFill = Colors.white.withValues(alpha: isDark ? 0.13 : 0.82);
     final inactiveFill = Colors.white.withValues(alpha: isDark ? 0.025 : 0.10);
-    final outline = Colors.white.withValues(alpha: isDark ? 0.22 : 0.76);
+    final activeTop = Color.alphaBlend(
+      Colors.white.withValues(alpha: isDark ? 0.20 : 0.25),
+      status.color,
+    );
+    final activeBottom = Color.alphaBlend(
+      Colors.black.withValues(alpha: isDark ? 0.06 : 0.10),
+      status.color,
+    );
+    final outline = Colors.white.withValues(alpha: isDark ? 0.62 : 0.72);
 
     return LiquidGlass(
       shape: const LiquidRoundedSuperellipse(borderRadius: 12),
@@ -261,19 +307,33 @@ class _ChromeAppointmentTab extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 88, minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? activeFill : inactiveFill,
+              color: selected ? null : inactiveFill,
+              gradient: selected
+                  ? LinearGradient(
+                      colors: [activeTop, activeBottom],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : null,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               border: Border(
                 top: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
                 left: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
                 right: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
                 bottom: BorderSide(
-                  color: selected ? activeFill : Colors.transparent,
+                  color: selected ? status.color.withValues(alpha: 0.72) : Colors.transparent,
                   width: 1,
                 ),
               ),
               boxShadow: selected
-                  ? [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.12 : 0.045), blurRadius: 8, offset: const Offset(0, -2))]
+                  ? [
+                      BoxShadow(
+                        color: status.color.withValues(alpha: isDark ? 0.38 : 0.30),
+                        blurRadius: 13,
+                        spreadRadius: 0.5,
+                        offset: const Offset(0, -2),
+                      ),
+                    ]
                   : const [],
             ),
             child: Row(
@@ -283,9 +343,14 @@ class _ChromeAppointmentTab extends StatelessWidget {
                   width: 7,
                   height: 7,
                   decoration: BoxDecoration(
-                    color: status.color,
+                    color: selected ? Colors.white : status.color,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: status.color.withValues(alpha: 0.25), blurRadius: 4)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: (selected ? Colors.white : status.color).withValues(alpha: selected ? 0.45 : 0.25),
+                        blurRadius: 4,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -294,7 +359,7 @@ class _ChromeAppointmentTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: selected ? pal.textPrimary : pal.textSecondary,
+                    color: selected ? Colors.white : pal.textSecondary,
                   ),
                 ),
                 const SizedBox(width: 7),
@@ -303,7 +368,7 @@ class _ChromeAppointmentTab extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: status.color.withValues(alpha: selected ? 0.18 : 0.12),
+                    color: selected ? Colors.white.withValues(alpha: 0.22) : status.color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(7),
                   ),
                   child: Text(
@@ -312,7 +377,7 @@ class _ChromeAppointmentTab extends StatelessWidget {
                       fontSize: 9.5,
                       height: 1,
                       fontWeight: FontWeight.w800,
-                      color: status.color,
+                      color: selected ? Colors.white : status.color,
                     ),
                   ),
                 ),

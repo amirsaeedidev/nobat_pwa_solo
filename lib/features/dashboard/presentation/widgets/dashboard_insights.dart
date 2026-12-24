@@ -39,7 +39,7 @@ class DashboardInsights extends StatelessWidget {
       const SizedBox(height: 2),
       LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-          child: AppCard(color: Colors.transparent, borderColor: Colors.white.withValues(alpha: 0.24), padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: AppCard(color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.76), borderColor: pal.border.withValues(alpha: 0.82), padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
@@ -129,9 +129,9 @@ class DashboardInsights extends StatelessWidget {
       final selection = await showMenu<_FilterSelection<T>>(
         context: context,
         position: position,
-        color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.12 : 0.72),
+        color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.96 : 0.98),
         elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: Colors.white.withValues(alpha: 0.38))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: pal.border.withValues(alpha: 0.90))),
         constraints: const BoxConstraints(minWidth: 220, maxWidth: 320),
         items: [
           PopupMenuItem<_FilterSelection<T>>(
@@ -164,9 +164,9 @@ class DashboardInsights extends StatelessWidget {
                 key: fieldKey,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.20),
+                  color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.72),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.62)),
+                  border: Border.all(color: pal.border.withValues(alpha: 0.85)),
                 ),
                 child: Row(
                   children: [
@@ -235,9 +235,9 @@ class _MetricTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.045 : 0.20),
+              color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.72),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+              border: Border.all(color: pal.border.withValues(alpha: 0.85)),
             ),
             child: Row(
               children: [

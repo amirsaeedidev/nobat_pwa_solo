@@ -206,16 +206,11 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                 child: Container(
                   height: 60,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    // Neutral glass surface: do not inherit the pink/beige cast
-                    // from the old hard-coded search background.
-                    color: pal.surface.withValues(alpha: pal.isDark ? 0.58 : 0.88),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: (pal.isDark
-                              ? Colors.white.withValues(alpha: 0.14)
-                              : const Color(0xFFDCE2E8).withValues(alpha: 0.82)),
-                    ),
+                  decoration: const BoxDecoration(
+                    // Keep the search field fully transparent and colorless;
+                    // LiquidGlass itself provides the visual glass treatment.
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,

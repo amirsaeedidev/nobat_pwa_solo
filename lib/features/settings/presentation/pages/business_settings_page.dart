@@ -507,47 +507,13 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   onChanged: _savingTurnstile ? null : _updateTurnstile,
                 ),
                 const Divider(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.call_rounded, color: pal.primaryBright),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'دکمه تماس شناور',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    if (context.watch<SettingsProvider>().settings?.floatingCallButtonEnabled ?? true)
-                      Text('نمایش فعال', style: TextStyle(color: pal.success, fontSize: 11, fontWeight: FontWeight.w700))
-                    else
-                      Text('مخفی', style: TextStyle(color: pal.textMuted, fontSize: 11, fontWeight: FontWeight.w700)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: SoftButton(
-                        label: _savingCallButton ? 'در حال ذخیره...' : 'نمایش دکمه',
-                        icon: Icons.visibility_rounded,
-                        onTap: _savingCallButton ||
-                                (context.read<SettingsProvider>().settings?.floatingCallButtonEnabled ?? true)
-                            ? null
-                            : () => _updateFloatingCallButton(true),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SoftButton(
-                        label: 'لغو نمایش',
-                        icon: Icons.visibility_off_rounded,
-                        onTap: _savingCallButton ||
-                                !(context.read<SettingsProvider>().settings?.floatingCallButtonEnabled ?? true)
-                            ? null
-                            : () => _updateFloatingCallButton(false),
-                      ),
-                    ),
-                  ],
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(Icons.call_rounded, color: pal.primaryBright),
+                  title: const Text('دکمه تماس شناور'),
+                  subtitle: const Text('نمایش یا مخفی‌کردن دکمه تماس در فرم رزرو عمومی'),
+                  value: context.watch<SettingsProvider>().settings?.floatingCallButtonEnabled ?? true,
+                  onChanged: _savingCallButton ? null : _updateFloatingCallButton,
                 ),
               ],
             )),

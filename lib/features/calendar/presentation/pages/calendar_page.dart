@@ -105,8 +105,6 @@ class CalendarPage extends StatelessWidget {
               ],
             ),
           const SizedBox(height: 12),
-          const PublicBookingHint(),
-          const SizedBox(height: 6),
           Text(
             'تعطیلات هفتگی: ${provider.isHoliday(JalaliDate.today()) ? 'امروز تعطیل است' : 'بر اساس تنظیمات مجموعه'}',
             style: TextStyle(fontSize: 10, color: pal.textMuted),

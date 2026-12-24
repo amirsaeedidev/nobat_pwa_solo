@@ -21,7 +21,6 @@ class DashboardInsights extends StatelessWidget {
     final pal = context.pal;
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 8),
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
       LayoutBuilder(builder: (context, c) {
@@ -131,9 +130,9 @@ class DashboardInsights extends StatelessWidget {
       final selection = await showMenu<_FilterSelection<T>>(
         context: context,
         position: position,
-        color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.94 : 0.98),
-        elevation: 8,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.12 : 0.72),
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: Colors.white.withValues(alpha: 0.38))),
         constraints: const BoxConstraints(minWidth: 220, maxWidth: 320),
         items: [
           PopupMenuItem<_FilterSelection<T>>(
@@ -172,9 +171,9 @@ class DashboardInsights extends StatelessWidget {
                 key: fieldKey,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.30),
+                  color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.20),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                  border: Border.all(color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.62)),
                 ),
                 child: Row(
                   children: [
@@ -244,7 +243,7 @@ class _MetricTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.28),
+              color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.045 : 0.20),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
             ),

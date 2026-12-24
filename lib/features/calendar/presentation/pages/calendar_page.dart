@@ -45,6 +45,7 @@ class CalendarPage extends StatelessWidget {
             onPrevious: provider.previous,
             onNext: provider.next,
             onToday: provider.selectToday,
+            onRefresh: provider.load,
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -79,38 +80,10 @@ class CalendarPage extends StatelessWidget {
       title: 'تقویم نوبت‌ها',
       subtitle: 'نمای روزانه، هفتگی و ماهانه',
       hugeIcon: HugeIcons.strokeRoundedCalendar03,
-      actions: [
-        SoftButton(label: 'بازآوری', hugeIcon: HugeIcons.strokeRoundedRefresh, onTap: provider.load),
-        SolidButton(
-          label: 'نوبت جدید',
-          hugeIcon: HugeIcons.strokeRoundedCalendarAdd01,
-          height: 42,
-          onPressed: () => context.push('/appointments/new'),
-        ),
-      ],
-      mobileActions: [
-        HugeIconCircleButton(icon: HugeIcons.strokeRoundedRefresh, size: 38, iconSize: 18, onTap: provider.load),
-      ],
       showBackButton: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!isDesktop) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: SolidButton(
-                    label: 'نوبت جدید',
-                    hugeIcon: HugeIcons.strokeRoundedCalendarAdd01,
-                    gradient: true,
-                    height: 52,
-                    onPressed: () => context.push('/appointments/new'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
           if (isDesktop)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +166,6 @@ class _AgendaViewState extends State<_AgendaView> {
   @override
   Widget build(BuildContext context) {
     final provider = widget.provider;
-    final pal = context.pal;
     final appointments = provider.appointmentsOn(provider.selected);
     final visible = appointments.where((a) => a.status == _status).toList();
     final statusTabs = [AppointmentStatus.completed, AppointmentStatus.confirmed, AppointmentStatus.pending, AppointmentStatus.cancelled];
@@ -205,68 +177,39 @@ class _AgendaViewState extends State<_AgendaView> {
         _CalendarGlassPanel(
           padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final status in statusTabs) ...[
-                  Builder(builder: (context) {
-                    final selected = _status == status;
-                    final count = appointments.where((a) => a.status == status).length;
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () => setState(() => _status = status),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: selected ? status.color : pal.surfaceAlt,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: selected ? status.color : pal.border,
-                            width: selected ? 1.4 : 1,
-                          ),
-                          boxShadow: selected
-                              ? [BoxShadow(color: status.color.withValues(alpha: 0.18), blurRadius: 9, offset: const Offset(0, 3))]
-                              : const [],
-                        ),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          if (status == AppointmentStatus.pending && count > 0) ...[
-                            Container(
-                              width: 7, height: 7,
-                              decoration: BoxDecoration(
-                                color: selected ? Colors.white : const Color(0xFFEF4444),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(
-                            status.label,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                              color: selected ? Colors.white : pal.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            FaNum.ofInt(count),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: selected ? Colors.white : pal.textPrimary,
-                            ),
-                          ),
-                        ]),
+            Container(
+              height: 50,
+              padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 5, 0),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.24,
+                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                border: Border(
+                  bottom: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                ),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final status in statusTabs) ...[
+                      _ChromeAppointmentTab(
+                        status: status,
+                        selected: _status == status,
+                        count: appointments.where((a) => a.status == status).length,
+                        onTap: () => setState(() => _status = status),
                       ),
-                    );
-                  }),
-                  const SizedBox(width: 6),
-                ],
-              ]),
+                      const SizedBox(width: 4),
+                    ],
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 10),
+            if (provider.loading)            const SizedBox(height: 10),
             if (provider.loading)
               const LoadingState(kind: SkeletonKind.appointments)
             else if (visible.isEmpty)
@@ -275,11 +218,111 @@ class _AgendaViewState extends State<_AgendaView> {
               for (final appointment in visible)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: AppointmentTile(appointment: appointment, dense: true, onTap: () => context.push('/appointments/${appointment.id}'), onCustomerTap: () => context.push('/customers/${appointment.customerId}')),
+                  child: AppointmentTile(appointment: appointment, dense: true, liquidGlass: true, onTap: () => context.push('/appointments/${appointment.id}'), onCustomerTap: () => context.push('/customers/${appointment.customerId}')),
                 ),
           ]),
         ),
       ],
+    );
+  }
+}
+
+
+/// تب وضعیت نوبت با ظاهر تب‌های مرورگر؛ تب فعال به سطح محتوای زیر متصل دیده می‌شود.
+class _ChromeAppointmentTab extends StatelessWidget {
+  const _ChromeAppointmentTab({
+    required this.status,
+    required this.selected,
+    required this.count,
+    required this.onTap,
+  });
+
+  final AppointmentStatus status;
+  final bool selected;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeFill = Colors.white.withValues(alpha: isDark ? 0.13 : 0.82);
+    final inactiveFill = Colors.white.withValues(alpha: isDark ? 0.025 : 0.10);
+    final outline = Colors.white.withValues(alpha: isDark ? 0.22 : 0.76);
+
+    return LiquidGlass(
+      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 210),
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minWidth: 88, minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? activeFill : inactiveFill,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              border: Border(
+                top: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
+                left: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
+                right: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
+                bottom: BorderSide(
+                  color: selected ? activeFill : Colors.transparent,
+                  width: 1,
+                ),
+              ),
+              boxShadow: selected
+                  ? [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.12 : 0.045), blurRadius: 8, offset: const Offset(0, -2))]
+                  : const [],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: status.color,
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: status.color.withValues(alpha: 0.25), blurRadius: 4)],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  status.label,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? pal.textPrimary : pal.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 20, minHeight: 19),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: status.color.withValues(alpha: selected ? 0.18 : 0.12),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text(
+                    FaNum.ofInt(count),
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      height: 1,
+                      fontWeight: FontWeight.w800,
+                      color: status.color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

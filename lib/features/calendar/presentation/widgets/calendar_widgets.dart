@@ -252,10 +252,11 @@ class CalendarDayCard extends StatelessWidget {
     final active = appointments.where((a) => a.status.isActive).length;
     final isToday = date.sameDay(JalaliDate.today());
 
-    return AppCard(
+    final dayCard = AppCard(
+      color: Colors.transparent,
       radius: AppRadius.xl,
       padding: const EdgeInsets.all(12),
-      borderColor: isToday ? pal.primary.withValues(alpha: 0.5) : pal.border,
+      borderColor: Colors.white.withValues(alpha: 0.24),
       child: Column(
         children: [
           Row(
@@ -324,6 +325,12 @@ class CalendarDayCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+
+    return LiquidGlassLayer(
+      settings: LiquidGlassSettings.ios27Regular(brightness: Theme.of(context).brightness, tintAmount: 0.10),
+      defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: Theme.of(context).brightness),
+      child: LiquidGlass(shape: const LiquidRoundedSuperellipse(borderRadius: AppRadius.xl), child: dayCard),
     );
   }
 }
@@ -415,14 +422,16 @@ class _AppointmentRow extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.md),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: pal.surfaceAlt,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: pal.border),
-        ),
-        child: Row(
+      child: LiquidGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: AppRadius.md),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.045 : 0.20),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+          ),
+          child: Row(
           children: [
             Expanded(
               child: Column(
@@ -437,10 +446,17 @@ class _AppointmentRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      StatusBadge(
-                        label: appointment.status.label,
-                        color: appointment.status.color,
-                        dense: true,
+                      LiquidGlass(
+                        shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: appointment.status.color.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: appointment.status.color.withValues(alpha: 0.38)),
+                          ),
+                          child: Text(appointment.status.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: appointment.status.color)),
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -473,8 +489,8 @@ class _AppointmentRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// نوار انتخاب ماه با دکمه‌های ناوبری.

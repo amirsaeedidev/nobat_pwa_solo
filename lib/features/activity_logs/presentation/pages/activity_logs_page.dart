@@ -323,17 +323,18 @@ class _ActivityRefreshAction extends StatelessWidget {
         button: true,
         label: 'بازآوری گزارش فعالیت‌ها',
         child: SizedBox(
-          width: 48,
-          height: 48,
+          width: 60,
+          height: 60,
           child: Material(
             color: Colors.transparent,
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onTap,
-              child: Center(
+              child: Align(
+                alignment: Alignment.centerLeft,
                 child: HugeIcon(
                   icon: HugeIcons.strokeRoundedCircleArrowReload01,
-                  size: 27,
+                  size: 38,
                   color: pal.primaryBright,
                 ),
               ),

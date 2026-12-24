@@ -152,9 +152,9 @@ class JalaliMonthGrid extends StatelessWidget {
                             children: [
                               for (final appointment in appointments.take(3))
                                 Container(
-                                  width: 4,
-                                  height: 4,
-                                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                                  width: 6,
+                                  height: 6,
+                                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
                                   decoration: BoxDecoration(
                                     color: isSelected ? Colors.white : appointment.status.color,
                                     shape: BoxShape.circle,
@@ -165,8 +165,8 @@ class JalaliMonthGrid extends StatelessWidget {
                         ] else if (isToday && !isSelected) ...[
                           const SizedBox(height: 3),
                           Container(
-                            width: 4,
-                            height: 4,
+                            width: 6,
+                            height: 6,
                             decoration: BoxDecoration(color: pal.primaryBright, shape: BoxShape.circle),
                           ),
                         ],
@@ -178,16 +178,20 @@ class JalaliMonthGrid extends StatelessWidget {
             },
           ),
           const SizedBox(height: 11),
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _LegendDot(color: pal.success, label: 'تأیید شده'),
-              _LegendDot(color: pal.info, label: 'در انتظار'),
-              _LegendDot(color: pal.accentGlow, label: 'تکمیل شده'),
-              _LegendDot(color: pal.danger, label: 'تعطیل'),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                _LegendDot(color: AppointmentStatus.confirmed.color, label: 'تأیید شده'),
+                const SizedBox(width: 14),
+                _LegendDot(color: AppointmentStatus.pending.color, label: 'در انتظار'),
+                const SizedBox(width: 14),
+                _LegendDot(color: AppointmentStatus.completed.color, label: 'تکمیل شده'),
+                const SizedBox(width: 14),
+                _LegendDot(color: AppointmentStatus.cancelled.color, label: 'تعطیل'),
+              ],
+            ),
           ),
         ],
       ),
@@ -204,10 +208,22 @@ class _LegendDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 9, color: context.pal.textMuted)),
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.30), blurRadius: 5)],
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: context.pal.textSecondary),
+        ),
       ],
     );
   }
@@ -469,6 +485,7 @@ class CalendarHeader extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onToday,
+    required this.onRefresh,
     this.trailing,
   });
 
@@ -476,6 +493,7 @@ class CalendarHeader extends StatelessWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onToday;
+  final VoidCallback onRefresh;
   final Widget? trailing;
 
   @override
@@ -498,6 +516,15 @@ class CalendarHeader extends StatelessWidget {
         const SizedBox(width: 8),
         SoftButton(label: 'امروز', hugeIcon: HugeIcons.strokeRoundedCalendar03, dense: true, onTap: onToday),
         if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        const SizedBox(width: 4),
+        IconButton(
+          tooltip: 'بازآوری تقویم',
+          onPressed: onRefresh,
+          padding: const EdgeInsets.all(8),
+          constraints: const BoxConstraints(minWidth: 46, minHeight: 46),
+          splashRadius: 23,
+          icon: HugeIcon(icon: HugeIcons.strokeRoundedRefresh, size: 27, color: pal.textPrimary),
+        ),
       ],
     );
   }
@@ -546,20 +573,22 @@ class DayTimeline extends StatelessWidget {
                 Expanded(
                   child: GestureDetector(
                     onTap: () => onSlotTap(slot),
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      constraints: BoxConstraints(minHeight: hourHeight * 0.78),
-                      decoration: BoxDecoration(
-                        color: slot.isBooked ? pal.surfaceAlt : Colors.transparent,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(
-                          color: slot.isBooked
-                              ? slot.appointment!.status.color.withValues(alpha: 0.45)
-                              : pal.border.withValues(alpha: 0.5),
+                    child: LiquidGlass(
+                      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        constraints: BoxConstraints(minHeight: hourHeight * 0.78),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(
+                            color: slot.isBooked
+                                ? slot.appointment!.status.color.withValues(alpha: 0.55)
+                                : Colors.white.withValues(alpha: 0.24),
+                          ),
                         ),
-                      ),
-                      child: slot.isBooked
+                        child: slot.isBooked
                           ? Row(
                               children: [
                                 Container(
@@ -609,6 +638,7 @@ class DayTimeline extends StatelessWidget {
                                 ),
                               ],
                             ),
+                      ),
                     ),
                   ),
                 ),

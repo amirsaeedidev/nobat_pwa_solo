@@ -560,7 +560,7 @@ class GlobalSearchResultDetailsPage extends StatelessWidget {
             const SizedBox(height: 18),
             OutlinedButton.icon(
               onPressed: () => context.pop(),
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01),
+              icon: HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01),
               label: const Text('بازگشت به نتایج'),
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -18,6 +19,7 @@ class AppointmentTile extends StatelessWidget {
     this.onTap,
     this.onCustomerTap,
     this.dense = false,
+    this.liquidGlass = false,
     this.showReference = false,
     this.receiptImageUrl,
   });
@@ -26,6 +28,7 @@ class AppointmentTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onCustomerTap;
   final bool dense;
+  final bool liquidGlass;
   final bool showReference;
   final String? receiptImageUrl;
 
@@ -35,7 +38,9 @@ class AppointmentTile extends StatelessWidget {
     final accents = [pal.primaryBright, pal.success, pal.purple];
     final accent = accents[appointment.serviceIds.isEmpty ? appointment.id.hashCode.abs() % accents.length : appointment.serviceIds.first.hashCode.abs() % accents.length];
 
-    return AppCard(
+    final card = AppCard(
+      color: liquidGlass ? Colors.transparent : null,
+      borderColor: liquidGlass ? pal.border.withValues(alpha: 0.52) : null,
       onTap: onTap,
       padding: EdgeInsets.fromLTRB(dense ? 10 : 12, dense ? 10 : 13, dense ? 10 : 14, dense ? 10 : 13),
       accentColor: accent,
@@ -147,6 +152,18 @@ class AppointmentTile extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+
+    if (!liquidGlass) return card;
+
+    final brightness = Theme.of(context).brightness;
+    return LiquidGlassLayer(
+      settings: LiquidGlassSettings.ios27Regular(brightness: brightness, tintAmount: 0.10),
+      defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: brightness),
+      child: LiquidGlass(
+        shape: const LiquidRoundedSuperellipse(borderRadius: AppRadius.lg),
+        child: card,
       ),
     );
   }

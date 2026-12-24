@@ -37,13 +37,13 @@ class DashboardInsights extends StatelessWidget {
           ]);
       }),
       // Compact gap between analytics and combined filters.
-      const SizedBox(height: 4),
+      const SizedBox(height: 2),
       LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(brightness: Theme.of(context).brightness, tintAmount: 0.12),
         defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: Theme.of(context).brightness),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-          child: AppCard(color: Colors.transparent, borderColor: Colors.white.withValues(alpha: 0.24), padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: AppCard(color: Colors.transparent, borderColor: Colors.white.withValues(alpha: 0.24), padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
@@ -118,7 +118,7 @@ class DashboardInsights extends StatelessWidget {
     );
 
     Future<void> openOptions() async {
-      final fieldBox = context.findRenderObject() as RenderBox?;
+      final fieldBox = fieldKey.currentContext?.findRenderObject() as RenderBox?;
       if (fieldBox == null || !fieldBox.hasSize) return;
       final origin = fieldBox.localToGlobal(Offset.zero);
       final screen = MediaQuery.sizeOf(context);
@@ -131,7 +131,7 @@ class DashboardInsights extends StatelessWidget {
       final selection = await showMenu<_FilterSelection<T>>(
         context: context,
         position: position,
-        color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.96 : 0.98),
+        color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.94 : 0.98),
         elevation: 8,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         constraints: const BoxConstraints(minWidth: 220, maxWidth: 320),
@@ -154,6 +154,7 @@ class DashboardInsights extends StatelessWidget {
       if (selection != null) changed(selection.value);
     }
 
+    final fieldKey = GlobalKey();
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: LiquidGlassLayer(
@@ -168,11 +169,12 @@ class DashboardInsights extends StatelessWidget {
             child: InkWell(
               onTap: openOptions,
               child: Container(
+                key: fieldKey,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 decoration: BoxDecoration(
-                  color: pal.primary.withValues(alpha: 0.055),
+                  color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.30),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: pal.primary.withValues(alpha: 0.22)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
                 ),
                 child: Row(
                   children: [
@@ -242,9 +244,9 @@ class _MetricTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
             decoration: BoxDecoration(
-              color: pal.surface.withValues(alpha: 0.24),
+              color: Colors.white.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.28),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: pal.primary.withValues(alpha: 0.14)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
             ),
             child: Row(
               children: [

@@ -126,6 +126,7 @@ class _MonthOrDayView extends StatelessWidget {
     if (provider.view == CalendarView.daily) {
       final slots = provider.slotsFor(provider.selected);
       return _CalendarGlassPanel(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -133,7 +134,7 @@ class _MonthOrDayView extends StatelessWidget {
               title: 'برنامه ${provider.selected.weekdayName}',
               subtitle: provider.selected.long,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             DayTimeline(
               slots: slots,
               onSlotTap: (slot) => context.push('/appointments/new'),

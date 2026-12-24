@@ -8,7 +8,6 @@ import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_buttons.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/enums.dart';
@@ -78,7 +77,7 @@ class CalendarPage extends StatelessWidget {
     return PageScaffold(
       title: 'تقویم نوبت‌ها',
       subtitle: 'نمای روزانه، هفتگی و ماهانه',
-      icon: Icons.calendar_month_rounded,
+      hugeIcon: HugeIcons.strokeRoundedCalendar03,
       actions: [
         SoftButton(label: 'بازآوری', hugeIcon: HugeIcons.strokeRoundedRefresh, onTap: provider.load),
         SolidButton(

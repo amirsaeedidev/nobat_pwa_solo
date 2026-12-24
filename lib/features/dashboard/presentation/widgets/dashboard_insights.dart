@@ -21,7 +21,7 @@ class DashboardInsights extends StatelessWidget {
     final pal = context.pal;
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 20),
+      const SizedBox(height: 8),
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
       LayoutBuilder(builder: (context, c) {
@@ -36,9 +36,14 @@ class DashboardInsights extends StatelessWidget {
             _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, HugeIcons.strokeRoundedCreditCard),
           ]);
       }),
-      // Compact 8px vertical gap between financial metrics and combined filters.
+      // Compact gap between analytics and combined filters.
       const SizedBox(height: 8),
-      AppCard(padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LiquidGlassLayer(
+        settings: LiquidGlassSettings.ios27Regular(brightness: Theme.of(context).brightness, tintAmount: 0.12),
+        defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: Theme.of(context).brightness),
+        child: LiquidGlass(
+          shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+          child: AppCard(color: Colors.transparent, borderColor: Colors.white.withValues(alpha: 0.24), padding: const EdgeInsets.fromLTRB(18, 18, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
@@ -57,7 +62,9 @@ class DashboardInsights extends StatelessWidget {
         }),
         Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(
           onPressed: () => onFilterChanged(const ReportAnalyticsFilter()), child: const Text('پاک‌کردن فیلترها'))),
-      ])),
+      ]),
+        ),
+      ),
       const SizedBox(height: 12),
       _Chart(title: 'ترکیب روش‌های پرداخت', subtitle: 'مبالغ خالص دریافتی پس از کسر برگشت وجه', child: AppChart(
         type: AppChartType.bar, height: 210,
@@ -111,126 +118,38 @@ class DashboardInsights extends StatelessWidget {
     );
 
     Future<void> openOptions() async {
-      final selection = await showDialog<_FilterSelection<T>>(
+      final fieldBox = context.findRenderObject() as RenderBox?;
+      if (fieldBox == null || !fieldBox.hasSize) return;
+      final origin = fieldBox.localToGlobal(Offset.zero);
+      final screen = MediaQuery.sizeOf(context);
+      final position = RelativeRect.fromLTRB(
+        origin.dx,
+        origin.dy + fieldBox.size.height + 4,
+        screen.width - origin.dx - fieldBox.size.width,
+        screen.height - origin.dy - fieldBox.size.height,
+      );
+      final selection = await showMenu<_FilterSelection<T>>(
         context: context,
-        barrierColor: Colors.black.withValues(alpha: 0.30),
-        builder: (popupContext) {
-          final maxHeight = MediaQuery.sizeOf(popupContext).height * 0.58;
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            elevation: 0,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 26, vertical: 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 320, maxHeight: maxHeight),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: LiquidGlassLayer(
-                  settings: LiquidGlassSettings.ios27Regular(
-                    brightness: Theme.of(popupContext).brightness,
-                    tintAmount: 0.52,
-                  ),
-                  defaultAppearance: LiquidGlassAppearance.ios27Regular(
-                    brightness: Theme.of(popupContext).brightness,
-                  ),
-                  child: LiquidGlass(
-                    shape: const LiquidRoundedSuperellipse(borderRadius: 22),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: pal.surface.withValues(alpha: 0.30),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.26)),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'انتخاب $label',
-                                    style: TextStyle(
-                                      color: pal.textPrimary,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  tooltip: 'بستن',
-                                  onPressed: () => Navigator.of(popupContext).pop(),
-                                  icon: Icon(Icons.close_rounded, size: 19, color: pal.textMuted),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Divider(height: 1, color: Colors.white.withValues(alpha: 0.16)),
-                          Flexible(
-                            child: ListView.separated(
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.all(10),
-                              itemCount: options.length,
-                              separatorBuilder: (_, __) => Divider(
-                                height: 1,
-                                color: pal.border.withValues(alpha: 0.30),
-                              ),
-                              itemBuilder: (context, index) {
-                                final option = options[index];
-                                final selected = option.value == value;
-                                return InkWell(
-                                  borderRadius: BorderRadius.circular(13),
-                                  onTap: () => Navigator.of(popupContext).pop(
-                                    _FilterSelection<T>(option.value),
-                                  ),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? pal.primaryBright.withValues(alpha: 0.13)
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(13),
-                                      border: selected
-                                          ? Border.all(color: pal.primaryBright.withValues(alpha: 0.24))
-                                          : null,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: DefaultTextStyle(
-                                            style: TextStyle(
-                                              color: selected ? pal.primaryBright : pal.textPrimary,
-                                              fontSize: 12.5,
-                                              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                                            ),
-                                            child: option.child,
-                                          ),
-                                        ),
-                                        if (selected)
-                                          HugeIcon(
-                                            icon: HugeIcons.strokeRoundedCheckmarkCircle02,
-                                            color: pal.primaryBright,
-                                            size: 18,
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+        position: position,
+        color: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        constraints: const BoxConstraints(minWidth: 220, maxWidth: 320),
+        items: [
+          PopupMenuItem<_FilterSelection<T>>(
+            value: _FilterSelection<T>(null),
+            height: 44,
+            child: Text('همه $label', style: TextStyle(color: pal.textPrimary, fontWeight: FontWeight.w600)),
+          ),
+          ...items.map((option) => PopupMenuItem<_FilterSelection<T>>(
+            value: _FilterSelection<T>(option.value),
+            height: 44,
+            child: DefaultTextStyle(
+              style: TextStyle(color: pal.textPrimary, fontSize: 12.5, fontWeight: FontWeight.w600),
+              child: option.child,
             ),
-          );
-        },
+          )),
+        ],
       );
       if (selection != null) changed(selection.value);
     }

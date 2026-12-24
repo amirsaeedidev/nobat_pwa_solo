@@ -81,7 +81,7 @@ class CalendarPage extends StatelessWidget {
       subtitle: 'نمای روزانه، هفتگی و ماهانه',
       hugeIcon: HugeIcons.strokeRoundedCalendar03,
       showBackButton: false,
-      bottomContentPadding: 104,
+      bottomContentPadding: 84,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

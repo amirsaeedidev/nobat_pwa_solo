@@ -518,9 +518,9 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                       ),
                     ),
                     if (context.watch<SettingsProvider>().settings?.floatingCallButtonEnabled ?? true)
-                      const StatusChip(label: 'نمایش فعال', tone: StatusTone.success)
+                      Text('نمایش فعال', style: TextStyle(color: pal.success, fontSize: 11, fontWeight: FontWeight.w700))
                     else
-                      const StatusChip(label: 'مخفی', tone: StatusTone.neutral),
+                      Text('مخفی', style: TextStyle(color: pal.textMuted, fontSize: 11, fontWeight: FontWeight.w700)),
                   ],
                 ),
                 const SizedBox(height: 10),

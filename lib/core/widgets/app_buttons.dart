@@ -264,6 +264,7 @@ class SoftButton extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
+    this.hugeIcon,
     this.onTap,
     this.color,
     this.dense = false,
@@ -272,6 +273,7 @@ class SoftButton extends StatelessWidget {
 
   final String label;
   final IconData? icon;
+  final List<List<dynamic>>? hugeIcon;
   final VoidCallback? onTap;
   final Color? color;
   final bool dense;
@@ -292,8 +294,11 @@ class SoftButton extends StatelessWidget {
         mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: dense ? 14 : 16, color: c),
+          if (icon != null || hugeIcon != null) ...[
+            if (hugeIcon != null)
+              HugeIcon(icon: hugeIcon!, size: dense ? 14 : 16, color: c)
+            else
+              Icon(icon!, size: dense ? 14 : 16, color: c),
             const SizedBox(width: 6),
           ],
           Flexible(
@@ -329,6 +334,7 @@ class SolidButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.hugeIcon,
     this.color,
     this.height = 50,
     this.loading = false,
@@ -339,6 +345,7 @@ class SolidButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final List<List<dynamic>>? hugeIcon;
   final Color? color;
   final double height;
   final bool loading;
@@ -391,8 +398,11 @@ class SolidButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[
-          Icon(icon, size: 18, color: color),
+        if (icon != null || hugeIcon != null) ...[
+          if (hugeIcon != null)
+            HugeIcon(icon: hugeIcon!, size: 18, color: color)
+          else
+            Icon(icon!, size: 18, color: color),
           const SizedBox(width: 8),
         ],
         Flexible(

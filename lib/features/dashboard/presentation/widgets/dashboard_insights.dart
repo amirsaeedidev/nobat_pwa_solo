@@ -60,6 +60,7 @@ class DashboardInsights extends StatelessWidget {
           onPressed: () => onFilterChanged(const ReportAnalyticsFilter()), child: const Text('پاک‌کردن فیلترها'))),
       ]),
         ),
+      ),
       const SizedBox(height: 12),
       _Chart(title: 'ترکیب روش‌های پرداخت', subtitle: 'مبالغ خالص دریافتی پس از کسر برگشت وجه', child: AppChart(
         type: AppChartType.bar, height: 210,

@@ -75,7 +75,7 @@ class JalaliMonthGrid extends StatelessWidget {
             itemCount: cells.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              mainAxisSpacing: compact ? 5 : 7,
+              mainAxisSpacing: compact ? 1 : 3,
               crossAxisSpacing: compact ? 5 : 7,
               childAspectRatio: compact ? 1.05 : 0.92,
             ),
@@ -178,19 +178,22 @@ class JalaliMonthGrid extends StatelessWidget {
             },
           ),
           const SizedBox(height: 7),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: Row(
-              children: [
-                _LegendDot(color: AppointmentStatus.confirmed.color, label: 'تأیید شده'),
-                const SizedBox(width: 14),
-                _LegendDot(color: AppointmentStatus.pending.color, label: 'در انتظار'),
-                const SizedBox(width: 14),
-                _LegendDot(color: AppointmentStatus.completed.color, label: 'تکمیل شده'),
-                const SizedBox(width: 14),
-                _LegendDot(color: AppointmentStatus.cancelled.color, label: 'تعطیل'),
-              ],
+          Transform.translate(
+            offset: const Offset(0, -40),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                children: [
+                  _LegendDot(color: AppointmentStatus.confirmed.color, label: 'تأیید شده'),
+                  const SizedBox(width: 14),
+                  _LegendDot(color: AppointmentStatus.pending.color, label: 'در انتظار'),
+                  const SizedBox(width: 14),
+                  _LegendDot(color: AppointmentStatus.completed.color, label: 'تکمیل شده'),
+                  const SizedBox(width: 14),
+                  _LegendDot(color: AppointmentStatus.cancelled.color, label: 'تعطیل'),
+                ],
+              ),
             ),
           ),
         ],

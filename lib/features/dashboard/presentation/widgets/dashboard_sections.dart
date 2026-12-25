@@ -252,7 +252,7 @@ class DayStatusCards extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const spacing = 6.0;
+        const spacing = 9.0;
         final width = (constraints.maxWidth - spacing * 3) / 4;
         return LiquidGlassLayer(
           settings: DashboardGlassStyle.settings(context),
@@ -279,7 +279,7 @@ class DayStatusCards extends StatelessWidget {
                       label: '${items[index].$1}: ${FaNum.ofInt(items[index].$2)}',
                       child: AppCard(
                         radius: 16,
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
                         color: items[index].$3.withValues(alpha: isDark ? 0.18 : 0.11),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -289,8 +289,8 @@ class DayStatusCards extends StatelessWidget {
                               child: LiquidGlass(
                                 shape: const LiquidRoundedSuperellipse(borderRadius: 14),
                                 child: Container(
-                                  width: 58,
-                                  height: 58,
+                                  width: 44,
+                                  height: 44,
                                   padding: const EdgeInsets.all(5),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
@@ -317,12 +317,12 @@ class DayStatusCards extends StatelessWidget {
                                   child: HugeIcon(
                                     icon: items[index].$4,
                                     color: items[index].$3,
-                                    size: 36,
+                                    size: 27,
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 7),
                             Text(
                               FaNum.ofInt(items[index].$2),
                               maxLines: 1,

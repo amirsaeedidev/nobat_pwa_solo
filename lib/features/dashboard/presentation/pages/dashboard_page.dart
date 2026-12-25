@@ -223,7 +223,7 @@ class _SelectedDayEmptyState extends StatelessWidget {
         child: LiquidGlassLayer(
           settings: LiquidGlassSettings.ios27Regular(
             brightness: brightness,
-            tintAmount: pal.id == 'pastel_pink' ? 0.34 : 0.27,
+            tintAmount: DashboardGlassStyle.tintAmount(context),
           ),
           child: LiquidGlass(
             shape: const LiquidRoundedSuperellipse(borderRadius: 22),
@@ -231,18 +231,20 @@ class _SelectedDayEmptyState extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
               decoration: BoxDecoration(
-                color: pal.surface.withValues(alpha: isDark ? 0.38 : 0.78),
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [
-                    pal.primary.withValues(alpha: isDark ? 0.22 : 0.15),
-                    pal.surface.withValues(alpha: isDark ? 0.30 : 0.70),
-                  ],
-                ),
+                color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
+                gradient: isDark
+                    ? LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [
+                          pal.primary.withValues(alpha: 0.08),
+                          pal.surface.withValues(alpha: 0.07),
+                        ],
+                      )
+                    : null,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
-                  color: pal.primary.withValues(alpha: isDark ? 0.34 : 0.28),
+                  color: pal.primary.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
                 ),
               ),
               child: Column(
@@ -257,13 +259,13 @@ class _SelectedDayEmptyState extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          pal.primary.withValues(alpha: isDark ? 0.30 : 0.23),
-                          pal.accentGlow.withValues(alpha: isDark ? 0.18 : 0.14),
+                          pal.primary.withValues(alpha: isDark ? 0.20 : 0.12),
+                          pal.accentGlow.withValues(alpha: isDark ? 0.12 : 0.07),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(17),
                       border: Border.all(
-                        color: pal.primary.withValues(alpha: 0.34),
+                        color: pal.primary.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
                       ),
                     ),
                     child: HugeIcon(
@@ -317,7 +319,7 @@ class _DashboardCalendarUserIcon extends StatelessWidget {
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: brightness,
-          tintAmount: pal.id == 'pastel_pink' ? 0.32 : 0.20,
+          tintAmount: DashboardGlassStyle.tintAmount(context),
         ),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 12),
@@ -326,9 +328,9 @@ class _DashboardCalendarUserIcon extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: pal.primary.withValues(alpha: brightness == Brightness.dark ? 0.22 : 0.12),
+              color: DashboardGlassStyle.surface(context, darkAlpha: 0.10),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: pal.primary.withValues(alpha: 0.28)),
+              border: Border.all(color: pal.primary.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
             ),
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedCalendarUser,

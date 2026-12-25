@@ -22,6 +22,7 @@ import '../../../activity_logs/presentation/providers/activity_provider.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/dashboard_sections.dart';
+import '../widgets/dashboard_glass.dart';
 import '../widgets/performance_chart.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
 import '../widgets/dashboard_insights.dart';
@@ -178,10 +179,8 @@ class _MobileDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (dayAppointments.isEmpty)
-          const EmptyState(
-            title: 'برای این روز نوبتی ثبت نشده است',
+          const _SelectedDayEmptyState(
             description: 'روز دیگری را انتخاب کنید یا نوبت جدیدی ثبت کنید.',
-            compact: true,
           )
         else
           for (final appointment in dayAppointments) ...[
@@ -205,6 +204,106 @@ class _MobileDashboard extends StatelessWidget {
   }
 }
 
+/// حالت خالی شیشه‌ای برای روزهایی که نوبتی ندارند.
+class _SelectedDayEmptyState extends StatelessWidget {
+  const _SelectedDayEmptyState({this.description});
+
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: DashboardGlassClip(
+        radius: 22,
+        child: LiquidGlassLayer(
+          settings: LiquidGlassSettings.ios27Regular(
+            brightness: brightness,
+            tintAmount: pal.id == 'pastel_pink' ? 0.34 : 0.27,
+          ),
+          child: LiquidGlass(
+            shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+              decoration: BoxDecoration(
+                color: pal.surface.withValues(alpha: isDark ? 0.38 : 0.78),
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [
+                    pal.primary.withValues(alpha: isDark ? 0.22 : 0.15),
+                    pal.surface.withValues(alpha: isDark ? 0.30 : 0.70),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: pal.primary.withValues(alpha: isDark ? 0.34 : 0.28),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          pal.primary.withValues(alpha: isDark ? 0.30 : 0.23),
+                          pal.accentGlow.withValues(alpha: isDark ? 0.18 : 0.14),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(
+                        color: pal.primary.withValues(alpha: 0.34),
+                      ),
+                    ),
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedCalendarOff,
+                      color: pal.primaryDeep,
+                      size: 29,
+                    ),
+                  ),
+                  const SizedBox(height: 11),
+                  Text(
+                    'برای این روز نوبتی ثبت نشده است',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: pal.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (description != null) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      description!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 11.5,
+                        height: 1.6,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// آیکون شیشه‌ای سربرگ نوبت‌های روز انتخاب‌شده.
 class _DashboardCalendarUserIcon extends StatelessWidget {
   const _DashboardCalendarUserIcon();
@@ -213,8 +312,8 @@ class _DashboardCalendarUserIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final brightness = Theme.of(context).brightness;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+    return DashboardGlassClip(
+      radius: 12,
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: brightness,
@@ -326,7 +425,7 @@ class _DesktopDashboard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     if (dayAppointments.isEmpty)
-                      const EmptyState(compact: true, title: 'برای این روز نوبتی ثبت نشده است')
+                      const _SelectedDayEmptyState()
                     else
                       for (final appointment in dayAppointments) ...[
                         AppointmentTile(

@@ -240,8 +240,11 @@ class ReportAnalytics {
   final num averageAppointmentMinutes;
   /// Revenue allocated from completed service finance entries by saved service category.
   final Map<String, num> revenueByCategory;
-  num get netProfit => revenue - cost;
-  num get netRevenue => revenue;
+  /// درآمد خالص نقدی: فقط دریافت‌های ثبت‌شده منهای مبالغ برگشتی.
+  /// قیمت نوبت تکمیل‌شده بدون تراکنش، درآمد وصول‌شده محسوب نمی‌شود.
+  num get netRevenue => collectedRevenue;
+  /// سود خالص بر پایه جریان نقدی واقعی پس از کسر هزینه‌های ثبت‌شده.
+  num get netProfit => netRevenue - cost;
   num get discounts => grossRevenue - revenue;
   num get capacityUtilizationPercent => capacityMinutes <= 0 ? 0 : bookedCapacityMinutes * 100 / capacityMinutes;
   int get emptyCapacityMinutes => (capacityMinutes - bookedCapacityMinutes).clamp(0, capacityMinutes);

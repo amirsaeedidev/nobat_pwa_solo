@@ -59,6 +59,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
                       labelColor: Colors.white,
                       unselectedLabelColor: context.pal.textMuted,
                       indicatorSize: TabBarIndicatorSize.tab,
+                      indicatorAnimation: TabIndicatorAnimation.elastic,
                       indicator: BoxDecoration(
                         gradient: context.pal.primaryGradient,
                         borderRadius: BorderRadius.circular(22),

@@ -15,13 +15,16 @@ class DashboardGlassStyle {
   /// ios27Clear presets (not exposed by the pinned dev.2 dependency).
   static LiquidGlassSettings settings(BuildContext context) =>
       const LiquidGlassSettings(
-        refractionHeight: 0,
-        refractionAmount: 0,
-        frost: 0,
-        dispersion: 0,
+        refractionHeight: 30,
+        refractionAmount: 80,
+        refractionFitsShape: true,
+        backdropShrink: 0.1,
+        frost: 5,
+        dispersion: 0.9,
         highlight: 0,
-        contourStrength: 0,
-        bevelShadowStrength: 0,
+        contourStrength: 1,
+        contourDirectionality: 1,
+        bevelShadowStrength: 1,
         tintAmount: 0,
       );
 

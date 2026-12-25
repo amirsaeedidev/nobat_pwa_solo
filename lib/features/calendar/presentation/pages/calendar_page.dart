@@ -180,15 +180,15 @@ class _AgendaViewState extends State<_AgendaView> {
                 children: [
                   HugeIcon(
                     icon: HugeIcons.strokeRoundedAdd01,
-                    size: 15,
+                    size: 16,
                     color: context.pal.textPrimary,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     'نوبت جدید',
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
                       color: context.pal.textPrimary,
                     ),
                   ),
@@ -201,38 +201,44 @@ class _AgendaViewState extends State<_AgendaView> {
         _CalendarGlassPanel(
           padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(
-              height: 50,
-              padding: const EdgeInsetsDirectional.fromSTEB(5, 4, 5, 4),
-              decoration: BoxDecoration(
-                color: Color.alphaBlend(
-                  _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.07 : 0.045),
-                  Colors.white.withValues(
-                    alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.24,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                height: 50,
+                padding: const EdgeInsetsDirectional.fromSTEB(5, 4, 5, 4),
+                decoration: BoxDecoration(
+                  color: Color.alphaBlend(
+                    _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.07 : 0.045),
+                    Colors.white.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.24,
+                    ),
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: _status.color.withValues(alpha: 0.32),
+                    width: 0.9,
                   ),
                 ),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: _status.color.withValues(alpha: 0.28),
-                  width: 0.8,
-                ),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    for (final status in statusTabs) ...[
-                      _ChromeAppointmentTab(
-                        status: status,
-                        selected: _status == status,
-                        count: appointments.where((a) => a.status == status).length,
-                        onTap: () => setState(() => _status = status),
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                  ],
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        for (final status in statusTabs) ...[
+                          _ChromeAppointmentTab(
+                            status: status,
+                            selected: _status == status,
+                            count: appointments.where((a) => a.status == status).length,
+                            onTap: () => setState(() => _status = status),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -321,20 +327,27 @@ class _AgendaEmptyState extends StatelessWidget {
                 ),
               ],
               child: Container(
-                width: 66,
-                height: 66,
+                width: 72,
+                height: 72,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: status.color.withValues(alpha: isDark ? 0.18 : 0.11),
+                  gradient: LinearGradient(
+                    colors: [
+                      status.color.withValues(alpha: isDark ? 0.28 : 0.18),
+                      status.color.withValues(alpha: isDark ? 0.13 : 0.08),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: status.color.withValues(alpha: 0.42),
-                    width: 0.9,
+                    color: status.color.withValues(alpha: isDark ? 0.58 : 0.48),
+                    width: 1,
                   ),
                 ),
                 child: HugeIcon(
                   icon: HugeIcons.strokeRoundedCalendarUser,
-                  size: 30,
+                  size: 32,
                   color: status.color,
                 ),
               ),
@@ -393,13 +406,13 @@ class _ChromeAppointmentTab extends StatelessWidget {
       Colors.black.withValues(alpha: isDark ? 0.06 : 0.10),
       status.color,
     );
-    return LiquidGlass(
-      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(13),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(13),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 210),
             curve: Curves.easeOutCubic,
@@ -414,20 +427,19 @@ class _ChromeAppointmentTab extends StatelessWidget {
                       end: Alignment.bottomRight,
                     )
                   : null,
-              borderRadius: BorderRadius.circular(12),
-              border: selected
-                  ? Border.all(
-                      color: status.color.withValues(alpha: isDark ? 0.76 : 0.62),
-                      width: 0.8,
-                    )
-                  : null,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: selected
+                    ? status.color.withValues(alpha: isDark ? 0.48 : 0.54)
+                    : pal.border.withValues(alpha: isDark ? 0.24 : 0.38),
+                width: 0.7,
+              ),
               boxShadow: selected
                   ? [
                       BoxShadow(
-                        color: status.color.withValues(alpha: isDark ? 0.38 : 0.30),
-                        blurRadius: 13,
-                        spreadRadius: 0.5,
-                        offset: const Offset(0, -2),
+                        color: status.color.withValues(alpha: isDark ? 0.30 : 0.22),
+                        blurRadius: 9,
+                        offset: const Offset(0, 2),
                       ),
                     ]
                   : const [],
@@ -443,7 +455,7 @@ class _ChromeAppointmentTab extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: (selected ? Colors.white : status.color).withValues(alpha: selected ? 0.45 : 0.25),
+                        color: (selected ? Colors.white : status.color).withValues(alpha: selected ? 0.38 : 0.22),
                         blurRadius: 4,
                       ),
                     ],
@@ -454,8 +466,8 @@ class _ChromeAppointmentTab extends StatelessWidget {
                   status.label,
                   style: TextStyle(
                     fontSize: 10.5,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: selected ? Colors.white : pal.textSecondary,
+                    fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                    color: selected ? Colors.white : pal.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 7),
@@ -464,7 +476,9 @@ class _ChromeAppointmentTab extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? Colors.white.withValues(alpha: 0.22) : status.color.withValues(alpha: 0.12),
+                    color: selected
+                        ? Colors.white.withValues(alpha: 0.22)
+                        : status.color.withValues(alpha: isDark ? 0.22 : 0.16),
                     borderRadius: BorderRadius.circular(7),
                   ),
                   child: Text(
@@ -472,7 +486,7 @@ class _ChromeAppointmentTab extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 9.5,
                       height: 1,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w900,
                       color: selected ? Colors.white : status.color,
                     ),
                   ),

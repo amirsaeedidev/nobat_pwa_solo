@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -100,6 +101,8 @@ class QuickActionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
     final actions = [
       ('نوبت جدید', HugeIcons.strokeRoundedAdd01, pal.primaryBright, '/appointments/new'),
       ('مشتری جدید', HugeIcons.strokeRoundedUser, pal.success, '/customers/new'),
@@ -108,44 +111,99 @@ class QuickActionsRow extends StatelessWidget {
       ('گزارش‌ها', HugeIcons.strokeRoundedChartColumnDots, pal.warning, '/reports'),
       ('صفحه رزرو', HugeIcons.strokeRoundedHome01, pal.info, '/book'),
     ];
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           for (final action in actions) ...[
-            InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              onTap: () => context.push(action.$4),
-              child: Container(
-                width: 86,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: pal.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: pal.border),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: action.$3.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      alignment: Alignment.center,
-                      child: HugeIcon(
-                        icon: action.$2,
-                        color: action.$3,
-                        size: 19,
+            Semantics(
+              button: true,
+              label: action.$1,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: LiquidGlassLayer(
+                  settings: LiquidGlassSettings.ios27Regular(
+                    brightness: brightness,
+                    tintAmount: 0.24,
+                  ),
+                  child: LiquidGlass(
+                    shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => context.push(action.$4),
+                        child: Container(
+                          width: 96,
+                          padding: const EdgeInsets.fromLTRB(8, 12, 8, 11),
+                          decoration: BoxDecoration(
+                            color: pal.surface.withValues(alpha: isDark ? 0.34 : 0.74),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: action.$3.withValues(alpha: isDark ? 0.38 : 0.30),
+                            ),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                action.$3.withValues(alpha: isDark ? 0.20 : 0.11),
+                                pal.surface.withValues(alpha: isDark ? 0.24 : 0.62),
+                              ],
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 50,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      action.$3.withValues(alpha: 0.28),
+                                      action.$3.withValues(alpha: 0.10),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: action.$3.withValues(alpha: 0.34),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: action.$3.withValues(alpha: isDark ? 0.22 : 0.13),
+                                      blurRadius: 12,
+                                      spreadRadius: -4,
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: HugeIcon(
+                                  icon: action.$2,
+                                  color: action.$3,
+                                  size: 28,
+                                ),
+                              ),
+                              const SizedBox(height: 9),
+                              Text(
+                                action.$1,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: pal.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      action.$1,
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: pal.textSecondary),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

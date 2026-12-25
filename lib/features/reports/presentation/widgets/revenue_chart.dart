@@ -277,7 +277,7 @@ class _StatusDonutPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dimension = math.min(size.width, size.height);
+    final dimension = math.min(size.width, size.height).toDouble();
     final center = Offset(size.width / 2, size.height / 2);
     final outerRadius = dimension * 0.43;
     final strokeWidth = dimension * 0.15;

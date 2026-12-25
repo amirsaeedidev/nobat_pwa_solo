@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -169,6 +171,7 @@ class _MobileDashboard extends StatelessWidget {
         _DashboardDayPicker(selectedDay: selectedDay, onSelected: onDaySelected),
         const SizedBox(height: 18),
         SectionHeader(
+          leading: const _DashboardCalendarUserIcon(),
           title: 'نوبت‌های روز انتخاب‌شده',
           actionLabel: 'مشاهده همه',
           onAction: () => context.go('/appointments'),
@@ -198,6 +201,44 @@ class _MobileDashboard extends StatelessWidget {
         const SizedBox(height: 12),
         RevenueCard(data: revenueSeries),
       ],
+    );
+  }
+}
+
+/// آیکون شیشه‌ای سربرگ نوبت‌های روز انتخاب‌شده.
+class _DashboardCalendarUserIcon extends StatelessWidget {
+  const _DashboardCalendarUserIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final brightness = Theme.of(context).brightness;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: LiquidGlassLayer(
+        settings: LiquidGlassSettings.ios27Regular(
+          brightness: brightness,
+          tintAmount: 0.20,
+        ),
+        child: LiquidGlass(
+          shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+          child: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: pal.primary.withValues(alpha: brightness == Brightness.dark ? 0.22 : 0.12),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: pal.primary.withValues(alpha: 0.28)),
+            ),
+            child: HugeIcon(
+              icon: HugeIcons.strokeRoundedCalendarUser,
+              color: pal.primaryBright,
+              size: 23,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -278,6 +319,7 @@ class _DesktopDashboard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SectionHeader(
+                      leading: const _DashboardCalendarUserIcon(),
                       title: 'نوبت‌های روز انتخاب‌شده',
                       actionLabel: 'مشاهده همه',
                       onAction: () => context.go('/appointments'),

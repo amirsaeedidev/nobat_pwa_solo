@@ -28,7 +28,6 @@ class CalendarPage extends StatelessWidget {
       p.view, p.anchor, p.selected, p.services, p.serviceId,
       p.loading, p.appointments, p.isHoliday(JalaliDate.today()),
     ));
-    final pal = context.pal;
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
     final controls = _CalendarGlassPanel(
@@ -104,11 +103,6 @@ class CalendarPage extends StatelessWidget {
                 _AgendaView(provider: provider),
               ],
             ),
-          const SizedBox(height: 12),
-          Text(
-            'تعطیلات هفتگی: ${provider.isHoliday(JalaliDate.today()) ? 'امروز تعطیل است' : 'بر اساس تنظیمات مجموعه'}',
-            style: TextStyle(fontSize: 10, color: pal.textMuted),
-          ),
         ],
       ),
     );
@@ -173,14 +167,43 @@ class _AgendaViewState extends State<_AgendaView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(title: 'نوبت‌های ${provider.selected.weekdayName}', subtitle: provider.selected.long, actionLabel: 'نوبت جدید', onAction: () => context.push('/appointments/new')),
+        SectionHeader(
+          title: 'نوبت‌های ${provider.selected.weekdayName}',
+          subtitle: provider.selected.long,
+          trailing: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => context.push('/appointments/new'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  HugeIcon(
+                    icon: HugeIcons.strokeRoundedAdd01,
+                    size: 15,
+                    color: context.pal.primaryBright,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'نوبت جدید',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: context.pal.primaryBright,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: 10),
         _CalendarGlassPanel(
           padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(
               height: 50,
-              padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 5, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(5, 4, 5, 4),
               decoration: BoxDecoration(
                 color: Color.alphaBlend(
                   _status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.07 : 0.045),
@@ -188,16 +211,17 @@ class _AgendaViewState extends State<_AgendaView> {
                     alpha: Theme.of(context).brightness == Brightness.dark ? 0.035 : 0.24,
                   ),
                 ),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-                border: Border(
-                  bottom: BorderSide(color: _status.color.withValues(alpha: 0.28)),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _status.color.withValues(alpha: 0.28),
+                  width: 0.8,
                 ),
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     for (final status in statusTabs) ...[
                       _ChromeAppointmentTab(
@@ -238,11 +262,7 @@ class _AgendaViewState extends State<_AgendaView> {
                   if (provider.loading)
                     const LoadingState(kind: SkeletonKind.appointments)
                   else if (visible.isEmpty)
-                    EmptyState(
-                      title: 'نوبت ${_status.label} برای این روز وجود ندارد',
-                      description: 'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.',
-                      compact: true,
-                    )
+                    _AgendaEmptyState(status: _status)
                   else
                     for (final appointment in visible)
                       Padding(
@@ -266,7 +286,87 @@ class _AgendaViewState extends State<_AgendaView> {
 }
 
 
-/// تب وضعیت نوبت با ظاهر تب‌های مرورگر؛ تب فعال به سطح محتوای زیر متصل دیده می‌شود.
+/// حالت خالی اختصاصی تب‌های نوبت؛ آیکون تقویم کاربر با قاب Liquid Glass.
+class _AgendaEmptyState extends StatelessWidget {
+  const _AgendaEmptyState({required this.status});
+
+  final AppointmentStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LiquidGlassLayer(
+            settings: LiquidGlassSettings.ios27Regular(
+              brightness: brightness,
+              tintAmount: 0.42,
+            ),
+            defaultAppearance: LiquidGlassAppearance.ios27Regular(
+              brightness: brightness,
+            ),
+            child: LiquidGlass(
+              shape: const LiquidRoundedSuperellipse(borderRadius: 34),
+              shadows: [
+                BoxShadow(
+                  color: status.color.withValues(alpha: 0.18),
+                  blurRadius: 18,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+              child: Container(
+                width: 66,
+                height: 66,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: status.color.withValues(alpha: isDark ? 0.18 : 0.11),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: status.color.withValues(alpha: 0.42),
+                    width: 0.9,
+                  ),
+                ),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedCalendarUser,
+                  size: 30,
+                  color: status.color,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'نوبت ${status.label} برای این روز وجود ندارد',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: pal.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'با انتخاب تب دیگر، وضعیت‌های دیگر نوبت‌های همین روز را ببینید.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.7,
+              color: pal.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// تب وضعیت نوبت با ظاهر مرورگری و گوشه‌های گرد در هر چهار سمت.
 class _ChromeAppointmentTab extends StatelessWidget {
   const _ChromeAppointmentTab({
     required this.status,
@@ -293,15 +393,13 @@ class _ChromeAppointmentTab extends StatelessWidget {
       Colors.black.withValues(alpha: isDark ? 0.06 : 0.10),
       status.color,
     );
-    final outline = Colors.white.withValues(alpha: isDark ? 0.62 : 0.72);
-
     return LiquidGlass(
       shape: const LiquidRoundedSuperellipse(borderRadius: 12),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+          borderRadius: BorderRadius.circular(12),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 210),
             curve: Curves.easeOutCubic,
@@ -316,16 +414,13 @@ class _ChromeAppointmentTab extends StatelessWidget {
                       end: Alignment.bottomRight,
                     )
                   : null,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              border: Border(
-                top: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
-                left: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
-                right: BorderSide(color: selected ? outline : Colors.transparent, width: 1),
-                bottom: BorderSide(
-                  color: selected ? status.color.withValues(alpha: 0.72) : Colors.transparent,
-                  width: 1,
-                ),
-              ),
+              borderRadius: BorderRadius.circular(12),
+              border: selected
+                  ? Border.all(
+                      color: status.color.withValues(alpha: isDark ? 0.76 : 0.62),
+                      width: 0.8,
+                    )
+                  : null,
               boxShadow: selected
                   ? [
                       BoxShadow(

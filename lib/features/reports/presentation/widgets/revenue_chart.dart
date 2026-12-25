@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/widgets/app_chart.dart';
+import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../data/models/dashboard_stats.dart';
 
@@ -238,7 +239,7 @@ class _StatusDonutChart extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    total.toString(),
+                    FaNum.ofInt(total),
                     style: TextStyle(
                       color: centerValueColor,
                       fontWeight: FontWeight.w800,
@@ -303,9 +304,9 @@ class _StatusDonutPainter extends CustomPainter {
         continue;
       }
 
-      final gap = math.min(0.055, visibleSweep * 0.12);
+      final gap = math.min(0.055, visibleSweep * 0.12).toDouble();
       final drawStart = startAngle + gap / 2;
-      final drawSweep = math.max(0.0, visibleSweep - gap);
+      final drawSweep = math.max(0.0, visibleSweep - gap).toDouble();
       final color = colorFor(entry.key);
 
       final glowPaint = Paint()

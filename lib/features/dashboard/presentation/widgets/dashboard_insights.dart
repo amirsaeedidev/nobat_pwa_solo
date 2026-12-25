@@ -21,7 +21,9 @@ class DashboardInsights extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
       LayoutBuilder(builder: (context, c) {
@@ -114,7 +116,8 @@ class DashboardInsights extends StatelessWidget {
         valueFormatter: (v) => FaNum.ofInt(v.round()),
       )),
       const SizedBox(height: 8),
-    ]);
+      ]),
+    );
   }
 
   Widget _select<T>(BuildContext context, String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> changed) {

@@ -226,10 +226,10 @@ class DayStatusCards extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final items = <(String, int, Color, List<List>)>[
       (
-        'در انتظار',
-        appointments.where((a) => a.status == AppointmentStatus.pending).length,
-        const Color(0xFFF59E0B),
-        HugeIcons.strokeRoundedCalendarClock,
+        'تکمیل‌شده',
+        appointments.where((a) => a.status == AppointmentStatus.completed).length,
+        const Color(0xFF2563EB),
+        HugeIcons.strokeRoundedUserCheck01,
       ),
       (
         'تأییدشده',
@@ -238,14 +238,14 @@ class DayStatusCards extends StatelessWidget {
         HugeIcons.strokeRoundedCalendarCheck,
       ),
       (
-        'تکمیل‌شده',
-        appointments.where((a) => a.status == AppointmentStatus.completed).length,
-        const Color(0xFF2563EB),
-        HugeIcons.strokeRoundedUserCheck01,
+        'در انتظار',
+        appointments.where((a) => a.status == AppointmentStatus.pending).length,
+        const Color(0xFFF59E0B),
+        HugeIcons.strokeRoundedCalendarClock,
       ),
       (
-        'لغوشده',
-        appointments.where((a) => a.status == AppointmentStatus.cancelled).length,
+        'ردشده',
+        appointments.where((a) => a.status == AppointmentStatus.rejected).length,
         const Color(0xFFDC2626),
         HugeIcons.strokeRoundedCalendarRemove01,
       ),
@@ -280,7 +280,7 @@ class DayStatusCards extends StatelessWidget {
                       label: '${items[index].$1}: ${FaNum.ofInt(items[index].$2)}',
                       child: AppCard(
                         radius: 16,
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                         color: items[index].$3.withValues(alpha: isDark ? 0.18 : 0.11),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -290,8 +290,8 @@ class DayStatusCards extends StatelessWidget {
                               child: LiquidGlass(
                                 shape: const LiquidRoundedSuperellipse(borderRadius: 12),
                                 child: Container(
-                                  width: 36,
-                                  height: 36,
+                                  width: 46,
+                                  height: 46,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
@@ -302,7 +302,7 @@ class DayStatusCards extends StatelessWidget {
                                         items[index].$3.withValues(alpha: isDark ? 0.11 : 0.07),
                                       ],
                                     ),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
                                       color: items[index].$3.withValues(alpha: 0.42),
                                     ),
@@ -317,12 +317,12 @@ class DayStatusCards extends StatelessWidget {
                                   child: HugeIcon(
                                     icon: items[index].$4,
                                     color: items[index].$3,
-                                    size: 21,
+                                    size: 29,
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Text(
                               FaNum.ofInt(items[index].$2),
                               maxLines: 1,
@@ -332,18 +332,6 @@ class DayStatusCards extends StatelessWidget {
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: items[index].$3,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              items[index].$1,
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w600,
-                                color: pal.textSecondary,
                               ),
                             ),
                           ],

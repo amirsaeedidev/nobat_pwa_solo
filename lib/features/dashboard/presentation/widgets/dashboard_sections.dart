@@ -252,7 +252,7 @@ class DayStatusCards extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const spacing = 9.0;
+        const spacing = 15.0;
         final width = (constraints.maxWidth - spacing * 3) / 4;
         return LiquidGlassLayer(
           settings: DashboardGlassStyle.settings(context),
@@ -289,9 +289,9 @@ class DayStatusCards extends StatelessWidget {
                               child: LiquidGlass(
                                 shape: const LiquidRoundedSuperellipse(borderRadius: 14),
                                 child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  padding: const EdgeInsets.all(5),
+                                  width: 32,
+                                  height: 32,
+                                  padding: const EdgeInsets.all(2.5),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
@@ -322,14 +322,14 @@ class DayStatusCards extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 7),
+                            const SizedBox(height: 9),
                             Text(
                               FaNum.ofInt(items[index].$2),
                               maxLines: 1,
                               textAlign: TextAlign.center,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 17,
                                 fontWeight: FontWeight.w800,
                                 color: items[index].$3,
                               ),

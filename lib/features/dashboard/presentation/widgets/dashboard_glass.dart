@@ -1,19 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+
 import '../../../../app/theme/app_palette.dart';
 
 /// Shared transparency policy for every Liquid Glass surface on the dashboard.
-/// Light themes stay completely untinted; dark themes use only a subtle surface tint.
+/// Avoids the dark regular-material wash in light and pastel themes.
 class DashboardGlassStyle {
   const DashboardGlassStyle._();
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
+  /// Use the package's stable public constructor rather than unavailable
+  /// ios27Clear presets (not exposed by the pinned dev.2 dependency).
   static LiquidGlassSettings settings(BuildContext context) =>
-      const LiquidGlassSettings.ios27Clear(tintAmount: 0);
+      const LiquidGlassSettings(
+        refractionHeight: 0,
+        refractionAmount: 0,
+        frost: 0,
+        dispersion: 0,
+        highlight: 0,
+        contourStrength: 0,
+        bevelShadowStrength: 0,
+        tintAmount: 0,
+      );
 
   static LiquidGlassAppearance appearance(BuildContext context) =>
-      LiquidGlassAppearance.ios27Clear(
+      LiquidGlassAppearance(
         tint: isDark(context)
             ? const Color(0x16000000)
             : const Color(0x00000000),

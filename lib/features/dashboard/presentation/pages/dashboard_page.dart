@@ -317,7 +317,7 @@ class _DashboardCalendarUserIcon extends StatelessWidget {
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: brightness,
-          tintAmount: 0.20,
+          tintAmount: pal.id == 'pastel_pink' ? 0.32 : 0.20,
         ),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 12),

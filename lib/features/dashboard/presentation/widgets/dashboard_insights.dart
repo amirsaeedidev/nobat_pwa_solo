@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_chart.dart';
 import '../../../../data/models/report_analytics.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../core/widgets/app_card.dart';
+import 'dashboard_glass.dart';
 
 /// نمودارها و شاخص‌های داشبورد از مدل گزارش مشترک تغذیه می‌شوند.
 class DashboardInsights extends StatelessWidget {
@@ -37,9 +38,23 @@ class DashboardInsights extends StatelessWidget {
       }),
       // Compact gap between analytics and combined filters.
       const SizedBox(height: 2),
-      LiquidGlass(
-          shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-          child: AppCard(color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.76), borderColor: pal.border.withValues(alpha: 0.82), padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      DashboardGlassClip(
+        radius: 18,
+        child: LiquidGlassLayer(
+          settings: LiquidGlassSettings.ios27Regular(
+            brightness: Theme.of(context).brightness,
+            tintAmount: pal.id == 'pastel_pink' ? 0.34 : 0.27,
+          ),
+          child: LiquidGlass(
+            shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              decoration: BoxDecoration(
+                color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.76),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: pal.border.withValues(alpha: 0.82)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
@@ -58,7 +73,9 @@ class DashboardInsights extends StatelessWidget {
         }),
         Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(
           onPressed: () => onFilterChanged(const ReportAnalyticsFilter()), child: const Text('پاک‌کردن فیلترها'))),
-      ]),
+              ]),
+            ),
+          ),
         ),
       ),
       const SizedBox(height: 12),
@@ -152,9 +169,14 @@ class DashboardInsights extends StatelessWidget {
       if (selection != null) changed(selection.value);
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: LiquidGlass(
+    return DashboardGlassClip(
+      radius: 14,
+      child: LiquidGlassLayer(
+        settings: LiquidGlassSettings.ios27Regular(
+          brightness: Theme.of(context).brightness,
+          tintAmount: context.pal.id == 'pastel_pink' ? 0.32 : 0.25,
+        ),
+        child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 14),
           child: Material(
             color: Colors.transparent,
@@ -223,12 +245,12 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+    return DashboardGlassClip(
+      radius: 18,
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: Theme.of(context).brightness,
-          tintAmount: 0.22,
+          tintAmount: pal.id == 'pastel_pink' ? 0.32 : 0.24,
         ),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 18),

@@ -9,6 +9,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../features/dashboard/presentation/widgets/dashboard_glass.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/appointment_receipt.dart';

@@ -126,7 +126,7 @@ class QuickActionsRow extends StatelessWidget {
                 child: LiquidGlassLayer(
                   settings: LiquidGlassSettings.ios27Regular(
                     brightness: brightness,
-                    tintAmount: 0.24,
+                    tintAmount: pal.id == 'pastel_pink' ? 0.34 : 0.24,
                   ),
                   child: LiquidGlass(
                     shape: const LiquidRoundedSuperellipse(borderRadius: 18),

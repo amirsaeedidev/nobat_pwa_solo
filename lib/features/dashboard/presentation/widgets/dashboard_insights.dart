@@ -22,7 +22,7 @@ class DashboardInsights extends StatelessWidget {
     final pal = context.pal;
     const bookingSources = <String, String>{'admin': 'تأیید ادمین', 'public_form': 'فرم رزرو'};
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsetsDirectional.only(top: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(title: 'تحلیل مالی و عملکرد یک ماه اخیر', subtitle: 'گزارش عملکرد و وضعیت مالی در یک ماه اخیر · ${analytics.range.label}'),
       const SizedBox(height: 10),
@@ -33,7 +33,7 @@ class DashboardInsights extends StatelessWidget {
           childAspectRatio: c.maxWidth < 360 ? 1.45 : 1.7,
           children: [
             _MetricTile('درآمد خالص', Fmt.compactMoneyShort(analytics.netRevenue), pal.success, HugeIcons.strokeRoundedMoneyReceive01),
-            _MetricTile('وصول‌شده', Fmt.compactMoneyShort(analytics.collectedRevenue), pal.info, HugeIcons.strokeRoundedMoneyBag01),
+            _MetricTile('فروش تکمیل‌شده', Fmt.compactMoneyShort(analytics.revenue), pal.info, HugeIcons.strokeRoundedMoneyBag01),
             _MetricTile('سود خالص', Fmt.compactMoneyShort(analytics.netProfit), pal.primary, HugeIcons.strokeRoundedChartColumnDots),
             _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, HugeIcons.strokeRoundedCreditCard),
           ]);

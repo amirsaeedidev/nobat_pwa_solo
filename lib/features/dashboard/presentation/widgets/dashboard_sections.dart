@@ -222,7 +222,6 @@ class DayStatusCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pal = context.pal;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final items = <(String, int, Color, List<List>)>[
       (

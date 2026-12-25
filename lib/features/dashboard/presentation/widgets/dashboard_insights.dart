@@ -43,16 +43,16 @@ class DashboardInsights extends StatelessWidget {
         child: LiquidGlassLayer(
           settings: LiquidGlassSettings.ios27Regular(
             brightness: Theme.of(context).brightness,
-            tintAmount: pal.id == 'pastel_pink' ? 0.34 : 0.27,
+            tintAmount: DashboardGlassStyle.tintAmount(context),
           ),
           child: LiquidGlass(
             shape: const LiquidRoundedSuperellipse(borderRadius: 18),
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
               decoration: BoxDecoration(
-                color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.76),
+                color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: pal.border.withValues(alpha: 0.82)),
+                border: Border.all(color: pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -174,7 +174,7 @@ class DashboardInsights extends StatelessWidget {
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: Theme.of(context).brightness,
-          tintAmount: context.pal.id == 'pastel_pink' ? 0.32 : 0.25,
+          tintAmount: DashboardGlassStyle.tintAmount(context),
         ),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 14),
@@ -186,9 +186,9 @@ class DashboardInsights extends StatelessWidget {
                 key: fieldKey,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 decoration: BoxDecoration(
-                  color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.72),
+                  color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: pal.border.withValues(alpha: 0.85)),
+                  border: Border.all(color: pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
                 ),
                 child: Row(
                   children: [
@@ -250,16 +250,16 @@ class _MetricTile extends StatelessWidget {
       child: LiquidGlassLayer(
         settings: LiquidGlassSettings.ios27Regular(
           brightness: Theme.of(context).brightness,
-          tintAmount: pal.id == 'pastel_pink' ? 0.32 : 0.24,
+          tintAmount: DashboardGlassStyle.tintAmount(context),
         ),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 18),
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
             decoration: BoxDecoration(
-              color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.72),
+              color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: pal.border.withValues(alpha: 0.85)),
+              border: Border.all(color: pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
             ),
             child: Row(
               children: [

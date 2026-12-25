@@ -215,25 +215,33 @@ class QuickActionsRow extends StatelessWidget {
   }
 }
 
-/// سه شاخص وضعیت نوبت‌های تاریخ انتخاب‌شده با رنگ‌های ثابت.
+/// چهار شاخص وضعیت نوبت‌های تاریخ انتخاب‌شده با آیکون‌های شیشه‌ای.
 class DayStatusCards extends StatelessWidget {
   const DayStatusCards({super.key, required this.appointments});
   final List<Appointment> appointments;
 
   @override
   Widget build(BuildContext context) {
+    final pal = context.pal;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final items = <(String, int, Color, List<List>)>[
       (
-        'تکمیل‌شده',
-        appointments.where((a) => a.status == AppointmentStatus.completed).length,
-        const Color(0xFF2563EB),
-        HugeIcons.strokeRoundedTaskDone01,
+        'در انتظار',
+        appointments.where((a) => a.status == AppointmentStatus.pending).length,
+        const Color(0xFFF59E0B),
+        HugeIcons.strokeRoundedCalendarClock,
       ),
       (
         'تأییدشده',
         appointments.where((a) => a.status == AppointmentStatus.confirmed).length,
         const Color(0xFF16A34A),
-        HugeIcons.strokeRoundedCheckmarkCircle02,
+        HugeIcons.strokeRoundedCalendarCheck,
+      ),
+      (
+        'تکمیل‌شده',
+        appointments.where((a) => a.status == AppointmentStatus.completed).length,
+        const Color(0xFF2563EB),
+        HugeIcons.strokeRoundedUserCheck01,
       ),
       (
         'لغوشده',
@@ -245,48 +253,108 @@ class DayStatusCards extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const spacing = 8.0;
-        final width = (constraints.maxWidth - spacing * 2) / 3;
-        return Row(
-          children: [
-            for (var index = 0; index < items.length; index++) ...[
-              if (index > 0) const SizedBox(width: spacing),
-              SizedBox(
-                width: width,
-                child: Semantics(
-                  label: '${items[index].$1}: ${FaNum.ofInt(items[index].$2)}',
-                  child: AppCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 13),
-                    color: items[index].$3.withValues(alpha: 0.12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        HugeIcon(
-                          icon: items[index].$4,
-                          color: items[index].$3,
-                          size: 19,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            FaNum.ofInt(items[index].$2),
-                            maxLines: 1,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: items[index].$3,
+        const spacing = 6.0;
+        final width = (constraints.maxWidth - spacing * 3) / 4;
+        return LiquidGlassLayer(
+          settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
+          child: Row(
+            children: [
+              for (var index = 0; index < items.length; index++) ...[
+                if (index > 0) const SizedBox(width: spacing),
+                SizedBox(
+                  width: width,
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey('day-status-${items[index].$1}-${items[index].$2}'),
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: Duration(milliseconds: 500 + index * 75),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, progress, child) => Opacity(
+                      opacity: progress,
+                      child: Transform.translate(
+                        offset: Offset(0, 7 * (1 - progress)),
+                        child: child,
+                      ),
+                    ),
+                    child: Semantics(
+                      label: '${items[index].$1}: ${FaNum.ofInt(items[index].$2)}',
+                      child: AppCard(
+                        radius: 16,
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+                        color: items[index].$3.withValues(alpha: isDark ? 0.18 : 0.11),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DashboardGlassClip(
+                              radius: 12,
+                              child: LiquidGlass(
+                                shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        items[index].$3.withValues(alpha: isDark ? 0.25 : 0.16),
+                                        items[index].$3.withValues(alpha: isDark ? 0.11 : 0.07),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: items[index].$3.withValues(alpha: 0.42),
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: items[index].$3.withValues(alpha: isDark ? 0.16 : 0.09),
+                                        blurRadius: 10,
+                                        spreadRadius: -4,
+                                      ),
+                                    ],
+                                  ),
+                                  child: HugeIcon(
+                                    icon: items[index].$4,
+                                    color: items[index].$3,
+                                    size: 21,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 6),
+                            Text(
+                              FaNum.ofInt(items[index].$2),
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: items[index].$3,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              items[index].$1,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w600,
+                                color: pal.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         );
       },
     );

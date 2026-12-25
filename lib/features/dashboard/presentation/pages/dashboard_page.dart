@@ -221,10 +221,8 @@ class _SelectedDayEmptyState extends StatelessWidget {
       child: DashboardGlassClip(
         radius: 22,
         child: LiquidGlassLayer(
-          settings: LiquidGlassSettings.ios27Regular(
-            brightness: brightness,
-            tintAmount: DashboardGlassStyle.tintAmount(context),
-          ),
+          settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
           child: LiquidGlass(
             shape: const LiquidRoundedSuperellipse(borderRadius: 22),
             child: Container(
@@ -317,10 +315,8 @@ class _DashboardCalendarUserIcon extends StatelessWidget {
     return DashboardGlassClip(
       radius: 12,
       child: LiquidGlassLayer(
-        settings: LiquidGlassSettings.ios27Regular(
-          brightness: brightness,
-          tintAmount: DashboardGlassStyle.tintAmount(context),
-        ),
+        settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 12),
           child: Container(

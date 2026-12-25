@@ -26,8 +26,8 @@ class NavDestination {
 
 const List<NavDestination> appDestinations = [
   NavDestination(label: 'پیشخوان', icon: Icons.grid_view_rounded, activeIcon: Icons.dashboard_rounded, route: '/dashboard'),
-  NavDestination(label: 'نوبت‌ها', icon: Icons.event_note_rounded, activeIcon: Icons.event_available_rounded, route: '/appointments'),
-  NavDestination(label: 'تقویم', icon: Icons.calendar_month_rounded, activeIcon: Icons.calendar_month_rounded, hugeIcon: HugeIcons.strokeRoundedCalendarCheckIn01, activeHugeIcon: HugeIcons.strokeRoundedCalendarCheckIn01, route: '/calendar'),
+  NavDestination(label: 'نوبت‌ها', icon: Icons.event_note_rounded, activeIcon: Icons.event_available_rounded, hugeIcon: HugeIcons.strokeRoundedCalendarAdd02, activeHugeIcon: HugeIcons.strokeRoundedCalendarAdd02, route: '/appointments'),
+  NavDestination(label: 'تقویم', icon: Icons.calendar_month_rounded, activeIcon: Icons.calendar_month_rounded, hugeIcon: HugeIcons.strokeRoundedCalendar03, activeHugeIcon: HugeIcons.strokeRoundedCalendar03, route: '/calendar'),
   NavDestination(label: 'مشتریان', icon: Icons.people_alt_outlined, activeIcon: Icons.people_alt_rounded, route: '/customers'),
   NavDestination(label: 'خدمات', icon: Icons.content_cut_rounded, activeIcon: Icons.content_cut_rounded, route: '/services'),
   NavDestination(label: 'پیامک', icon: Icons.sms_outlined, activeIcon: Icons.sms_rounded, route: '/sms'),

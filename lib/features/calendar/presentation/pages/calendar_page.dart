@@ -181,7 +181,7 @@ class _AgendaViewState extends State<_AgendaView> {
                   HugeIcon(
                     icon: HugeIcons.strokeRoundedAdd01,
                     size: 15,
-                    color: context.pal.primaryBright,
+                    color: context.pal.textPrimary,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -189,7 +189,7 @@ class _AgendaViewState extends State<_AgendaView> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: context.pal.primaryBright,
+                      color: context.pal.textPrimary,
                     ),
                   ),
                 ],

@@ -285,12 +285,13 @@ class DayStatusCards extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             DashboardGlassClip(
-                              radius: 12,
+                              radius: 14,
                               child: LiquidGlass(
-                                shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+                                shape: const LiquidRoundedSuperellipse(borderRadius: 14),
                                 child: Container(
-                                  width: 46,
-                                  height: 46,
+                                  width: 58,
+                                  height: 58,
+                                  padding: const EdgeInsets.all(5),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
@@ -301,7 +302,7 @@ class DayStatusCards extends StatelessWidget {
                                         items[index].$3.withValues(alpha: isDark ? 0.11 : 0.07),
                                       ],
                                     ),
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
                                       color: items[index].$3.withValues(alpha: 0.42),
                                     ),
@@ -316,7 +317,7 @@ class DayStatusCards extends StatelessWidget {
                                   child: HugeIcon(
                                     icon: items[index].$4,
                                     color: items[index].$3,
-                                    size: 29,
+                                    size: 36,
                                   ),
                                 ),
                               ),

@@ -227,6 +227,7 @@ class DashboardInsights extends StatelessWidget {
             ),
           ),
         ),
+      ),
     );
   }
 }

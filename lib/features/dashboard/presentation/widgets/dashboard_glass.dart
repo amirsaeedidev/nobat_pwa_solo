@@ -22,9 +22,9 @@ class DashboardGlassStyle {
         frost: 5,
         dispersion: 0.9,
         highlight: 0,
-        contourStrength: 1,
-        contourDirectionality: 1,
-        bevelShadowStrength: 1,
+        contourStrength: 0.1,
+        contourDirectionality: 0.1,
+        bevelShadowStrength: 0.1,
         tintAmount: 0,
       );
 

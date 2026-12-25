@@ -351,7 +351,7 @@ class _StatusDonutPainter extends CustomPainter {
       oldDelegate.brightness != brightness;
 }
 
- for existing report layouts.
+/// Shared entrance animation retained for existing report layouts.
 class ReportChartEntrance extends StatelessWidget {
   const ReportChartEntrance({super.key, required this.child});
   final Widget child;

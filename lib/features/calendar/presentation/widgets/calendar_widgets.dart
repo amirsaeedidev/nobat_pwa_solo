@@ -83,7 +83,7 @@ class JalaliMonthGrid extends StatelessWidget {
                                     JalaliDate.weekdayShortNames[index],
                                     style: TextStyle(
                                       fontSize: compact ? 10 : 11,
-                                      color: pal.primaryBright,
+                                      color: pal.textPrimary,
                                       fontWeight: FontWeight.w900,
                                     ),
                                   ),

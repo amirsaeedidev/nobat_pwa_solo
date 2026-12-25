@@ -32,60 +32,7 @@ class AppointmentReceiptsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DashboardGlassClip(
-              radius: 26,
-              child: LiquidGlassLayer(
-                settings: DashboardGlassStyle.settings(context),
-                defaultAppearance: DashboardGlassStyle.appearance(context),
-                child: LiquidGlass(
-                  shape: const LiquidRoundedSuperellipse(borderRadius: 26),
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: DashboardGlassStyle.surface(context, darkAlpha: 0.10),
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(
-                        color: context.pal.primary.withValues(
-                          alpha: DashboardGlassStyle.borderAlpha(context),
-                        ),
-                      ),
-                    ),
-                    child: TabBar(
-                      tabs: const [
-                        Tab(text: 'در انتظار'),
-                        Tab(text: 'تأیید شده'),
-                        Tab(text: 'رد شده'),
-                      ],
-                      labelColor: Colors.white,
-                      unselectedLabelColor: context.pal.textMuted,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      indicatorAnimation: TabIndicatorAnimation.elastic,
-                      indicator: BoxDecoration(
-                        gradient: context.pal.primaryGradient,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: context.pal.primaryBright.withValues(alpha: 0.65),
-                        ),
-                        boxShadow: AppShadows.glow(
-                          context.pal.primary,
-                          opacity: 0.14,
-                          blur: 10,
-                        ),
-                      ),
-                      dividerColor: Colors.transparent,
-                      labelStyle: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      unselectedLabelStyle: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const _LiquidReceiptTabs(),
             const SizedBox(height: 12),
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.62,
@@ -98,6 +45,175 @@ class AppointmentReceiptsPage extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class _LiquidReceiptTabs extends StatefulWidget {
+  const _LiquidReceiptTabs();
+
+  @override
+  State<_LiquidReceiptTabs> createState() => _LiquidReceiptTabsState();
+}
+
+class _LiquidReceiptTabsState extends State<_LiquidReceiptTabs> {
+  TabController? _controller;
+  int _selectedIndex = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = DefaultTabController.of(context);
+    if (identical(controller, _controller)) return;
+    _controller?.removeListener(_handleControllerChanged);
+    _controller = controller;
+    _selectedIndex = controller.index;
+    controller.addListener(_handleControllerChanged);
+  }
+
+  void _handleControllerChanged() {
+    final nextIndex = _controller?.index ?? 0;
+    if (nextIndex == _selectedIndex || !mounted) return;
+    setState(() => _selectedIndex = nextIndex);
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_handleControllerChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    const labels = ['در انتظار', 'تأیید شده', 'رد شده'];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return DashboardGlassClip(
+      radius: 999,
+      child: LiquidGlassLayer(
+        settings: DashboardGlassStyle.settings(context),
+        defaultAppearance: DashboardGlassStyle.appearance(context),
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: pal.border.withValues(
+                alpha: DashboardGlassStyle.borderAlpha(context),
+              ),
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tabWidth = constraints.maxWidth / labels.length;
+              final alignment = switch (_selectedIndex) {
+                0 => AlignmentDirectional.centerStart,
+                1 => Alignment.center,
+                _ => AlignmentDirectional.centerEnd,
+              };
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedAlign(
+                    alignment: alignment,
+                    duration: const Duration(milliseconds: 520),
+                    curve: Curves.elasticOut,
+                    child: SizedBox(
+                      width: tabWidth,
+                      height: 44,
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey(_selectedIndex),
+                        tween: Tween<double>(begin: 0.88, end: 1),
+                        duration: const Duration(milliseconds: 620),
+                        curve: Curves.elasticOut,
+                        builder: (context, scale, child) => Transform.scale(
+                          scale: scale,
+                          child: child,
+                        ),
+                        child: LiquidGlass(
+                          shape: const LiquidRoundedSuperellipse(
+                            borderRadius: 999,
+                          ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: DashboardGlassStyle.surface(
+                                context,
+                                darkAlpha: 0.34,
+                              ),
+                              gradient: LinearGradient(
+                                begin: AlignmentDirectional.topStart,
+                                end: AlignmentDirectional.bottomEnd,
+                                colors: [
+                                  pal.primary.withValues(
+                                    alpha: isDark ? 0.36 : 0.20,
+                                  ),
+                                  pal.primaryBright.withValues(
+                                    alpha: isDark ? 0.18 : 0.12,
+                                  ),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: pal.primaryBright.withValues(
+                                  alpha: isDark ? 0.70 : 0.52,
+                                ),
+                              ),
+                              boxShadow: AppShadows.glow(
+                                pal.primary,
+                                opacity: 0.20,
+                                blur: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (var index = 0; index < labels.length; index++)
+                        Expanded(
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: () => _controller?.animateTo(
+                                index,
+                                duration: const Duration(milliseconds: 460),
+                                curve: Curves.easeOutCubic,
+                              ),
+                              child: SizedBox(
+                                height: 44,
+                                child: Center(
+                                  child: AnimatedDefaultTextStyle(
+                                    duration: const Duration(milliseconds: 180),
+                                    style: TextStyle(
+                                      color: _selectedIndex == index
+                                          ? pal.textPrimary
+                                          : pal.textMuted,
+                                      fontSize: 11,
+                                      fontWeight: _selectedIndex == index
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                    ),
+                                    child: Text(labels[index]),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

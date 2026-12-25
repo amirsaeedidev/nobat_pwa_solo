@@ -358,7 +358,7 @@ class StatusBreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -122,53 +122,43 @@ class _LiquidReceiptTabsState extends State<_LiquidReceiptTabs> {
                 children: [
                   AnimatedAlign(
                     alignment: alignment,
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.elasticOut,
+                    duration: const Duration(milliseconds: 360),
+                    curve: Curves.easeInOutCubic,
                     child: SizedBox(
                       width: tabWidth,
                       height: 44,
-                      child: TweenAnimationBuilder<double>(
-                        key: ValueKey(_selectedIndex),
-                        tween: Tween<double>(begin: 0.88, end: 1),
-                        duration: const Duration(milliseconds: 620),
-                        curve: Curves.elasticOut,
-                        builder: (context, scale, child) => Transform.scale(
-                          scale: scale,
-                          child: child,
+                      child: LiquidGlass(
+                        shape: const LiquidRoundedSuperellipse(
+                          borderRadius: 999,
                         ),
-                        child: LiquidGlass(
-                          shape: const LiquidRoundedSuperellipse(
-                            borderRadius: 999,
-                          ),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: DashboardGlassStyle.surface(
-                                context,
-                                darkAlpha: 0.34,
-                              ),
-                              gradient: LinearGradient(
-                                begin: AlignmentDirectional.topStart,
-                                end: AlignmentDirectional.bottomEnd,
-                                colors: [
-                                  pal.primary.withValues(
-                                    alpha: isDark ? 0.36 : 0.20,
-                                  ),
-                                  pal.primaryBright.withValues(
-                                    alpha: isDark ? 0.18 : 0.12,
-                                  ),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: pal.primaryBright.withValues(
-                                  alpha: isDark ? 0.70 : 0.52,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: DashboardGlassStyle.surface(
+                              context,
+                              darkAlpha: 0.34,
+                            ),
+                            gradient: LinearGradient(
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                              colors: [
+                                pal.primary.withValues(
+                                  alpha: isDark ? 0.36 : 0.20,
                                 ),
+                                pal.primaryBright.withValues(
+                                  alpha: isDark ? 0.18 : 0.12,
+                                ),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: pal.primaryBright.withValues(
+                                alpha: isDark ? 0.70 : 0.52,
                               ),
-                              boxShadow: AppShadows.glow(
-                                pal.primary,
-                                opacity: 0.20,
-                                blur: 14,
-                              ),
+                            ),
+                            boxShadow: AppShadows.glow(
+                              pal.primary,
+                              opacity: 0.20,
+                              blur: 14,
                             ),
                           ),
                         ),
@@ -185,8 +175,8 @@ class _LiquidReceiptTabsState extends State<_LiquidReceiptTabs> {
                               borderRadius: BorderRadius.circular(999),
                               onTap: () => _controller?.animateTo(
                                 index,
-                                duration: const Duration(milliseconds: 460),
-                                curve: Curves.easeOutCubic,
+                                duration: const Duration(milliseconds: 360),
+                                curve: Curves.easeInOutCubic,
                               ),
                               child: SizedBox(
                                 height: 44,

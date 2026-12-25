@@ -9,6 +9,7 @@ import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/activity_tile.dart';
 import '../../../../core/widgets/app_card.dart';
+import 'dashboard_glass.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/activity_log.dart';
 import '../../../../data/models/appointment.dart';
@@ -120,8 +121,8 @@ class QuickActionsRow extends StatelessWidget {
             Semantics(
               button: true,
               label: action.$1,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+              child: DashboardGlassClip(
+                radius: 18,
                 child: LiquidGlassLayer(
                   settings: LiquidGlassSettings.ios27Regular(
                     brightness: brightness,

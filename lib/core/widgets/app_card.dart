@@ -89,6 +89,7 @@ class SectionHeader extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.accent,
+    this.leading,
     this.subtitle,
     this.trailing,
   });
@@ -97,6 +98,7 @@ class SectionHeader extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Color? accent;
+  final Widget? leading;
   final String? subtitle;
   final Widget? trailing;
 
@@ -105,14 +107,15 @@ class SectionHeader extends StatelessWidget {
     final pal = context.pal;
     return Row(
       children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: accent ?? pal.primary,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
+        leading ??
+            Container(
+              width: 4,
+              height: 18,
+              decoration: BoxDecoration(
+                color: accent ?? pal.primary,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
         const SizedBox(width: 8),
         Expanded(
           child: Column(

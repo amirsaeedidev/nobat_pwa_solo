@@ -44,20 +44,23 @@ class JalaliMonthGrid extends StatelessWidget {
       child: Column(
         children: [
           LiquidGlass(
-            shape: const LiquidRoundedSuperellipse(borderRadius: 14),
+            shape: const LiquidRoundedSuperellipse(borderRadius: 16),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    pal.surfaceAlt.withValues(alpha: 0.58),
-                    pal.surface.withValues(alpha: 0.34),
+                    pal.surfaceAlt.withValues(alpha: brightness == Brightness.dark ? 0.62 : 0.82),
+                    pal.surface.withValues(alpha: brightness == Brightness.dark ? 0.42 : 0.68),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: pal.border.withValues(alpha: 0.72)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: pal.border.withValues(alpha: brightness == Brightness.dark ? 0.72 : 0.86),
+                  width: 0.9,
+                ),
               ),
               child: Row(
                 children: [
@@ -66,23 +69,37 @@ class JalaliMonthGrid extends StatelessWidget {
                       child: Center(
                         child: today.weekday == index
                             ? LiquidGlass(
-                                shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                                shape: const LiquidRoundedSuperellipse(borderRadius: 20),
+                                shadows: [
+                                  BoxShadow(
+                                    color: pal.primary.withValues(alpha: brightness == Brightness.dark ? 0.34 : 0.22),
+                                    blurRadius: 11,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                                 child: Container(
-                                  width: 30,
-                                  height: 30,
+                                  width: 32,
+                                  height: 32,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: pal.primary.withValues(alpha: 0.16),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        pal.primary.withValues(alpha: brightness == Brightness.dark ? 0.48 : 0.22),
+                                        pal.primaryBright.withValues(alpha: brightness == Brightness.dark ? 0.30 : 0.14),
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: pal.primary.withValues(alpha: 0.48),
-                                      width: 0.9,
+                                      color: pal.primary.withValues(alpha: brightness == Brightness.dark ? 0.88 : 0.76),
+                                      width: 1.1,
                                     ),
                                   ),
                                   child: Text(
                                     JalaliDate.weekdayShortNames[index],
                                     style: TextStyle(
-                                      fontSize: compact ? 10 : 11,
+                                      fontSize: compact ? 10.5 : 11.5,
                                       color: pal.textPrimary,
                                       fontWeight: FontWeight.w900,
                                     ),
@@ -90,15 +107,15 @@ class JalaliMonthGrid extends StatelessWidget {
                                 ),
                               )
                             : SizedBox(
-                                width: 30,
-                                height: 30,
+                                width: 32,
+                                height: 32,
                                 child: Center(
                                   child: Text(
                                     JalaliDate.weekdayShortNames[index],
                                     style: TextStyle(
-                                      fontSize: compact ? 10 : 11,
+                                      fontSize: compact ? 10.5 : 11.5,
                                       color: pal.textPrimary,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ),
@@ -218,57 +235,9 @@ class JalaliMonthGrid extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 7),
-          Transform.translate(
-            offset: const Offset(0, -40),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: [
-                  _LegendDot(color: AppointmentStatus.confirmed.color, label: 'تأیید شده'),
-                  const SizedBox(width: 14),
-                  _LegendDot(color: AppointmentStatus.pending.color, label: 'در انتظار'),
-                  const SizedBox(width: 14),
-                  _LegendDot(color: AppointmentStatus.completed.color, label: 'تکمیل شده'),
-                  const SizedBox(width: 14),
-                  _LegendDot(color: AppointmentStatus.cancelled.color, label: 'تعطیل'),
-                ],
-              ),
-            ),
-          ),
+
         ],
       ),
-    );
-  }
-}
-
-class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
-
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 9,
-          height: 9,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.30), blurRadius: 5)],
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: context.pal.textSecondary),
-        ),
-      ],
     );
   }
 }

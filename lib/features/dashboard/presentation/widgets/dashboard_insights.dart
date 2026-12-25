@@ -41,10 +41,8 @@ class DashboardInsights extends StatelessWidget {
       DashboardGlassClip(
         radius: 18,
         child: LiquidGlassLayer(
-          settings: LiquidGlassSettings.ios27Regular(
-            brightness: Theme.of(context).brightness,
-            tintAmount: DashboardGlassStyle.tintAmount(context),
-          ),
+          settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
           child: LiquidGlass(
             shape: const LiquidRoundedSuperellipse(borderRadius: 18),
             child: Container(
@@ -172,10 +170,8 @@ class DashboardInsights extends StatelessWidget {
     return DashboardGlassClip(
       radius: 14,
       child: LiquidGlassLayer(
-        settings: LiquidGlassSettings.ios27Regular(
-          brightness: Theme.of(context).brightness,
-          tintAmount: DashboardGlassStyle.tintAmount(context),
-        ),
+        settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 14),
           child: Material(
@@ -249,10 +245,8 @@ class _MetricTile extends StatelessWidget {
     return DashboardGlassClip(
       radius: 18,
       child: LiquidGlassLayer(
-        settings: LiquidGlassSettings.ios27Regular(
-          brightness: Theme.of(context).brightness,
-          tintAmount: DashboardGlassStyle.tintAmount(context),
-        ),
+        settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
         child: LiquidGlass(
           shape: const LiquidRoundedSuperellipse(borderRadius: 18),
           child: Container(

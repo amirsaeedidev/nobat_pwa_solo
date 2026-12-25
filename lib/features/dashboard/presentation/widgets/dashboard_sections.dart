@@ -4,7 +4,6 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_palette.dart';
-import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/activity_tile.dart';
@@ -124,10 +123,8 @@ class QuickActionsRow extends StatelessWidget {
               child: DashboardGlassClip(
                 radius: 18,
                 child: LiquidGlassLayer(
-                  settings: LiquidGlassSettings.ios27Regular(
-                    brightness: brightness,
-                    tintAmount: DashboardGlassStyle.tintAmount(context),
-                  ),
+                  settings: DashboardGlassStyle.settings(context),
+          defaultAppearance: DashboardGlassStyle.appearance(context),
                   child: LiquidGlass(
                     shape: const LiquidRoundedSuperellipse(borderRadius: 18),
                     child: Material(

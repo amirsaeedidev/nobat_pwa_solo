@@ -20,12 +20,12 @@ class DashboardGlassStyle {
         refractionFitsShape: true,
         backdropShrink: 0.1,
         frost: 20,
+        highlight: 1,
         dispersion: 0.9,
-        highlight: 0,
         contourStrength: 0.1,
         contourDirectionality: 0.1,
         bevelShadowStrength: 0.1,
-        tintAmount: 0,
+        tintAmount: 5,
       );
 
   static LiquidGlassAppearance appearance(BuildContext context) =>

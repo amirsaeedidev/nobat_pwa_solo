@@ -43,29 +43,70 @@ class JalaliMonthGrid extends StatelessWidget {
       defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: brightness),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            decoration: BoxDecoration(
-              color: pal.surfaceAlt.withValues(alpha: 0.30),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: pal.border.withValues(alpha: 0.75)),
-            ),
-            child: Row(
-              children: [
-                for (final name in JalaliDate.weekdayShortNames)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        name,
-                        style: TextStyle(
-                          fontSize: compact ? 9.5 : 10.5,
-                          color: pal.textMuted,
-                          fontWeight: FontWeight.w800,
-                        ),
+          LiquidGlass(
+            shape: const LiquidRoundedSuperellipse(borderRadius: 14),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    pal.surfaceAlt.withValues(alpha: 0.58),
+                    pal.surface.withValues(alpha: 0.34),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: pal.border.withValues(alpha: 0.72)),
+              ),
+              child: Row(
+                children: [
+                  for (var index = 0; index < JalaliDate.weekdayShortNames.length; index++)
+                    Expanded(
+                      child: Center(
+                        child: today.weekday == index
+                            ? LiquidGlass(
+                                shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: pal.primary.withValues(alpha: 0.16),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: pal.primary.withValues(alpha: 0.48),
+                                      width: 0.9,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    JalaliDate.weekdayShortNames[index],
+                                    style: TextStyle(
+                                      fontSize: compact ? 10 : 11,
+                                      color: pal.primaryBright,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: Center(
+                                  child: Text(
+                                    JalaliDate.weekdayShortNames[index],
+                                    style: TextStyle(
+                                      fontSize: compact ? 10 : 11,
+                                      color: pal.textPrimary,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 9),

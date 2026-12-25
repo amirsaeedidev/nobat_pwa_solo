@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/jalali.dart';
-import '../../../../core/widgets/app_card.dart';
+import '../../../../features/dashboard/presentation/widgets/dashboard_glass.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/appointment_receipt.dart';
@@ -31,18 +32,57 @@ class AppointmentReceiptsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppCard(
-              padding: const EdgeInsets.all(5),
-              child: TabBar(
-                tabs: const [
-                  Tab(text: 'در انتظار'),
-                  Tab(text: 'تأیید شده'),
-                  Tab(text: 'رد شده'),
-                ],
-                labelColor: context.pal.primaryBright,
-                unselectedLabelColor: context.pal.textMuted,
-                indicatorColor: context.pal.primaryBright,
-                dividerColor: Colors.transparent,
+            DashboardGlassClip(
+              radius: 26,
+              child: LiquidGlassLayer(
+                settings: DashboardGlassStyle.settings(context),
+                defaultAppearance: DashboardGlassStyle.appearance(context),
+                child: LiquidGlass(
+                  shape: const LiquidRoundedSuperellipse(borderRadius: 26),
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: DashboardGlassStyle.surface(context, darkAlpha: 0.10),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: context.pal.primary.withValues(
+                          alpha: DashboardGlassStyle.borderAlpha(context),
+                        ),
+                      ),
+                    ),
+                    child: TabBar(
+                      tabs: const [
+                        Tab(text: 'در انتظار'),
+                        Tab(text: 'تأیید شده'),
+                        Tab(text: 'رد شده'),
+                      ],
+                      labelColor: Colors.white,
+                      unselectedLabelColor: context.pal.textMuted,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                        gradient: context.pal.primaryGradient,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: context.pal.primaryBright.withValues(alpha: 0.65),
+                        ),
+                        boxShadow: AppShadows.glow(
+                          context.pal.primary,
+                          opacity: 0.14,
+                          blur: 10,
+                        ),
+                      ),
+                      dividerColor: Colors.transparent,
+                      labelStyle: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),

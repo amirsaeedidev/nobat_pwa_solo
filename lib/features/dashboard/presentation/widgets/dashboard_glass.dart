@@ -19,7 +19,7 @@ class DashboardGlassStyle {
         refractionAmount: 80,
         refractionFitsShape: true,
         backdropShrink: 0.1,
-        frost: 5,
+        frost: 20,
         dispersion: 0.9,
         highlight: 0,
         contourStrength: 0.1,

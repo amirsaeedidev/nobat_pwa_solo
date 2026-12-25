@@ -322,6 +322,7 @@ class _StatusDonutPainter extends CustomPainter {
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round
         ..shader = RadialGradient(
+          radius: 1.0,
           colors: [
             color.withValues(alpha: 0.12),
             color.withValues(alpha: 0.48),

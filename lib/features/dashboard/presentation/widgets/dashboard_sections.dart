@@ -126,7 +126,7 @@ class QuickActionsRow extends StatelessWidget {
                 child: LiquidGlassLayer(
                   settings: LiquidGlassSettings.ios27Regular(
                     brightness: brightness,
-                    tintAmount: pal.id == 'pastel_pink' ? 0.34 : 0.24,
+                    tintAmount: DashboardGlassStyle.tintAmount(context),
                   ),
                   child: LiquidGlass(
                     shape: const LiquidRoundedSuperellipse(borderRadius: 18),
@@ -139,19 +139,21 @@ class QuickActionsRow extends StatelessWidget {
                           width: 96,
                           padding: const EdgeInsets.fromLTRB(8, 12, 8, 11),
                           decoration: BoxDecoration(
-                            color: pal.surface.withValues(alpha: isDark ? 0.34 : 0.74),
+                            color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
-                              color: action.$3.withValues(alpha: isDark ? 0.38 : 0.30),
+                              color: action.$3.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
                             ),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                action.$3.withValues(alpha: isDark ? 0.20 : 0.11),
-                                pal.surface.withValues(alpha: isDark ? 0.24 : 0.62),
-                              ],
-                            ),
+                            gradient: isDark
+                                ? LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      action.$3.withValues(alpha: 0.08),
+                                      pal.surface.withValues(alpha: 0.06),
+                                    ],
+                                  )
+                                : null,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -164,8 +166,8 @@ class QuickActionsRow extends StatelessWidget {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      action.$3.withValues(alpha: 0.28),
-                                      action.$3.withValues(alpha: 0.10),
+                                      action.$3.withValues(alpha: isDark ? 0.20 : 0.12),
+                                      action.$3.withValues(alpha: isDark ? 0.10 : 0.06),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(16),
@@ -174,7 +176,7 @@ class QuickActionsRow extends StatelessWidget {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: action.$3.withValues(alpha: isDark ? 0.22 : 0.13),
+                                      color: action.$3.withValues(alpha: isDark ? 0.14 : 0.08),
                                       blurRadius: 12,
                                       spreadRadius: -4,
                                     ),

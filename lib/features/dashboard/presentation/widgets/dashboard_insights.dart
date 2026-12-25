@@ -33,7 +33,7 @@ class DashboardInsights extends StatelessWidget {
           childAspectRatio: c.maxWidth < 360 ? 1.45 : 1.7,
           children: [
             _MetricTile('درآمد خالص', Fmt.compactMoneyShort(analytics.netRevenue), pal.success, HugeIcons.strokeRoundedMoneyReceive01),
-            _MetricTile('فروش تکمیل‌شده', Fmt.compactMoneyShort(analytics.revenue), pal.info, HugeIcons.strokeRoundedMoneyBag01),
+            _MetricTile('مطالبات', Fmt.compactMoneyShort(analytics.receivables), pal.info, HugeIcons.strokeRoundedMoneyBag01),
             _MetricTile('سود خالص', Fmt.compactMoneyShort(analytics.netProfit), pal.primary, HugeIcons.strokeRoundedChartColumnDots),
             _MetricTile('هزینه‌ها', Fmt.compactMoneyShort(analytics.cost), pal.danger, HugeIcons.strokeRoundedCreditCard),
           ]);

@@ -1,5 +1,6 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/widgets/app_chart.dart';
@@ -61,15 +62,23 @@ class RevenueLineChart extends StatelessWidget {
 }
 
 /// Status donut uses the same semantic status colors in every app theme.
-class StatusDonut extends StatelessWidget {
-  const StatusDonut({super.key, required this.counts, this.size = 150, this.centerLabel = 'نوبت', this.onSegmentTap, this.useGlassLegend = false});
+class StatusDonut extends StatelessWidclass StatusDonut extends StatelessWidget {
+  const StatusDonut({
+    super.key,
+    required this.counts,
+    this.size = 150,
+    this.centerLabel = 'نوبت',
+    this.onSegmentTap,
+    this.useGlassLegend = false,
+  });
+
   final Map<String, int> counts;
   final double size;
   final String centerLabel;
   final ValueChanged<String>? onSegmentTap;
-  final bool useGlassLegend;
 
-  static const Color _glassTurquoise = Color(0xFF32B8C8);
+  /// Kept for compatibility with existing callers; the legend is now unboxed.
+  final bool useGlassLegend;
 
   Color _statusColor(String label, AppPalette palette) {
     if (label.contains('انتظار')) return const Color(0xFFF59E0B);
@@ -83,10 +92,13 @@ class StatusDonut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.pal;
+    final entries = counts.entries.where((entry) => entry.value > 0).toList();
+    final total = entries.fold<int>(0, (sum, entry) => sum + entry.value);
+
     final legend = Wrap(
       alignment: WrapAlignment.center,
-      spacing: 10,
-      runSpacing: 8,
+      spacing: 12,
+      runSpacing: 10,
       children: [
         for (final entry in counts.entries)
           Row(
@@ -103,8 +115,10 @@ class StatusDonut extends StatelessWidget {
               const SizedBox(width: 5),
               Text(entry.key, style: TextStyle(fontSize: 10, color: palette.textSecondary)),
               const SizedBox(width: 4),
-              Text(entry.value.toString(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: palette.textPrimary)),
+              Text(
+                entry.value.toString(),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: palette.textPrimary),
+              ),
             ],
           ),
       ],
@@ -117,108 +131,225 @@ class StatusDonut extends StatelessWidget {
       builder: (context, progress, child) => Opacity(
         opacity: progress,
         child: Transform.translate(
-          offset: Offset(0, (1 - progress) * 22),
+          offset: Offset(0, (1 - progress) * 16),
           child: child,
         ),
       ),
-      child: SizedBox(
-        width: size,
-        child: AppChart(
-          type: AppChartType.donut,
-          height: size,
-          centerLabel: centerLabel,
-          points: [
-            for (final entry in counts.entries)
-              AppChartPoint(label: entry.key, value: entry.value, color: _statusColor(entry.key, palette)),
-          ],
-          showLegend: false,
-          onPointTap: (label, series, value) => onSegmentTap?.call(label),
-        ),
+      child: _StatusDonutChart(
+        size: size,
+        entries: entries,
+        total: total,
+        centerLabel: centerLabel,
+        centerValueColor: palette.textPrimary,
+        centerLabelColor: palette.textMuted,
+        onSegmentTap: onSegmentTap,
+        colorFor: (label) => _statusColor(label, palette),
       ),
     );
 
-    if (!useGlassLegend) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [chart, const SizedBox(height: 8), legend],
-      );
-    }
-
-    // The donut stays a true circular chart. The translucent turquoise glass
-    // panel sits in front of its lower edge, like the supplied visual reference.
-    // Its legend content rises gently from below the panel and is clipped to
-    // the glass surface so the motion feels like a soft sunrise.
-    final legendSignature = counts.entries.map((entry) => '${entry.key}:${entry.value}').join('|');
-    return SizedBox(
-      width: double.infinity,
-      height: size + 90,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Center(child: chart),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        chart,
+        const SizedBox(height: 14),
+        TweenAnimationBuilder<double>(
+          key: ValueKey(counts.entries.map((entry) => '${entry.key}:${entry.value}').join('|')),
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          child: legend,
+          builder: (context, progress, child) => Opacity(
+            opacity: progress,
+            child: Transform.translate(
+              offset: Offset(0, (1 - progress) * 8),
+              child: child,
+            ),
           ),
-          Positioned(
-            top: size - 12,
-            left: 0,
-            right: 0,
-            child: LiquidGlassLayer(
-              settings: LiquidGlassSettings.ios27Regular(
-                brightness: Theme.of(context).brightness,
-                tintAmount: 0.24,
-              ),
-              child: LiquidGlass(
-                shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: _glassTurquoise.withValues(alpha: 0.105),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: _glassTurquoise.withValues(alpha: 0.48),
-                      width: 1.15,
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusDonutChart extends StatelessWidget {
+  const _StatusDonutChart({
+    required this.size,
+    required this.entries,
+    required this.total,
+    required this.centerLabel,
+    required this.centerValueColor,
+    required this.centerLabelColor,
+    required this.onSegmentTap,
+    required this.colorFor,
+  });
+
+  final double size;
+  final List<MapEntry<String, int>> entries;
+  final int total;
+  final String centerLabel;
+  final Color centerValueColor;
+  final Color centerLabelColor;
+  final ValueChanged<String>? onSegmentTap;
+  final Color Function(String label) colorFor;
+
+  void _handleTap(TapUpDetails details) {
+    if (onSegmentTap == null || total <= 0) return;
+    final center = Offset(size / 2, size / 2);
+    final delta = details.localPosition - center;
+    final radius = delta.distance;
+    final ringCenterRadius = size * 0.43 - size * 0.15 / 2;
+    if ((radius - ringCenterRadius).abs() > size * 0.15 / 2 + 5) return;
+
+    var angle = math.atan2(delta.dy, delta.dx) + math.pi / 2;
+    angle = (angle % (2 * math.pi) + 2 * math.pi) % (2 * math.pi);
+    var accumulated = 0.0;
+    for (final entry in entries) {
+      final sweep = 2 * math.pi * entry.value / total;
+      if (angle >= accumulated && angle < accumulated + sweep) {
+        onSegmentTap?.call(entry.key);
+        return;
+      }
+      accumulated += sweep;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 850),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, _) => SizedBox(
+        width: size,
+        height: size,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: onSegmentTap == null ? null : _handleTap,
+          child: CustomPaint(
+            painter: _StatusDonutPainter(
+              entries: entries,
+              total: total,
+              progress: progress,
+              colorFor: colorFor,
+              brightness: Theme.of(context).brightness,
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    total.toString(),
+                    style: TextStyle(
+                      color: centerValueColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _glassTurquoise.withValues(alpha: 0.10),
-                        blurRadius: 18,
-                        spreadRadius: 1,
-                      ),
-                    ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
-                    child: TweenAnimationBuilder<double>(
-                      key: ValueKey(legendSignature),
-                      tween: Tween(begin: 0, end: 1),
-                      duration: const Duration(milliseconds: 1250),
-                      curve: Curves.easeOutQuart,
-                      child: legend,
-                      builder: (context, progress, child) => Opacity(
-                        opacity: progress,
-                        child: Transform.translate(
-                          offset: Offset(0, (1 - progress) * 28),
-                          child: child,
-                        ),
-                      ),
-                    ),
+                  Text(
+                    centerLabel,
+                    style: TextStyle(color: centerLabelColor, fontSize: 10),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Shared entrance animation retained for existing report layouts.
+class _StatusDonutPainter extends CustomPainter {
+  const _StatusDonutPainter({
+    required this.entries,
+    required this.total,
+    required this.progress,
+    required this.colorFor,
+    required this.brightness,
+  });
+
+  final List<MapEntry<String, int>> entries;
+  final int total;
+  final double progress;
+  final Color Function(String label) colorFor;
+  final Brightness brightness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dimension = math.min(size.width, size.height);
+    final center = Offset(size.width / 2, size.height / 2);
+    final outerRadius = dimension * 0.43;
+    final strokeWidth = dimension * 0.15;
+    final arcRadius = outerRadius - strokeWidth / 2;
+    final arcRect = Rect.fromCircle(center: center, radius: arcRadius);
+    final gradientRect = Rect.fromCircle(center: center, radius: outerRadius);
+
+    final trackPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..color = (brightness == Brightness.dark ? Colors.white : Colors.black)
+          .withValues(alpha: brightness == Brightness.dark ? 0.12 : 0.07);
+    canvas.drawArc(arcRect, -math.pi / 2, 2 * math.pi, false, trackPaint);
+
+    if (total <= 0 || entries.isEmpty) return;
+
+    var startAngle = -math.pi / 2;
+    for (final entry in entries) {
+      final sectionSweep = 2 * math.pi * entry.value / total;
+      final visibleSweep = sectionSweep * progress;
+      if (visibleSweep <= 0) {
+        startAngle += sectionSweep;
+        continue;
+      }
+
+      final gap = math.min(0.055, visibleSweep * 0.12);
+      final drawStart = startAngle + gap / 2;
+      final drawSweep = math.max(0.0, visibleSweep - gap);
+      final color = colorFor(entry.key);
+
+      final glowPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth + 5
+        ..strokeCap = StrokeCap.round
+        ..color = color.withValues(alpha: 0.17 * progress)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawArc(arcRect, drawStart, drawSweep, false, glowPaint);
+
+      final fillPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: 0.12),
+            color.withValues(alpha: 0.48),
+            Color.lerp(color, Colors.white, 0.12)!.withValues(alpha: 0.98),
+          ],
+          stops: const [0, 0.64, 1],
+        ).createShader(gradientRect);
+      canvas.drawArc(arcRect, drawStart, drawSweep, false, fillPaint);
+
+      final glossPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.23 * progress);
+      canvas.drawArc(arcRect, drawStart, drawSweep, false, glossPaint);
+
+      startAngle += sectionSweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StatusDonutPainter oldDelegate) =>
+      oldDelegate.entries != entries ||
+      oldDelegate.total != total ||
+      oldDelegate.progress != progress ||
+      oldDelegate.brightness != brightness;
+}
+
+ for existing report layouts.
 class ReportChartEntrance extends StatelessWidget {
   const ReportChartEntrance({super.key, required this.child});
   final Widget child;

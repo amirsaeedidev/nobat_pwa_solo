@@ -673,26 +673,73 @@ class _DashboardDayPicker extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: () => onSelected(day),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic,
-                width: 66, padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
-                decoration: BoxDecoration(
-                  gradient: selected ? pal.primaryGradient : null,
-                  color: selected ? null : pal.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: selected ? pal.primaryBright : pal.border),
-                  boxShadow: selected ? AppShadows.glow(pal.primary, opacity: 0.18, blur: 12) : const [],
+              child: DashboardGlassClip(
+                radius: 18,
+                child: LiquidGlassLayer(
+                  settings: DashboardGlassStyle.settings(context),
+                  defaultAppearance: DashboardGlassStyle.appearance(context),
+                  child: LiquidGlass(
+                    shape: const LiquidRoundedSuperellipse(borderRadius: 18),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      width: 66,
+                      padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
+                      decoration: BoxDecoration(
+                        gradient: selected ? pal.primaryGradient : null,
+                        color: selected
+                            ? null
+                            : DashboardGlassStyle.surface(context, darkAlpha: 0.10),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: selected
+                              ? pal.primaryBright.withValues(alpha: 0.9)
+                              : pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
+                        ),
+                        boxShadow: selected
+                            ? AppShadows.glow(pal.primary, opacity: 0.18, blur: 12)
+                            : const [],
+                      ),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(
+                          jalali.weekdayName.length > 3
+                              ? jalali.weekdayName.substring(0, 3)
+                              : jalali.weekdayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            color: selected
+                                ? Colors.white.withValues(alpha: 0.9)
+                                : pal.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          FaNum.ofInt(jalali.day),
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            color: selected ? Colors.white : pal.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          jalali.monthName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 9,
+                            color: selected
+                                ? Colors.white.withValues(alpha: 0.82)
+                                : pal.textMuted,
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
                 ),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(jalali.weekdayName.length > 3 ? jalali.weekdayName.substring(0, 3) : jalali.weekdayName,
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10, color: selected ? Colors.white.withValues(alpha: 0.86) : pal.textMuted)),
-                  const SizedBox(height: 4),
-                  Text(FaNum.ofInt(jalali.day), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: selected ? Colors.white : pal.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text(jalali.monthName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 9, color: selected ? Colors.white.withValues(alpha: 0.82) : pal.textMuted)),
-                ]),
               ),
             ),
           );

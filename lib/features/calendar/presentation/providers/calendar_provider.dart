@@ -43,6 +43,7 @@ class CalendarProvider extends DbBoundProvider {
   int _loadGeneration = 0;
   Future<void>? _activeLoadFuture;
   final Map<String, List<Appointment>> _appointmentsByDayCache = {};
+  final Map<String, List<Appointment>> _appointmentsByDate = {};
 
   JalaliDate get today => _today;
   JalaliDate get anchor => _anchor;
@@ -123,12 +124,12 @@ class CalendarProvider extends DbBoundProvider {
       if (generation != _loadGeneration) return;
       _serviceList = services;
       _rangeAppointments = appointments;
-      _appointmentsByDayCache.clear();
+      _rebuildAppointmentDateIndex();
     } catch (_) {
       if (generation != _loadGeneration) return;
       _serviceList = const [];
       _rangeAppointments = const [];
-      _appointmentsByDayCache.clear();
+      _rebuildAppointmentDateIndex();
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
@@ -146,21 +147,36 @@ class CalendarProvider extends DbBoundProvider {
     load();
   }
 
-  /// همه نوبت‌های یک روز؛ نتیجه فیلتر و مرتب‌سازی برای استفاده مجدد cache می‌شود.
+  String _dateKey(JalaliDate date) => '${date.year}-${date.month}-${date.day}';
+
+  void _rebuildAppointmentDateIndex() {
+    _appointmentsByDate.clear();
+    _appointmentsByDayCache.clear();
+    final grouped = <String, List<Appointment>>{};
+    for (final appointment in _rangeAppointments) {
+      final date = appointment.jalali;
+      grouped.putIfAbsent(_dateKey(date), () => <Appointment>[]).add(appointment);
+    }
+    for (final entry in grouped.entries) {
+      entry.value.sort((a, b) => a.startAt.compareTo(b.startAt));
+      _appointmentsByDate[entry.key] = List<Appointment>.unmodifiable(entry.value);
+    }
+  }
+
+  /// همه نوبت‌های یک روز؛ تاریخ‌ها از ایندکس و فیلترها از کش خوانده می‌شوند.
   List<Appointment> appointmentsOn(
     JalaliDate date, {
     bool includeCancelled = true,
   }) {
-    final key = '${date.year}-${date.month}-${date.day}|$_serviceId|$includeCancelled';
-    return _appointmentsByDayCache.putIfAbsent(key, () {
+    final dateKey = _dateKey(date);
+    final cacheKey = '$dateKey|$_serviceId|$includeCancelled';
+    return _appointmentsByDayCache.putIfAbsent(cacheKey, () {
       final matches = <Appointment>[];
-      for (final appointment in _rangeAppointments) {
-        if (!appointment.jalali.sameDay(date)) continue;
+      for (final appointment in _appointmentsByDate[dateKey] ?? const <Appointment>[]) {
         if (_serviceId != null && !appointment.serviceIds.contains(_serviceId)) continue;
         if (!includeCancelled && appointment.status == AppointmentStatus.cancelled) continue;
         matches.add(appointment);
       }
-      matches.sort((a, b) => a.startAt.compareTo(b.startAt));
       return List<Appointment>.unmodifiable(matches);
     });
   }

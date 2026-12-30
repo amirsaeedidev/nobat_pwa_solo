@@ -47,18 +47,15 @@ class CalendarPage extends StatelessWidget {
             onRefresh: provider.load,
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              PillToggle(
-                options: const ['روزانه', 'هفتگی', 'ماهانه'],
-                selectedIndex: provider.view.index,
-                onChanged: (i) => provider.setView(CalendarView.values[i]),
-                dense: true,
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: PillToggle(
+              options: const ['روزانه', 'هفتگی', 'ماهانه'],
+              selectedIndex: provider.view.index,
+              onChanged: (i) => provider.setView(CalendarView.values[i]),
+              dense: true,
+              expanded: true,
+            ),
           ),
           const SizedBox(height: 10),
           SingleChildScrollView(

@@ -31,6 +31,10 @@ class DashboardProvider extends DbBoundProvider {
   ReportAnalyticsFilter _analyticsFilter = const ReportAnalyticsFilter();
   bool _analyticsError = false;
   int _loadGeneration = 0;
+  int _dayLoadGeneration = 0;
+  int _analyticsGeneration = 0;
+  StatsPeriod? _activeLoadPeriod;
+  Future<void>? _activeLoadFuture;
 
   DashboardStats? get stats => _stats;
   List<Appointment> get upcoming => _upcoming;
@@ -45,8 +49,20 @@ class DashboardProvider extends DbBoundProvider {
   DateTime get selectedDay => _selectedDay;
   List<Appointment> get dayAppointments => _dayAppointments;
 
-  Future<void> load() async {
+  Future<void> load() {
+    // Coalesce identical dashboard refreshes; newer periods still supersede old responses.
+    if (_activeLoadPeriod == _period && _activeLoadFuture != null) {
+      return _activeLoadFuture!;
+    }
+    final period = _period;
     final generation = ++_loadGeneration;
+    _activeLoadPeriod = period;
+    final future = _performLoad(generation, period);
+    _activeLoadFuture = future;
+    return future;
+  }
+
+  Future<void> _performLoad(int generation, StatsPeriod period) async {
     _loading = true;
     _error = false;
     _failure = null;
@@ -54,7 +70,7 @@ class DashboardProvider extends DbBoundProvider {
     try {
       // Load independent dashboard sections concurrently instead of serial network waits.
       final results = await Future.wait<Object>([
-        _repository.fetchStats(period: _period),
+        _repository.fetchStats(period: period),
         _repository.fetchUpcoming(limit: 4),
         _appointmentRepository?.fetchForDay(_selectedDay) ??
             Future<List<Appointment>>.value(const []),
@@ -71,9 +87,9 @@ class DashboardProvider extends DbBoundProvider {
 
       // Report analytics is heavy and not required for the initial dashboard paint.
       // Fetch it in the background so it cannot block first render / dismiss loading.
-      _loadAnalytics(generation: generation).then((_) {
+      unawaited(_loadAnalytics().then((_) {
         if (generation == _loadGeneration) notifyListeners();
-      });
+      }));
     } catch (error) {
       if (generation != _loadGeneration) return;
       _error = true;
@@ -86,23 +102,26 @@ class DashboardProvider extends DbBoundProvider {
     }
   }
 
-  Future<void> _loadAnalytics({int? generation}) async {
+  Future<void> _loadAnalytics() async {
+    final generation = ++_analyticsGeneration;
+    final filter = _analyticsFilter;
     _analyticsError = false;
     try {
       final today = JalaliDate.today();
       final analytics = await _repository.fetchReportAnalytics(
         range: ReportDateRange.custom(today.addDays(-29), today),
-        filter: _analyticsFilter);
-      if (generation != null && generation != _loadGeneration) return;
+        filter: filter);
+      if (generation != _analyticsGeneration) return;
       _analytics = analytics;
     } catch (_) {
-      if (generation != null && generation != _loadGeneration) return;
+      if (generation != _analyticsGeneration) return;
       _analyticsError = true;
       _analytics = null;
     }
   }
 
   Future<void> setAnalyticsFilter(ReportAnalyticsFilter filter) async {
+    if (_analyticsFilter == filter) return;
     _analyticsFilter = filter;
     notifyListeners();
     await _loadAnalytics();
@@ -110,15 +129,24 @@ class DashboardProvider extends DbBoundProvider {
   }
 
   Future<void> selectDay(DateTime day) async {
-    _selectedDay = DateTime(day.year, day.month, day.day);
+    final selected = DateTime(day.year, day.month, day.day);
+    if (_sameDay(selected, _selectedDay)) return;
+    _selectedDay = selected;
+    final generation = ++_dayLoadGeneration;
+    notifyListeners();
     try {
-      _dayAppointments = await _appointmentRepository?.fetchForDay(_selectedDay) ?? _upcoming.where((item) => _sameDay(item.startAt, _selectedDay)).toList();
+      final appointments = _appointmentRepository?.fetchForDay(selected) ??
+          Future<List<Appointment>>.value(_upcoming.where((item) => _sameDay(item.startAt, selected)).toList());
+      final result = await appointments;
+      if (generation != _dayLoadGeneration) return;
+      _dayAppointments = result;
       _error = false;
     } catch (_) {
+      if (generation != _dayLoadGeneration) return;
       _error = true;
       _dayAppointments = const [];
     }
-    notifyListeners();
+    if (generation == _dayLoadGeneration) notifyListeners();
   }
 
   bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
@@ -126,9 +154,8 @@ class DashboardProvider extends DbBoundProvider {
   Future<void> setPeriod(StatsPeriod period) async {
     if (_period == period) return;
     _period = period;
-    _stats = await _repository.fetchStats(period: period);
-    await _loadAnalytics();
-    notifyListeners();
+    // Reuse the guarded dashboard load instead of an untracked stats request.
+    await load();
   }
 
   @override

@@ -40,6 +40,7 @@ class CalendarProvider extends DbBoundProvider {
   List<Appointment> _rangeAppointments = const [];
   List<Service> _serviceList = const [];
   int _loadGeneration = 0;
+  Future<void>? _activeLoadFuture;
 
   JalaliDate get today => _today;
   JalaliDate get anchor => _anchor;
@@ -99,8 +100,16 @@ class CalendarProvider extends DbBoundProvider {
     notifyListeners();
   }
 
-  Future<void> load() async {
+  Future<void> load() {
+    // Services and appointments are loaded as one shared snapshot; coalesce refresh taps.
+    if (_activeLoadFuture != null) return _activeLoadFuture!;
     final generation = ++_loadGeneration;
+    final future = _performLoad(generation);
+    _activeLoadFuture = future;
+    return future;
+  }
+
+  Future<void> _performLoad(int generation) async {
     _loading = true;
     notifyListeners();
     try {
@@ -116,6 +125,7 @@ class CalendarProvider extends DbBoundProvider {
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
+        _activeLoadFuture = null;
         notifyListeners();
       }
     }

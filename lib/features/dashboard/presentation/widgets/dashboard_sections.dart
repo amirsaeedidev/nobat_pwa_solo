@@ -223,28 +223,32 @@ class DayStatusCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final statusCounts = <AppointmentStatus, int>{};
+    for (final appointment in appointments) {
+      statusCounts.update(appointment.status, (count) => count + 1, ifAbsent: () => 1);
+    }
     final items = <(String, int, Color, List<List>)>[
       (
         'تکمیل‌شده',
-        appointments.where((a) => a.status == AppointmentStatus.completed).length,
+        statusCounts[AppointmentStatus.completed] ?? 0,
         const Color(0xFF2563EB),
         HugeIcons.strokeRoundedUserCheck01,
       ),
       (
         'تأییدشده',
-        appointments.where((a) => a.status == AppointmentStatus.confirmed).length,
+        statusCounts[AppointmentStatus.confirmed] ?? 0,
         const Color(0xFF16A34A),
         HugeIcons.strokeRoundedCalendarCheck,
       ),
       (
         'در انتظار',
-        appointments.where((a) => a.status == AppointmentStatus.pending).length,
+        statusCounts[AppointmentStatus.pending] ?? 0,
         const Color(0xFFF59E0B),
         HugeIcons.strokeRoundedCalendarClock,
       ),
       (
         'ردشده',
-        appointments.where((a) => a.status == AppointmentStatus.rejected).length,
+        statusCounts[AppointmentStatus.rejected] ?? 0,
         const Color(0xFFDC2626),
         HugeIcons.strokeRoundedCalendarRemove01,
       ),
@@ -264,7 +268,6 @@ class DayStatusCards extends StatelessWidget {
                 SizedBox(
                   width: width,
                   child: TweenAnimationBuilder<double>(
-                    key: ValueKey('day-status-${items[index].$1}-${items[index].$2}'),
                     tween: Tween<double>(begin: 0, end: 1),
                     duration: Duration(milliseconds: 500 + index * 75),
                     curve: Curves.easeOutCubic,

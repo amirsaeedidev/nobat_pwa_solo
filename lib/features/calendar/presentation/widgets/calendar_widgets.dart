@@ -12,7 +12,6 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/appointment.dart';
-import '../../../../data/models/enums.dart';
 import '../providers/calendar_provider.dart';
 
 /// جدول ماه شمسی با تعداد نوبت هر روز.

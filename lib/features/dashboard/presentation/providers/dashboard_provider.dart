@@ -164,6 +164,11 @@ class DashboardProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
+    // Database writes invalidate any snapshot currently being fetched.
+    ++_loadGeneration;
+    ++_dayLoadGeneration;
+    _activeLoadPeriod = null;
+    _activeLoadFuture = null;
     _refresh();
   }
 

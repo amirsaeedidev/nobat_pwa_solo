@@ -283,6 +283,7 @@ class DayStatusCards extends StatelessWidget {
                         color: items[index].$3.withValues(alpha: isDark ? 0.18 : 0.11),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             // آیکون بدون حباب/قاب گلس؛ بزرگ‌تر و خواناتر
                             SizedBox(

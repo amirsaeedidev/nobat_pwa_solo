@@ -16,7 +16,7 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/dashboard_stats.dart';
-import '../../../../data/models/app_failure.dart';
+import '../../../../core/models/app_failure.dart';
 import '../../../../data/models/report_analytics.dart';
 import '../../../../data/models/business_settings.dart';
 import '../../../../data/repositories/dashboard_repository.dart';
@@ -38,7 +38,6 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.read<DashboardProvider>();
     // The scaffold itself stays stable; dashboard data is observed by the content selector.
-    final activity = context.read<ActivityProvider>();
     return PageScaffold(
       title: 'پیشخوان',
       subtitle: 'نمای کلی عملکرد مجموعه',

@@ -156,14 +156,33 @@ class _DashboardHeroStatsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Selector<DashboardProvider, (DashboardStats?, StatsPeriod)>(
-      selector: (_, p) => (p.stats, p.period),
+    return Selector<DashboardProvider, (int?, int?, num?, List<WeekdayPerformance>?, StatsPeriod)>(
+      // Only fields painted by the hero card are selected. Changes to the
+      // status breakdown, customer totals, or upcoming list won't rebuild it.
+      selector: (_, p) => (
+        p.stats?.totalAppointments,
+        p.stats?.completedAppointments,
+        p.stats?.totalRevenue,
+        p.stats?.weekdayPerformance,
+        p.period,
+      ),
       builder: (context, data, _) {
-        final stats = data.$1;
-        if (stats == null) return const SizedBox.shrink();
+        final totalAppointments = data.$1;
+        final completedAppointments = data.$2;
+        final totalRevenue = data.$3;
+        final weekdayPerformance = data.$4;
+        if (totalAppointments == null ||
+            completedAppointments == null ||
+            totalRevenue == null ||
+            weekdayPerformance == null) {
+          return const SizedBox.shrink();
+        }
         return _HeroStatsCard(
-          stats: stats,
-          period: data.$2,
+          totalAppointments: totalAppointments,
+          completedAppointments: completedAppointments,
+          totalRevenue: totalRevenue,
+          weekdayPerformance: weekdayPerformance,
+          period: data.$5,
           onPeriodChanged: context.read<DashboardProvider>().setPeriod,
         );
       },
@@ -518,21 +537,27 @@ class _DesktopDashboard extends StatelessWidget {
 // -----------------------------------------------------------------------------
 class _HeroStatsCard extends StatelessWidget {
   const _HeroStatsCard({
-    required this.stats,
+    required this.totalAppointments,
+    required this.completedAppointments,
+    required this.totalRevenue,
+    required this.weekdayPerformance,
     required this.period,
     required this.onPeriodChanged,
   });
 
-  final DashboardStats stats;
+  final int totalAppointments;
+  final int completedAppointments;
+  final num totalRevenue;
+  final List<WeekdayPerformance> weekdayPerformance;
   final StatsPeriod period;
   final ValueChanged<StatsPeriod> onPeriodChanged;
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final completionRate = stats.totalAppointments == 0
+    final completionRate = totalAppointments == 0
         ? 0
-        : (stats.completedAppointments / stats.totalAppointments * 100).round();
+        : (completedAppointments / totalAppointments * 100).round();
 
     return AppCard(
       radius: AppRadius.xl,
@@ -575,7 +600,7 @@ class _HeroStatsCard extends StatelessWidget {
                     children: [
                       TweenAnimationBuilder<double>(
                         key: const ValueKey('dashboard-total'),
-                        tween: Tween(begin: 0, end: stats.totalAppointments.toDouble()),
+                        tween: Tween(begin: 0, end: totalAppointments.toDouble()),
                         duration: const Duration(milliseconds: 850),
                         curve: Curves.easeOutCubic,
                         builder: (context, value, _) => Text(
@@ -634,7 +659,7 @@ class _HeroStatsCard extends StatelessWidget {
             builder: (context, constraints) {
               final completed = StatTile(
                 label: 'نوبت‌ها',
-                value: '${FaNum.ofInt(stats.totalAppointments)} نوبت',
+                value: '${FaNum.ofInt(totalAppointments)} نوبت',
                 icon: Icons.assignment_turned_in_rounded,
                 tint: pal.primaryBright,
                 background: pal.surfaceAlt.withValues(alpha: 0.55),
@@ -642,7 +667,7 @@ class _HeroStatsCard extends StatelessWidget {
               );
               final revenue = StatTile(
                 label: 'درآمد',
-                value: Fmt.compactMoneyShort(stats.totalRevenue),
+                value: Fmt.compactMoneyShort(totalRevenue),
                 icon: Icons.account_balance_wallet_rounded,
                 tint: pal.success,
                 background: pal.successSoft,
@@ -680,7 +705,7 @@ class _HeroStatsCard extends StatelessWidget {
           const SizedBox(height: 4),
           PerformanceChart(
             
-            data: stats.weekdayPerformance,
+            data: weekdayPerformance,
             height: 208,
             onPointTap: (point) {
               showDialog<void>(

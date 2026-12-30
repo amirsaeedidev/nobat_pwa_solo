@@ -16,6 +16,8 @@ import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/appointment.dart';
 import '../../../../data/models/dashboard_stats.dart';
+import '../../../../data/models/app_failure.dart';
+import '../../../../data/models/report_analytics.dart';
 import '../../../../data/models/business_settings.dart';
 import '../../../../data/repositories/dashboard_repository.dart';
 import '../../../activity_logs/presentation/providers/activity_provider.dart';
@@ -35,19 +37,8 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<DashboardProvider>();
-    // Dashboard widgets observe only the metrics, date selection and chart inputs they render.
-    context.select<DashboardProvider, Object?>((p) => (
-      p.stats, p.loading, p.failure, p.upcoming, p.period,
-      p.selectedDay, p.dayAppointments, p.analytics, p.analyticsError, p.analyticsFilter,
-    ));
+    // The scaffold itself stays stable; dashboard data is observed by the content selector.
     final activity = context.read<ActivityProvider>();
-    context.select<ActivityProvider, Object?>((p) => p.recent);
-    final stats = provider.stats;
-    final business = context.select<SettingsProvider, BusinessSettings?>((p) => p.settings);
-    final website = business?.website.trim() ?? '';
-    final slug = business?.publicSlug.trim() ?? '';
-    final baseUrl = website.endsWith('/') ? website.substring(0, website.length - 1) : website;
-    final publicUrl = baseUrl.isEmpty || slug.isEmpty ? '' : '$baseUrl/book/$slug';
     return PageScaffold(
       title: 'پیشخوان',
       subtitle: 'نمای کلی عملکرد مجموعه',
@@ -66,22 +57,41 @@ class DashboardPage extends StatelessWidget {
       ],
       scrollable: true,
       bottomContentPadding: 100,
-      child: provider.loading && stats == null
-          ? const LoadingState(kind: SkeletonKind.dashboard)
-          : stats == null
-              ? ErrorStateView(kind: provider.failure?.kind ?? AppErrorKind.fetch, description: provider.failure?.persianMessage, onRetry: provider.load)
-              : TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 1050),
-              curve: Curves.easeOutCubic,
-              builder: (context, progress, child) => Opacity(
-                opacity: progress,
-                child: Transform.translate(
-                  offset: Offset(0, 14 * (1 - progress)),
-                  child: child,
-                ),
+      child: Selector<DashboardProvider, (DashboardStats?, bool, AppFailure?, List<Appointment>, StatsPeriod, List<RevenuePoint>, DateTime, List<Appointment>, ReportAnalytics?, bool, ReportAnalyticsFilter)>(
+        selector: (_, p) => (
+          p.stats, p.loading, p.failure, p.upcoming, p.period, p.revenueSeries,
+          p.selectedDay, p.dayAppointments, p.analytics, p.analyticsError, p.analyticsFilter,
+        ),
+        builder: (context, data, _) {
+          final stats = data.$1;
+          final loading = data.$2;
+          final failure = data.$3;
+          final upcoming = data.$4;
+          final period = data.$5;
+          final revenueSeries = data.$6;
+          final selectedDay = data.$7;
+          final dayAppointments = data.$8;
+          final analytics = data.$9;
+          final analyticsError = data.$10;
+          final analyticsFilter = data.$11;
+          if (loading && stats == null) return const LoadingState(kind: SkeletonKind.dashboard);
+          if (stats == null) return ErrorStateView(
+            kind: failure?.kind ?? AppErrorKind.fetch,
+            description: failure?.persianMessage,
+            onRetry: provider.load,
+          );
+          return TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 1050),
+            curve: Curves.easeOutCubic,
+            builder: (context, progress, child) => Opacity(
+              opacity: progress,
+              child: Transform.translate(
+                offset: Offset(0, 14 * (1 - progress)),
+                child: child,
               ),
-              child: Column(
+            ),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LayoutBuilder(
@@ -90,40 +100,81 @@ class DashboardPage extends StatelessWidget {
                     if (!wide) {
                       return _MobileDashboard(
                         stats: stats,
-                        upcoming: provider.upcoming,
-                        period: provider.period,
+                        upcoming: upcoming,
+                        period: period,
                         onPeriodChanged: provider.setPeriod,
-                        revenueSeries: provider.revenueSeries,
-                        logs: activity.recent,
-                        selectedDay: provider.selectedDay,
-                        dayAppointments: provider.dayAppointments,
+                        revenueSeries: revenueSeries,
+                        logs: const [],
+                        selectedDay: selectedDay,
+                        dayAppointments: dayAppointments,
                         onDaySelected: provider.selectDay,
                       );
                     }
                     return _DesktopDashboard(
                       stats: stats,
-                      period: provider.period,
+                      period: period,
                       onPeriodChanged: provider.setPeriod,
-                      revenueSeries: provider.revenueSeries,
-                      logs: activity.recent,
-                      selectedDay: provider.selectedDay,
-                      dayAppointments: provider.dayAppointments,
+                      revenueSeries: revenueSeries,
+                      logs: const [],
+                      selectedDay: selectedDay,
+                      dayAppointments: dayAppointments,
                       onDaySelected: provider.selectDay,
                     );
                   },
                 ),
-                if (provider.analytics != null)
-                  DashboardInsights(analytics: provider.analytics!, filter: provider.analyticsFilter, onFilterChanged: provider.setAnalyticsFilter)
-                else if (provider.analyticsError)
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: OutlinedButton.icon(
-                    onPressed: provider.load, icon: const Icon(Icons.refresh_rounded), label: const Text('بارگذاری دوباره آمار مالی'))),
+                if (analytics != null)
+                  DashboardInsights(analytics: analytics, filter: analyticsFilter, onFilterChanged: provider.setAnalyticsFilter)
+                else if (analyticsError)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: OutlinedButton.icon(
+                      onPressed: provider.load,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('بارگذاری دوباره آمار مالی'),
+                    ),
+                  ),
                 const SizedBox(height: 8),
-                _PublicBookingLinkCard(url: publicUrl),
+                const _DashboardPublicBookingLink(),
                 const SizedBox(height: 12),
-                RecentActivityCard(logs: activity.recent.cast()),
+                const _DashboardRecentActivity(),
               ],
             ),
-            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+/// بخش لینک رزرو فقط با تغییر تنظیمات مجموعه بازسازی می‌شود.
+class _DashboardPublicBookingLink extends StatelessWidget {
+  const _DashboardPublicBookingLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<SettingsProvider, BusinessSettings?>(
+      selector: (_, provider) => provider.settings,
+      builder: (context, business, _) {
+        final website = business?.website.trim() ?? '';
+        final slug = business?.publicSlug.trim() ?? '';
+        final baseUrl = website.endsWith('/') ? website.substring(0, website.length - 1) : website;
+        final url = baseUrl.isEmpty || slug.isEmpty ? '' : '$baseUrl/book/$slug';
+        return _PublicBookingLinkCard(url: url);
+      },
+    );
+  }
+}
+
+/// فعالیت‌های اخیر مستقل از رندر سایر بخش‌های پیشخوان به‌روزرسانی می‌شود.
+class _DashboardRecentActivity extends StatelessWidget {
+  const _DashboardRecentActivity();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<ActivityProvider, List>(
+      selector: (_, provider) => provider.recent,
+      builder: (context, logs, _) => RecentActivityCard(logs: logs.cast()),
     );
   }
 }

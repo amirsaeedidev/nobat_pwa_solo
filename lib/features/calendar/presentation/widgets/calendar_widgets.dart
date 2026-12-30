@@ -168,11 +168,9 @@ class JalaliMonthGrid extends StatelessWidget {
                 ),
               );
             },
-          ),
-
+          )
         ],
-      ),
-    );
+      );
   }
 }
 

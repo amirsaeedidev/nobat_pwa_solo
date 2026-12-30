@@ -72,9 +72,7 @@ class JalaliMonthGrid extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final cell = cells[index];
-              final appointments = provider.appointmentsOn(cell.date)
-                  .where((a) => a.status != AppointmentStatus.cancelled)
-                  .toList();
+              final appointments = provider.appointmentsOn(cell.date, includeCancelled: false);
               final isSelected = cell.date.sameDay(provider.selected);
               final isToday = cell.date.sameDay(today);
               final isHoliday = provider.isHoliday(cell.date);

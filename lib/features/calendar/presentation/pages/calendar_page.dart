@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_page.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../data/models/enums.dart';
+import '../../../../data/models/appointment.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
 import '../providers/calendar_provider.dart';
 import '../widgets/calendar_widgets.dart';
@@ -182,7 +183,7 @@ class _AgendaViewState extends State<_AgendaView> {
     ));
     final appointments = provider.appointmentsOn(provider.selected);
     final statusCounts = <AppointmentStatus, int>{};
-    final visible = <dynamic>[];
+    final visible = <Appointment>[];
     for (final appointment in appointments) {
       statusCounts.update(appointment.status, (count) => count + 1, ifAbsent: () => 1);
       if (appointment.status == _status) visible.add(appointment);

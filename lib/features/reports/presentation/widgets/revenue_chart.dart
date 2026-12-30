@@ -154,8 +154,7 @@ class StatusDonut extends StatelessWidget {
         chart,
         const SizedBox(height: 14),
         TweenAnimationBuilder<double>(
-          key: ValueKey(counts.entries.map((entry) => '${entry.key}:${entry.value}').join('|')),
-          tween: Tween(begin: 0, end: 1),
+                    tween: Tween(begin: 0, end: 1),
           duration: const Duration(milliseconds: 700),
           curve: Curves.easeOutCubic,
           child: legend,

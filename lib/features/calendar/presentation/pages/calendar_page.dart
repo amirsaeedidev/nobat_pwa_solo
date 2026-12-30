@@ -23,14 +23,55 @@ class CalendarPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<CalendarProvider>();
-    // Calendar page listens to the selected date, view, appointments and service filters.
-    context.select<CalendarProvider, Object?>((p) => (
-      p.view, p.anchor, p.selected, p.services, p.serviceId,
-      p.loading, p.appointments, p.isHoliday(JalaliDate.today()),
-    ));
     final isDesktop = MediaQuery.sizeOf(context).width >= 900;
 
-    final controls = _CalendarGlassPanel(
+    final controls = _CalendarControls(provider: provider);
+
+    return PageScaffold(
+      title: 'تقویم نوبت‌ها',
+      subtitle: 'نمای روزانه، هفتگی و ماهانه',
+      hugeIcon: HugeIcons.strokeRoundedCalendar03,
+      showBackButton: false,
+      bottomContentPadding: 84,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isDesktop)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: Column(children: [controls, const SizedBox(height: 12), _MonthOrDayView(provider: provider)])),
+                const SizedBox(width: 12),
+                Expanded(flex: 4, child: _AgendaView(provider: provider)),
+              ],
+            )
+          else
+            Column(
+              children: [
+                controls,
+                const SizedBox(height: 12),
+                _MonthOrDayView(provider: provider),
+                const SizedBox(height: 12),
+                _AgendaView(provider: provider),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// کنترل‌های تقویم مستقل از رندر Agenda و جدول روز.
+class _CalendarControls extends StatelessWidget {
+  const _CalendarControls({required this.provider});
+  final CalendarProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    context.select<CalendarProvider, Object?>((p) => (
+      p.view, p.anchor, p.selected, p.services, p.serviceId,
+    ));
+    return _CalendarGlassPanel(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,38 +112,6 @@ class CalendarPage extends StatelessWidget {
         ],
       ),
     );
-
-    return PageScaffold(
-      title: 'تقویم نوبت‌ها',
-      subtitle: 'نمای روزانه، هفتگی و ماهانه',
-      hugeIcon: HugeIcons.strokeRoundedCalendar03,
-      showBackButton: false,
-      bottomContentPadding: 84,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (isDesktop)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 5, child: Column(children: [controls, const SizedBox(height: 12), _MonthOrDayView(provider: provider)])),
-                const SizedBox(width: 12),
-                Expanded(flex: 4, child: _AgendaView(provider: provider)),
-              ],
-            )
-          else
-            Column(
-              children: [
-                controls,
-                const SizedBox(height: 12),
-                _MonthOrDayView(provider: provider),
-                const SizedBox(height: 12),
-                _AgendaView(provider: provider),
-              ],
-            ),
-        ],
-      ),
-    );
   }
 }
 
@@ -114,6 +123,9 @@ class _MonthOrDayView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.select<CalendarProvider, Object?>((p) => (
+      p.view, p.anchor, p.selected, p.appointments, p.serviceId, p.loading,
+    ));
     if (provider.view == CalendarView.daily) {
       final slots = provider.slotsFor(provider.selected);
       return _CalendarGlassPanel(
@@ -155,12 +167,26 @@ class _AgendaView extends StatefulWidget {
 
 class _AgendaViewState extends State<_AgendaView> {
   AppointmentStatus _status = AppointmentStatus.confirmed;
+  static const _statusTabs = <AppointmentStatus>[
+    AppointmentStatus.completed,
+    AppointmentStatus.confirmed,
+    AppointmentStatus.pending,
+    AppointmentStatus.cancelled,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final provider = widget.provider;
+    context.select<CalendarProvider, Object?>((p) => (
+      p.selected, p.appointments, p.serviceId, p.loading,
+    ));
     final appointments = provider.appointmentsOn(provider.selected);
-    final visible = appointments.where((a) => a.status == _status).toList();
-    final statusTabs = [AppointmentStatus.completed, AppointmentStatus.confirmed, AppointmentStatus.pending, AppointmentStatus.cancelled];
+    final statusCounts = <AppointmentStatus, int>{};
+    final visible = <dynamic>[];
+    for (final appointment in appointments) {
+      statusCounts.update(appointment.status, (count) => count + 1, ifAbsent: () => 1);
+      if (appointment.status == _status) visible.add(appointment);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -224,12 +250,15 @@ class _AgendaViewState extends State<_AgendaView> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        for (final status in statusTabs) ...[
+                        for (final status in _statusTabs) ...[
                           _ChromeAppointmentTab(
                             status: status,
                             selected: _status == status,
-                            count: appointments.where((a) => a.status == status).length,
-                            onTap: () => setState(() => _status = status),
+                            count: statusCounts[status] ?? 0,
+                            onTap: () {
+                              if (_status == status) return;
+                              setState(() => _status = status);
+                            },
                           ),
                           const SizedBox(width: 4),
                         ],

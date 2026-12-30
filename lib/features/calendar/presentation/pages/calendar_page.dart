@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/fa_num.dart';
-import '../../../../core/utils/jalali.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_page.dart';

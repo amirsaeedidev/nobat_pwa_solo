@@ -520,7 +520,7 @@ class _HeroStatsCard extends StatelessWidget {
                     spacing: 8,
                     children: [
                       TweenAnimationBuilder<double>(
-                        key: ValueKey('dashboard-total-${period.name}-${stats.totalAppointments}'),
+                        key: const ValueKey('dashboard-total'),
                         tween: Tween(begin: 0, end: stats.totalAppointments.toDouble()),
                         duration: const Duration(milliseconds: 850),
                         curve: Curves.easeOutCubic,
@@ -625,7 +625,7 @@ class _HeroStatsCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           PerformanceChart(
-            key: ValueKey('performance-chart-${period.name}'),
+            
             data: stats.weekdayPerformance,
             height: 208,
             onPointTap: (point) {

@@ -52,16 +52,27 @@ class DashboardProvider extends DbBoundProvider {
     _failure = null;
     notifyListeners();
     try {
-      final stats = await _repository.fetchStats(period: _period);
-      final upcoming = await _repository.fetchUpcoming(limit: 4);
-      final dayAppointments = await _appointmentRepository?.fetchForDay(_selectedDay) ?? upcoming.where((item) => _sameDay(item.startAt, _selectedDay)).toList();
-      final revenueSeries = await _repository.fetchRevenueSeries(months: 6);
+      // Load independent dashboard sections concurrently instead of serial network waits.
+      final results = await Future.wait<Object>([
+        _repository.fetchStats(period: _period),
+        _repository.fetchUpcoming(limit: 4),
+        _appointmentRepository?.fetchForDay(_selectedDay) ??
+            _repository.fetchUpcoming(limit: 4).then(
+              (items) => items.where((item) => _sameDay(item.startAt, _selectedDay)).toList(),
+            ),
+        _repository.fetchRevenueSeries(months: 6),
+      ]);
       if (generation != _loadGeneration) return;
-      _stats = stats;
-      _upcoming = upcoming;
-      _dayAppointments = dayAppointments;
-      _revenueSeries = revenueSeries;
-      await _loadAnalytics(generation: generation);
+      _stats = results[0] as DashboardStats;
+      _upcoming = results[1] as List<Appointment>;
+      _dayAppointments = results[2] as List<Appointment>;
+      _revenueSeries = results[3] as List<RevenuePoint>;
+
+      // Report analytics is heavy and not required for the initial dashboard paint.
+      // Fetch it in the background so it cannot block first render / dismiss loading.
+      _loadAnalytics(generation: generation).then((_) {
+        if (generation == _loadGeneration) notifyListeners();
+      });
     } catch (error) {
       if (generation != _loadGeneration) return;
       _error = true;

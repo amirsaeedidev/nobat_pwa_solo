@@ -68,10 +68,12 @@ class ActivityProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
-    // Undo already performs one awaited reload below. Suppress the database
-    // listener's parallel reload to avoid racing generations during the
-    // confirmation flow.
-    if (!_undoing) _refresh();
+    // Undo reloads after its mutation; other writes invalidate the in-flight snapshot.
+    if (_undoing) return;
+    ++_loadGeneration;
+    _activeLoadKey = null;
+    _activeLoadFuture = null;
+    _refresh();
   }
 
   Future<void> _refresh() async => load();

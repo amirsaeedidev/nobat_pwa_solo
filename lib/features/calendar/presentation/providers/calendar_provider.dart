@@ -133,7 +133,10 @@ class CalendarProvider extends DbBoundProvider {
 
   @override
   void onDatabaseChanged() {
-    // Appointment lists are server-authoritative; local demo database is never a fallback.
+    // Invalidate the in-flight snapshot so appointment mutations trigger a fresh fetch.
+    ++_loadGeneration;
+    _activeLoadFuture = null;
+    load();
   }
 
   /// همه نوبت‌های یک روز (با اعمال فیلتر خدمت).

@@ -63,7 +63,7 @@ class RevenueLineChart extends StatelessWidget {
 }
 
 /// Status donut uses the same semantic status colors in every app theme.
-class StatusDonut extends StatelessWidclass StatusDonut extends StatelessWidget {
+class StatusDonut extends StatelessWidget {
   const StatusDonut({
     super.key,
     required this.counts,

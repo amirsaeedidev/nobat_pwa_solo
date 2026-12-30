@@ -37,7 +37,6 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.read<DashboardProvider>();
-    // The scaffold itself stays stable; dashboard data is observed by the content selector.
     return PageScaffold(
       title: 'پیشخوان',
       subtitle: 'نمای کلی عملکرد مجموعه',
@@ -56,95 +55,66 @@ class DashboardPage extends StatelessWidget {
       ],
       scrollable: true,
       bottomContentPadding: 100,
-      child: Selector<DashboardProvider, (DashboardStats?, bool, AppFailure?, List<Appointment>, StatsPeriod, List<RevenuePoint>, DateTime, List<Appointment>, ReportAnalytics?, bool, ReportAnalyticsFilter)>(
+      child: Selector<DashboardProvider, (bool, bool, AppFailure?)>(
         selector: (_, p) => (
-          p.stats, p.loading, p.failure, p.upcoming, p.period, p.revenueSeries,
-          p.selectedDay, p.dayAppointments, p.analytics, p.analyticsError, p.analyticsFilter,
+          p.loading && p.stats == null,
+          p.stats == null,
+          p.failure,
         ),
-        builder: (context, data, _) {
-          final stats = data.$1;
-          final loading = data.$2;
-          final failure = data.$3;
-          final upcoming = data.$4;
-          final period = data.$5;
-          final revenueSeries = data.$6;
-          final selectedDay = data.$7;
-          final dayAppointments = data.$8;
-          final analytics = data.$9;
-          final analyticsError = data.$10;
-          final analyticsFilter = data.$11;
-          if (loading && stats == null) return const LoadingState(kind: SkeletonKind.dashboard);
-          if (stats == null) return ErrorStateView(
-            kind: failure?.kind ?? AppErrorKind.fetch,
-            description: failure?.persianMessage,
-            onRetry: provider.load,
-          );
-          return TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 1050),
-            curve: Curves.easeOutCubic,
-            builder: (context, progress, child) => Opacity(
-              opacity: progress,
-              child: Transform.translate(
-                offset: Offset(0, 14 * (1 - progress)),
-                child: child,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final wide = constraints.maxWidth >= 900;
-                    if (!wide) {
-                      return _MobileDashboard(
-                        stats: stats,
-                        upcoming: upcoming,
-                        period: period,
-                        onPeriodChanged: provider.setPeriod,
-                        revenueSeries: revenueSeries,
-                        logs: const [],
-                        selectedDay: selectedDay,
-                        dayAppointments: dayAppointments,
-                        onDaySelected: provider.selectDay,
-                      );
-                    }
-                    return _DesktopDashboard(
-                      stats: stats,
-                      period: period,
-                      onPeriodChanged: provider.setPeriod,
-                      revenueSeries: revenueSeries,
-                      logs: const [],
-                      selectedDay: selectedDay,
-                      dayAppointments: dayAppointments,
-                      onDaySelected: provider.selectDay,
-                    );
-                  },
-                ),
-                if (analytics != null)
-                  DashboardInsights(analytics: analytics, filter: analyticsFilter, onFilterChanged: provider.setAnalyticsFilter)
-                else if (analyticsError)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: OutlinedButton.icon(
-                      onPressed: provider.load,
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('بارگذاری دوباره آمار مالی'),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                const _DashboardPublicBookingLink(),
-                const SizedBox(height: 12),
-                const _DashboardRecentActivity(),
-              ],
-            ),
-          );
+        child: const _DashboardLayout(),
+        builder: (context, state, child) {
+          if (state.$1) {
+            return const LoadingState(kind: SkeletonKind.dashboard);
+          }
+          if (state.$2) {
+            return ErrorStateView(
+              kind: state.$3?.kind ?? AppErrorKind.fetch,
+              description: state.$3?.persianMessage,
+              onRetry: provider.load,
+            );
+          }
+          return child!;
         },
       ),
     );
   }
 }
 
+/// ساختار کلی ثابت؛ هر بخش داده‌های خودش را مستقلاً دریافت می‌کند.
+class _DashboardLayout extends StatelessWidget {
+  const _DashboardLayout();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1050),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - progress)),
+          child: child,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) => constraints.maxWidth < 900
+                ? const _MobileDashboard()
+                : const _DesktopDashboard(),
+          ),
+          const _DashboardInsightsSection(),
+          const SizedBox(height: 8),
+          const _DashboardPublicBookingLink(),
+          const SizedBox(height: 12),
+          const _DashboardRecentActivity(),
+        ],
+      ),
+    );
+  }
+}
 
 /// بخش لینک رزرو فقط با تغییر تنظیمات مجموعه بازسازی می‌شود.
 class _DashboardPublicBookingLink extends StatelessWidget {
@@ -179,39 +149,189 @@ class _DashboardRecentActivity extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// چیدمان موبایل (مطابق تصویر مرجع)
+// Selectorهای مستقل بخش‌های پیشخوان.
+// -----------------------------------------------------------------------------
+class _DashboardHeroStatsSection extends StatelessWidget {
+  const _DashboardHeroStatsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, (DashboardStats?, StatsPeriod)>(
+      selector: (_, p) => (p.stats, p.period),
+      builder: (context, data, _) {
+        final stats = data.$1;
+        if (stats == null) return const SizedBox.shrink();
+        return _HeroStatsCard(
+          stats: stats,
+          period: data.$2,
+          onPeriodChanged: context.read<DashboardProvider>().setPeriod,
+        );
+      },
+    );
+  }
+}
+
+class _DashboardDayStatusSection extends StatelessWidget {
+  const _DashboardDayStatusSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, List<Appointment>>(
+      selector: (_, p) => p.dayAppointments,
+      builder: (_, appointments, __) => DayStatusCards(appointments: appointments),
+    );
+  }
+}
+
+class _DashboardDayPickerSection extends StatelessWidget {
+  const _DashboardDayPickerSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, DateTime>(
+      selector: (_, p) => p.selectedDay,
+      builder: (context, selectedDay, _) => _DashboardDayPicker(
+        selectedDay: selectedDay,
+        onSelected: context.read<DashboardProvider>().selectDay,
+      ),
+    );
+  }
+}
+
+class _DashboardSelectedDayAppointmentsSection extends StatelessWidget {
+  const _DashboardSelectedDayAppointmentsSection({this.desktop = false});
+
+  final bool desktop;
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, (DateTime, List<Appointment>)>(
+      selector: (_, p) => (p.selectedDay, p.dayAppointments),
+      builder: (context, data, _) {
+        final appointments = data.$2;
+        final content = appointments.isEmpty
+            ? _SelectedDayEmptyState(
+                description: desktop
+                    ? null
+                    : 'روز دیگری را انتخاب کنید یا نوبت جدیدی ثبت کنید.',
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final appointment in appointments) ...[
+                    AppointmentTile(
+                      appointment: appointment,
+                      onTap: () => context.push('/appointments/${appointment.id}'),
+                      onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                ],
+              );
+
+        final header = SectionHeader(
+          leading: const _DashboardCalendarUserIcon(),
+          title: 'نوبت‌های روز انتخاب‌شده',
+          actionLabel: 'مشاهده همه',
+          onAction: () => context.go('/appointments'),
+        );
+
+        if (desktop) {
+          return AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                header,
+                const SizedBox(height: 12),
+                content,
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            const SizedBox(height: 10),
+            content,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DashboardStatusBreakdownSection extends StatelessWidget {
+  const _DashboardStatusBreakdownSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, Map<String, int>?>(
+      selector: (_, p) => p.stats?.statusBreakdown,
+      builder: (_, counts, __) => StatusBreakdownCard(counts: counts ?? const {}),
+    );
+  }
+}
+
+class _DashboardRevenueSection extends StatelessWidget {
+  const _DashboardRevenueSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, List<RevenuePoint>>(
+      selector: (_, p) => p.revenueSeries,
+      builder: (_, data, __) => RevenueCard(data: data),
+    );
+  }
+}
+
+class _DashboardInsightsSection extends StatelessWidget {
+  const _DashboardInsightsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<DashboardProvider, (ReportAnalytics?, bool, ReportAnalyticsFilter)>(
+      selector: (_, p) => (p.analytics, p.analyticsError, p.analyticsFilter),
+      builder: (context, data, _) {
+        final analytics = data.$1;
+        if (analytics != null) {
+          return DashboardInsights(
+            analytics: analytics,
+            filter: data.$3,
+            onFilterChanged: context.read<DashboardProvider>().setAnalyticsFilter,
+          );
+        }
+        if (data.$2) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: OutlinedButton.icon(
+              onPressed: context.read<DashboardProvider>().load,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('بارگذاری دوباره آمار مالی'),
+            ),
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// چیدمان موبایل.
 // -----------------------------------------------------------------------------
 class _MobileDashboard extends StatelessWidget {
-  const _MobileDashboard({
-    required this.stats,
-    required this.upcoming,
-    required this.period,
-    required this.onPeriodChanged,
-    required this.revenueSeries,
-    required this.logs,
-    required this.selectedDay,
-    required this.dayAppointments,
-    required this.onDaySelected,
-  });
-
-  final DashboardStats stats;
-  final List<Appointment> upcoming;
-  final StatsPeriod period;
-  final ValueChanged<StatsPeriod> onPeriodChanged;
-  final List<RevenuePoint> revenueSeries;
-  final List logs;
-  final DateTime selectedDay;
-  final List<Appointment> dayAppointments;
-  final ValueChanged<DateTime> onDaySelected;
+  const _MobileDashboard();
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _HeroStatsCard(stats: stats, period: period, onPeriodChanged: onPeriodChanged),
+        const _DashboardHeroStatsSection(),
         const SizedBox(height: 10),
-        DayStatusCards(appointments: dayAppointments),
+        const _DashboardDayStatusSection(),
         const SizedBox(height: 14),
         GradientCta(
           title: 'ثبت نوبت جدید',
@@ -219,36 +339,17 @@ class _MobileDashboard extends StatelessWidget {
           onPressed: () => context.push('/appointments/new'),
         ),
         const SizedBox(height: 14),
-        _DashboardDayPicker(selectedDay: selectedDay, onSelected: onDaySelected),
+        const _DashboardDayPickerSection(),
         const SizedBox(height: 18),
-        SectionHeader(
-          leading: const _DashboardCalendarUserIcon(),
-          title: 'نوبت‌های روز انتخاب‌شده',
-          actionLabel: 'مشاهده همه',
-          onAction: () => context.go('/appointments'),
-        ),
-        const SizedBox(height: 10),
-        if (dayAppointments.isEmpty)
-          const _SelectedDayEmptyState(
-            description: 'روز دیگری را انتخاب کنید یا نوبت جدیدی ثبت کنید.',
-          )
-        else
-          for (final appointment in dayAppointments) ...[
-            AppointmentTile(
-              appointment: appointment,
-              onTap: () => context.push('/appointments/${appointment.id}'),
-              onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
-            ),
-            const SizedBox(height: 10),
-          ],
+        const _DashboardSelectedDayAppointmentsSection(),
         const SizedBox(height: 8),
         SectionHeader(title: 'دسترسی سریع'),
         const SizedBox(height: 10),
         const QuickActionsRow(),
         const SizedBox(height: 18),
-        StatusBreakdownCard(counts: stats.statusBreakdown),
+        const _DashboardStatusBreakdownSection(),
         const SizedBox(height: 12),
-        RevenueCard(data: revenueSeries),
+        const _DashboardRevenueSection(),
       ],
     );
   }
@@ -349,25 +450,7 @@ class _DashboardCalendarUserIcon extends StatelessWidget {
 // چیدمان دسکتاپ/تبلت.
 // -----------------------------------------------------------------------------
 class _DesktopDashboard extends StatelessWidget {
-  const _DesktopDashboard({
-    required this.stats,
-    required this.period,
-    required this.onPeriodChanged,
-    required this.revenueSeries,
-    required this.logs,
-    required this.selectedDay,
-    required this.dayAppointments,
-    required this.onDaySelected,
-  });
-
-  final DashboardStats stats;
-  final StatsPeriod period;
-  final ValueChanged<StatsPeriod> onPeriodChanged;
-  final List<RevenuePoint> revenueSeries;
-  final List logs;
-  final DateTime selectedDay;
-  final List<Appointment> dayAppointments;
-  final ValueChanged<DateTime> onDaySelected;
+  const _DesktopDashboard();
 
   @override
   Widget build(BuildContext context) {
@@ -381,7 +464,7 @@ class _DesktopDashboard extends StatelessWidget {
               flex: 5,
               child: Column(
                 children: [
-                  _HeroStatsCard(stats: stats, period: period, onPeriodChanged: onPeriodChanged),
+                  const _DashboardHeroStatsSection(),
                   const SizedBox(height: 12),
                   GradientCta(
                     title: 'ثبت نوبت جدید',
@@ -396,61 +479,32 @@ class _DesktopDashboard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(
+            const Expanded(
               flex: 4,
               child: Column(
                 children: [
-                  DayStatusCards(appointments: dayAppointments),
-                  const SizedBox(height: 12),
-                  StatusBreakdownCard(counts: stats.statusBreakdown),
+                  _DashboardDayStatusSection(),
+                  SizedBox(height: 12),
+                  _DashboardStatusBreakdownSection(),
                 ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 14),
-        _DashboardDayPicker(selectedDay: selectedDay, onSelected: onDaySelected),
+        const _DashboardDayPickerSection(),
         const SizedBox(height: 14),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
+            const Expanded(
               flex: 5,
-              child: AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionHeader(
-                      leading: const _DashboardCalendarUserIcon(),
-                      title: 'نوبت‌های روز انتخاب‌شده',
-                      actionLabel: 'مشاهده همه',
-                      onAction: () => context.go('/appointments'),
-                    ),
-                    const SizedBox(height: 12),
-                    if (dayAppointments.isEmpty)
-                      const _SelectedDayEmptyState()
-                    else
-                      for (final appointment in dayAppointments) ...[
-                        AppointmentTile(
-                          appointment: appointment,
-                          onTap: () => context.push('/appointments/${appointment.id}'),
-                          onCustomerTap: () => context.push('/customers/${appointment.customerId}'),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                  ],
-                ),
-              ),
+              child: _DashboardSelectedDayAppointmentsSection(desktop: true),
             ),
             const SizedBox(width: 12),
-            Expanded(
+            const Expanded(
               flex: 4,
-              child: Column(
-                children: [
-                  RevenueCard(data: revenueSeries),
-                  const SizedBox(height: 12),
-                ],
-              ),
+              child: _DashboardRevenueSection(),
             ),
           ],
         ),

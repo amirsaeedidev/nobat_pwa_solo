@@ -42,7 +42,7 @@ class CalendarPage extends StatelessWidget {
               children: [
                 Expanded(flex: 5, child: Column(children: [controls, const SizedBox(height: 12), _MonthOrDayView(provider: provider)])),
                 const SizedBox(width: 12),
-                Expanded(flex: 4, child: _AgendaView(provider: provider)),
+                Expanded(flex: 4, child: RepaintBoundary(child: _AgendaView(provider: provider))),
               ],
             )
           else
@@ -52,7 +52,7 @@ class CalendarPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 _MonthOrDayView(provider: provider),
                 const SizedBox(height: 12),
-                _AgendaView(provider: provider),
+                RepaintBoundary(child: _AgendaView(provider: provider)),
               ],
             ),
         ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../core/providers/db_bound_provider.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../core/models/app_failure.dart';
@@ -97,6 +99,8 @@ class DashboardProvider extends DbBoundProvider {
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
+        _activeLoadPeriod = null;
+        _activeLoadFuture = null;
         notifyListeners();
       }
     }

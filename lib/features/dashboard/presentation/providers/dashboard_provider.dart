@@ -57,15 +57,16 @@ class DashboardProvider extends DbBoundProvider {
         _repository.fetchStats(period: _period),
         _repository.fetchUpcoming(limit: 4),
         _appointmentRepository?.fetchForDay(_selectedDay) ??
-            _repository.fetchUpcoming(limit: 4).then(
-              (items) => items.where((item) => _sameDay(item.startAt, _selectedDay)).toList(),
-            ),
+            Future<List<Appointment>>.value(const []),
         _repository.fetchRevenueSeries(months: 6),
       ]);
       if (generation != _loadGeneration) return;
       _stats = results[0] as DashboardStats;
       _upcoming = results[1] as List<Appointment>;
-      _dayAppointments = results[2] as List<Appointment>;
+      final fetchedDay = results[2] as List<Appointment>;
+      _dayAppointments = _appointmentRepository == null
+          ? _upcoming.where((item) => _sameDay(item.startAt, _selectedDay)).toList()
+          : fetchedDay;
       _revenueSeries = results[3] as List<RevenuePoint>;
 
       // Report analytics is heavy and not required for the initial dashboard paint.

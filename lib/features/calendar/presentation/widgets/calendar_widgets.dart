@@ -35,95 +35,31 @@ class JalaliMonthGrid extends StatelessWidget {
     final today = JalaliDate.today();
     final brightness = Theme.of(context).brightness;
 
-    return LiquidGlassLayer(
-      settings: LiquidGlassSettings.ios27Regular(
-        brightness: brightness,
-        tintAmount: 0.14,
-      ),
-      defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: brightness),
-      child: Column(
-        children: [
-          LiquidGlass(
-            shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    pal.surfaceAlt.withValues(alpha: brightness == Brightness.dark ? 0.62 : 0.82),
-                    pal.surface.withValues(alpha: brightness == Brightness.dark ? 0.42 : 0.68),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: pal.border.withValues(alpha: brightness == Brightness.dark ? 0.72 : 0.86),
-                  width: 0.9,
-                ),
-              ),
-              child: Row(
-                children: [
-                  for (var index = 0; index < JalaliDate.weekdayShortNames.length; index++)
-                    Expanded(
-                      child: Center(
-                        child: LiquidGlass(
-                          shape: const LiquidRoundedSuperellipse(borderRadius: 20),
-                          shadows: today.weekday == index
-                              ? [
-                                  BoxShadow(
-                                    color: pal.primary.withValues(alpha: brightness == Brightness.dark ? 0.38 : 0.26),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ]
-                              : const [],
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOutCubic,
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              gradient: today.weekday == index
-                                  ? LinearGradient(
-                                      colors: [
-                                        pal.primary,
-                                        pal.primaryBright,
-                                      ],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    )
-                                  : null,
-                              color: today.weekday == index
-                                  ? null
-                                  : pal.surfaceAlt.withValues(alpha: brightness == Brightness.dark ? 0.18 : 0.30),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: today.weekday == index
-                                    ? pal.primaryBright.withValues(alpha: 0.95)
-                                    : pal.border.withValues(alpha: brightness == Brightness.dark ? 0.22 : 0.38),
-                                width: today.weekday == index ? 1.2 : 0.7,
-                              ),
-                            ),
-                            child: Text(
-                              JalaliDate.weekdayShortNames[index],
-                              style: TextStyle(
-                                fontSize: compact ? 10.5 : 11.5,
-                                color: today.weekday == index
-                                    ? Colors.white
-                                    : pal.textMuted.withValues(alpha: 0.78),
-                                fontWeight: today.weekday == index ? FontWeight.w900 : FontWeight.w600,
-                              ),
-                            ),
-                          ),
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+          child: Row(
+            children: [
+              for (var index = 0; index < JalaliDate.weekdayShortNames.length; index++)
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Text(
+                        JalaliDate.weekdayShortNames[index],
+                        style: TextStyle(
+                          fontSize: compact ? 10.5 : 11.5,
+                          color: pal.textMuted,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
+                  ),
+                ),
+            ],
           ),
+        ),
           const SizedBox(height: 9),
           GridView.builder(
             shrinkWrap: true,

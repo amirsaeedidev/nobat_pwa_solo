@@ -367,16 +367,14 @@ class _AppointmentRow extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.md),
       onTap: onTap,
-      child: LiquidGlass(
-        shape: const LiquidRoundedSuperellipse(borderRadius: AppRadius.md),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          decoration: BoxDecoration(
-            color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.48),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
-          ),
-          child: Row(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.48),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: pal.border),
+        ),
+        child: Row(
           children: [
             Expanded(
               child: Column(
@@ -391,28 +389,26 @@ class _AppointmentRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      LiquidGlass(
-                        shape: const LiquidRoundedSuperellipse(borderRadius: 20),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: appointment.status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.20 : 0.13),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: appointment.status.color.withValues(alpha: 0.48), width: 1),
-                            boxShadow: [BoxShadow(color: appointment.status.color.withValues(alpha: 0.10), blurRadius: 6)],
-                          ),
-                          child: Text(
-                            appointment.status.label,
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: appointment.status.color),
-                          ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: appointment.status.color.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.20 : 0.13),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: appointment.status.color.withValues(alpha: 0.48), width: 1),
+                        ),
+                        child: Text(
+                          appointment.status.label,
+                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: appointment.status.color),
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        appointment.serviceName,
-                        style: TextStyle(fontSize: 10, color: pal.textMuted),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Expanded(
+                        child: Text(
+                          appointment.serviceName,
+                          style: TextStyle(fontSize: 10, color: pal.textMuted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -438,8 +434,7 @@ class _AppointmentRow extends StatelessWidget {
           ],
         ),
       ),
-    ),
-  );
+    );
   }
 }
 
@@ -539,22 +534,20 @@ class DayTimeline extends StatelessWidget {
                 Expanded(
                   child: GestureDetector(
                     onTap: () => onSlotTap(slot),
-                    child: LiquidGlass(
-                      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        constraints: BoxConstraints(minHeight: hourHeight * 0.78),
-                        decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          border: Border.all(
-                            color: slot.isBooked
-                                ? slot.appointment!.status.color.withValues(alpha: 0.55)
-                                : Colors.white.withValues(alpha: 0.24),
-                          ),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      constraints: BoxConstraints(minHeight: hourHeight * 0.78),
+                      decoration: BoxDecoration(
+                        color: pal.surface.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.48),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(
+                          color: slot.isBooked
+                              ? slot.appointment!.status.color.withValues(alpha: 0.55)
+                              : pal.border,
                         ),
-                        child: slot.isBooked
+                      ),
+                      child: slot.isBooked
                           ? Row(
                               children: [
                                 Container(
@@ -572,14 +565,10 @@ class DayTimeline extends StatelessWidget {
                                     children: [
                                       Text(
                                         slot.appointment!.customerName,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: pal.textPrimary,
-                                        ),
+                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pal.textPrimary),
                                       ),
                                       Text(
-                                        '${slot.appointment!.serviceName}',
+                                        slot.appointment!.serviceName,
                                         style: TextStyle(fontSize: 10, color: pal.textMuted),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -604,7 +593,6 @@ class DayTimeline extends StatelessWidget {
                                 ),
                               ],
                             ),
-                      ),
                     ),
                   ),
                 ),

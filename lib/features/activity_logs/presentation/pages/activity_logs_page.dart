@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -17,7 +16,7 @@ import '../../../../data/models/enums.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
 import '../providers/activity_provider.dart';
 
-/// گزارش فعالیت‌های سیستم با فیلتر نوع رویداد و ظاهر Liquid Glass.
+/// گزارش فعالیت‌های سیستم با فیلتر نوع رویداد و کارت‌های استاندارد.
 class ActivityLogsPage extends StatefulWidget {
   const ActivityLogsPage({super.key});
 
@@ -47,7 +46,6 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
     final provider = context.read<ActivityProvider>();
     context.select<ActivityProvider, Object?>((p) => (p.logs, p.type, p.query, p.loading));
     final pal = context.pal;
-    final brightness = pal.isDark ? Brightness.dark : Brightness.light;
 
     final grouped = <String, List<ActivityLog>>{};
     for (final log in provider.logs) {
@@ -67,15 +65,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
       mobileActions: [refreshAction],
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: LiquidGlassLayer(
-          settings: LiquidGlassSettings.ios27Regular(
-            brightness: brightness,
-            tintAmount: 0.20,
-          ),
-          defaultAppearance: LiquidGlassAppearance.ios27Regular(
-            brightness: brightness,
-          ),
-          child: Column(
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _ActivityGlassPanel(
@@ -203,7 +193,6 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -220,27 +209,11 @@ class _ActivityGlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pal = context.pal;
-    return LiquidGlass(
-      shape: const LiquidRoundedSuperellipse(borderRadius: 22),
-      shadows: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: pal.isDark ? 0.16 : 0.045),
-          offset: const Offset(0, 5),
-          blurRadius: 18,
-        ),
-      ],
-      child: Container(
-        decoration: BoxDecoration(
-          color: pal.surface.withValues(alpha: pal.isDark ? 0.42 : 0.58),
-          border: Border.all(
-            color: pal.border.withValues(alpha: pal.isDark ? 0.72 : 0.68),
-          ),
-          borderRadius: BorderRadius.circular(22),
-        ),
-        padding: padding,
-        child: child,
-      ),
+    // گزارش فعالیت‌ها از Liquid Glass به کارت استاندارد و سبک برگردانده شد.
+    return AppCard(
+      radius: 22,
+      padding: padding,
+      child: child,
     );
   }
 }

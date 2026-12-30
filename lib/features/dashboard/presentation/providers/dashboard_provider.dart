@@ -33,6 +33,7 @@ class DashboardProvider extends DbBoundProvider {
   ReportAnalyticsFilter _analyticsFilter = const ReportAnalyticsFilter();
   bool _analyticsError = false;
   int _loadGeneration = 0;
+  int _statsGeneration = 0;
   int _dayLoadGeneration = 0;
   int _analyticsGeneration = 0;
   StatsPeriod? _activeLoadPeriod;
@@ -58,13 +59,18 @@ class DashboardProvider extends DbBoundProvider {
     }
     final period = _period;
     final generation = ++_loadGeneration;
+    final statsGeneration = ++_statsGeneration;
     _activeLoadPeriod = period;
-    final future = _performLoad(generation, period);
+    final future = _performLoad(generation, statsGeneration, period);
     _activeLoadFuture = future;
     return future;
   }
 
-  Future<void> _performLoad(int generation, StatsPeriod period) async {
+  Future<void> _performLoad(
+    int generation,
+    int statsGeneration,
+    StatsPeriod period,
+  ) async {
     _loading = true;
     _error = false;
     _failure = null;
@@ -79,7 +85,9 @@ class DashboardProvider extends DbBoundProvider {
         _repository.fetchRevenueSeries(months: 6),
       ]);
       if (generation != _loadGeneration) return;
-      _stats = results[0] as DashboardStats;
+      if (statsGeneration == _statsGeneration && period == _period) {
+        _stats = results[0] as DashboardStats;
+      }
       _upcoming = results[1] as List<Appointment>;
       final fetchedDay = results[2] as List<Appointment>;
       _dayAppointments = _appointmentRepository == null
@@ -157,15 +165,32 @@ class DashboardProvider extends DbBoundProvider {
 
   Future<void> setPeriod(StatsPeriod period) async {
     if (_period == period) return;
+
     _period = period;
-    // Reuse the guarded dashboard load instead of an untracked stats request.
-    await load();
+    final generation = ++_statsGeneration;
+    // The period toggle changes immediately; unrelated dashboard datasets stay untouched.
+    notifyListeners();
+
+    try {
+      final stats = await _repository.fetchStats(period: period);
+      if (generation != _statsGeneration || period != _period) return;
+      _stats = stats;
+      _error = false;
+      _failure = null;
+    } catch (error) {
+      if (generation != _statsGeneration || period != _period) return;
+      _error = true;
+      _failure = AppFailure.from(error, fallback: AppErrorKind.fetch);
+    } finally {
+      if (generation == _statsGeneration) notifyListeners();
+    }
   }
 
   @override
   void onDatabaseChanged() {
     // Database writes invalidate any snapshot currently being fetched.
     ++_loadGeneration;
+    ++_statsGeneration;
     ++_dayLoadGeneration;
     _activeLoadPeriod = null;
     _activeLoadFuture = null;

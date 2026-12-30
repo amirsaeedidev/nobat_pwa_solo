@@ -204,7 +204,7 @@ class _MobileDashboard extends StatelessWidget {
   }
 }
 
-/// حالت خالی شیشه‌ای برای روزهایی که نوبتی ندارند.
+/// حالت خالی ساده و سبک برای روزهایی که نوبتی ندارند.
 class _SelectedDayEmptyState extends StatelessWidget {
   const _SelectedDayEmptyState({this.description});
 
@@ -213,128 +213,83 @@ class _SelectedDayEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final brightness = Theme.of(context).brightness;
-    final isDark = brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: DashboardGlassClip(
-        radius: 22,
-        child: LiquidGlassLayer(
-          settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-          child: LiquidGlass(
-            shape: const LiquidRoundedSuperellipse(borderRadius: 22),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        decoration: BoxDecoration(
+          color: pal.surfaceAlt,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: pal.border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
-                gradient: isDark
-                    ? LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [
-                          pal.primary.withValues(alpha: 0.08),
-                          pal.surface.withValues(alpha: 0.07),
-                        ],
-                      )
-                    : null,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: pal.primary.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
-                ),
+                color: pal.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          pal.primary.withValues(alpha: isDark ? 0.20 : 0.12),
-                          pal.accentGlow.withValues(alpha: isDark ? 0.12 : 0.07),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(17),
-                      border: Border.all(
-                        color: pal.primary.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
-                      ),
-                    ),
-                    child: HugeIcon(
-                      icon: HugeIcons.strokeRoundedCalendarOff,
-                      color: pal.primaryDeep,
-                      size: 29,
-                    ),
-                  ),
-                  const SizedBox(height: 11),
-                  Text(
-                    'برای این روز نوبتی ثبت نشده است',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: pal.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (description != null) ...[
-                    const SizedBox(height: 5),
-                    Text(
-                      description!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: pal.textSecondary,
-                        fontSize: 11.5,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                ],
+              child: HugeIcon(
+                icon: HugeIcons.strokeRoundedCalendarOff,
+                color: pal.primaryBright,
+                size: 27,
               ),
             ),
-          ),
+            const SizedBox(height: 11),
+            Text(
+              'برای این روز نوبتی ثبت نشده است',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: pal.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            if (description != null) ...[
+              const SizedBox(height: 5),
+              Text(
+                description!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: pal.textSecondary,
+                  fontSize: 11.5,
+                  height: 1.6,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-/// آیکون شیشه‌ای سربرگ نوبت‌های روز انتخاب‌شده.
+/// آیکون تخت سربرگ نوبت‌های روز انتخاب‌شده.
 class _DashboardCalendarUserIcon extends StatelessWidget {
   const _DashboardCalendarUserIcon();
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final brightness = Theme.of(context).brightness;
-    return DashboardGlassClip(
-      radius: 12,
-      child: LiquidGlassLayer(
-        settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-        child: LiquidGlass(
-          shape: const LiquidRoundedSuperellipse(borderRadius: 12),
-          child: Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: DashboardGlassStyle.surface(context, darkAlpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: pal.primary.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
-            ),
-            child: HugeIcon(
-              icon: HugeIcons.strokeRoundedCalendarUser,
-              color: pal.primaryBright,
-              size: 23,
-            ),
-          ),
-        ),
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pal.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: pal.border),
+      ),
+      child: HugeIcon(
+        icon: HugeIcons.strokeRoundedCalendarUser,
+        color: pal.primaryBright,
+        size: 23,
       ),
     );
   }

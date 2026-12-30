@@ -33,7 +33,6 @@ class JalaliMonthGrid extends StatelessWidget {
     final pal = context.pal;
     final cells = provider.monthGrid(provider.anchor);
     final today = JalaliDate.today();
-    final brightness = Theme.of(context).brightness;
 
     return Column(
       children: [

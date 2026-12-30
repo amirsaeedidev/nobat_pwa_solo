@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -108,38 +109,59 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
             ],
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Row(
             children: [
-              SizedBox(
-                width: 160,
-                height: 40,
-                child: _FilterDropdown<String?>(
-                  icon: Icons.content_cut_rounded,
-                  value: provider.filter.serviceId,
-                  hint: 'همه خدمات',
-                  items: [null, ...services.items.map((s) => s.id)],
-                  labelOf: (id) => id == null ? 'همه خدمات' : services.items.firstWhere((s) => s.id == id).title,
-                  onChanged: provider.setService,
+              Expanded(
+                flex: 6,
+                child: SizedBox(
+                  height: 40,
+                  child: _FilterDropdown<String?>(
+                    icon: Icons.content_cut_rounded,
+                    value: provider.filter.serviceId,
+                    hint: 'همه خدمات',
+                    items: [null, ...services.items.map((s) => s.id)],
+                    labelOf: (id) => id == null ? 'همه خدمات' : services.items.firstWhere((s) => s.id == id).title,
+                    onChanged: provider.setService,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: SizedBox(
+                  height: 40,
+                  child: SoftButton(
+                    label: 'ترتیب زمان',
+                    icon: Icons.swap_vert_rounded,
+                    onTap: provider.toggleSort,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
               SizedBox(
-                width: 160,
+                width: 40,
                 height: 40,
-                child: SoftButton(
-                  label: provider.filter.activeCount == 0 ? 'پاک‌کردن فیلترها' : 'پاک‌کردن (${FaNum.ofInt(provider.filter.activeCount)})',
-                  icon: Icons.close_rounded,
-                  onTap: () {
+                child: IconButton(
+                  tooltip: 'پاک‌کردن فیلترها',
+                  padding: EdgeInsets.zero,
+                  onPressed: () {
                     _searchController.clear();
                     provider.clearFilters();
                   },
+                  style: IconButton.styleFrom(
+                    backgroundColor: pal.surface,
+                    foregroundColor: pal.danger,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      side: BorderSide(color: pal.border),
+                    ),
+                  ),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedDelete02,
+                    size: 19,
+                    color: pal.danger,
+                  ),
                 ),
-              ),
-              SoftButton(
-                label: 'ترتیب زمان',
-                icon: Icons.swap_vert_rounded,
-                onTap: provider.toggleSort,
               ),
             ],
           ),

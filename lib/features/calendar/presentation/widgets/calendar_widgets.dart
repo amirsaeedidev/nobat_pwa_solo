@@ -272,11 +272,7 @@ class CalendarDayCard extends StatelessWidget {
       ),
     );
 
-    return LiquidGlassLayer(
-      settings: LiquidGlassSettings.ios27Regular(brightness: Theme.of(context).brightness, tintAmount: 0.10),
-      defaultAppearance: LiquidGlassAppearance.ios27Regular(brightness: Theme.of(context).brightness),
-      child: LiquidGlass(shape: const LiquidRoundedSuperellipse(borderRadius: AppRadius.xl), child: dayCard),
-    );
+    return dayCard;
   }
 }
 

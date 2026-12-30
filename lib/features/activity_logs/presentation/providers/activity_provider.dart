@@ -21,6 +21,8 @@ class ActivityProvider extends DbBoundProvider {
   String _query = '';
   bool _loading = true;
   int _loadGeneration = 0;
+  String? _activeLoadKey;
+  Future<void>? _activeLoadFuture;
   bool _undoing = false;
 
   List<ActivityLog> get logs => _logs;
@@ -29,8 +31,19 @@ class ActivityProvider extends DbBoundProvider {
   String get query => _query;
   bool get loading => _loading;
 
-  Future<void> load() async {
+  Future<void> load() {
+    final key = '${_type?.name ?? 'all'}|$_query';
+    if (_activeLoadKey == key && _activeLoadFuture != null) {
+      return _activeLoadFuture!;
+    }
     final generation = ++_loadGeneration;
+    _activeLoadKey = key;
+    final future = _performLoad(generation);
+    _activeLoadFuture = future;
+    return future;
+  }
+
+  Future<void> _performLoad(int generation) async {
     _loading = true;
     notifyListeners();
     try {
@@ -46,6 +59,8 @@ class ActivityProvider extends DbBoundProvider {
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
+        _activeLoadKey = null;
+        _activeLoadFuture = null;
         notifyListeners();
       }
     }

@@ -342,9 +342,20 @@ class _StatusDonutPainter extends CustomPainter {
     }
   }
 
+  bool _sameEntries(List<MapEntry<String, int>> a, List<MapEntry<String, int>> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var index = 0; index < a.length; index++) {
+      if (a[index].key != b[index].key || a[index].value != b[index].value) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   @override
   bool shouldRepaint(covariant _StatusDonutPainter oldDelegate) =>
-      oldDelegate.entries != entries ||
+      !_sameEntries(oldDelegate.entries, entries) ||
       oldDelegate.total != total ||
       oldDelegate.progress != progress ||
       oldDelegate.brightness != brightness;

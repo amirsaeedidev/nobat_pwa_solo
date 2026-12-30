@@ -215,7 +215,7 @@ class QuickActionsRow extends StatelessWidget {
   }
 }
 
-/// چهار شاخص وضعیت نوبت‌های تاریخ انتخاب‌شده با آیکون‌های شیشه‌ای.
+/// چهار شاخص وضعیت نوبت‌های تاریخ انتخاب‌شده با آیکون‌های ساده و بزرگ.
 class DayStatusCards extends StatelessWidget {
   const DayStatusCards({super.key, required this.appointments});
   final List<Appointment> appointments;
@@ -284,41 +284,15 @@ class DayStatusCards extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            DashboardGlassClip(
-                              radius: 14,
-                              child: LiquidGlass(
-                                shape: const LiquidRoundedSuperellipse(borderRadius: 14),
-                                child: Container(
-                                  width: 32,
-                                  height: 32,
-                                  padding: const EdgeInsets.all(2.5),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        items[index].$3.withValues(alpha: isDark ? 0.25 : 0.16),
-                                        items[index].$3.withValues(alpha: isDark ? 0.11 : 0.07),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: items[index].$3.withValues(alpha: 0.42),
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: items[index].$3.withValues(alpha: isDark ? 0.16 : 0.09),
-                                        blurRadius: 10,
-                                        spreadRadius: -4,
-                                      ),
-                                    ],
-                                  ),
-                                  child: HugeIcon(
-                                    icon: items[index].$4,
-                                    color: items[index].$3,
-                                    size: 27,
-                                  ),
+                            // آیکون بدون حباب/قاب گلس؛ بزرگ‌تر و خواناتر
+                            SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Center(
+                                child: HugeIcon(
+                                  icon: items[index].$4,
+                                  color: items[index].$3,
+                                  size: 34,
                                 ),
                               ),
                             ),

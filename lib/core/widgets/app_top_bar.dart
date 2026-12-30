@@ -160,10 +160,11 @@ class AppTopBar extends StatelessWidget {
                                     : Alignment.centerRight,
                                 child: Directionality(
                                   textDirection: TextDirection.rtl,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
+                                  child: IntrinsicWidth(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
                                       Text(
                                         title!,
                                         textAlign: TextAlign.right,
@@ -191,7 +192,8 @@ class AppTopBar extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -416,9 +418,12 @@ class DesktopPageHeader extends StatelessWidget {
           const SizedBox(width: 12),
         ],
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: IntrinsicWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
               Text(title, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: pal.textPrimary)),
               if (subtitle != null)
@@ -427,7 +432,9 @@ class DesktopPageHeader extends StatelessWidget {
                   child: Text(subtitle!, textAlign: TextAlign.right, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: pal.textMuted)),
                 ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ],

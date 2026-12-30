@@ -2,6 +2,7 @@ import '../../../../core/providers/db_bound_provider.dart';
 import '../../../../core/utils/jalali.dart';
 import '../../../../data/mock/app_database.dart';
 import '../../../../data/models/appointment.dart';
+import '../../../../data/models/enums.dart';
 import '../../../../data/models/business_settings.dart';
 import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../../../data/models/employee.dart';
@@ -41,6 +42,7 @@ class CalendarProvider extends DbBoundProvider {
   List<Service> _serviceList = const [];
   int _loadGeneration = 0;
   Future<void>? _activeLoadFuture;
+  final Map<String, List<Appointment>> _appointmentsByDayCache = {};
 
   JalaliDate get today => _today;
   JalaliDate get anchor => _anchor;
@@ -70,8 +72,11 @@ class CalendarProvider extends DbBoundProvider {
   }
 
   void setService(String? id) {
+    if (_serviceId == id) return;
     _serviceId = id;
-    load();
+    _appointmentsByDayCache.clear();
+    // Service filtering is local; appointments need no extra network request.
+    notifyListeners();
   }
 
   void next() {
@@ -118,10 +123,12 @@ class CalendarProvider extends DbBoundProvider {
       if (generation != _loadGeneration) return;
       _serviceList = services;
       _rangeAppointments = appointments;
+      _appointmentsByDayCache.clear();
     } catch (_) {
       if (generation != _loadGeneration) return;
       _serviceList = const [];
       _rangeAppointments = const [];
+      _appointmentsByDayCache.clear();
     } finally {
       if (generation == _loadGeneration) {
         _loading = false;
@@ -139,14 +146,23 @@ class CalendarProvider extends DbBoundProvider {
     load();
   }
 
-  /// همه نوبت‌های یک روز (با اعمال فیلتر خدمت).
-  List<Appointment> appointmentsOn(JalaliDate date) {
-    return _rangeAppointments.where((a) {
-      if (!a.jalali.sameDay(date)) return false;
-      if (_serviceId != null && !a.serviceIds.contains(_serviceId)) return false;
-      return true;
-    }).toList()
-      ..sort((a, b) => a.startAt.compareTo(b.startAt));
+  /// همه نوبت‌های یک روز؛ نتیجه فیلتر و مرتب‌سازی برای استفاده مجدد cache می‌شود.
+  List<Appointment> appointmentsOn(
+    JalaliDate date, {
+    bool includeCancelled = true,
+  }) {
+    final key = '${date.year}-${date.month}-${date.day}|$_serviceId|$includeCancelled';
+    return _appointmentsByDayCache.putIfAbsent(key, () {
+      final matches = <Appointment>[];
+      for (final appointment in _rangeAppointments) {
+        if (!appointment.jalali.sameDay(date)) continue;
+        if (_serviceId != null && !appointment.serviceIds.contains(_serviceId)) continue;
+        if (!includeCancelled && appointment.status == AppointmentStatus.cancelled) continue;
+        matches.add(appointment);
+      }
+      matches.sort((a, b) => a.startAt.compareTo(b.startAt));
+      return List<Appointment>.unmodifiable(matches);
+    });
   }
 
   /// روزهای هفته جاری (شنبه تا جمعه) برای نمای هفتگی.
@@ -166,21 +182,38 @@ class CalendarProvider extends DbBoundProvider {
     ];
   }
 
-  /// خانه‌های زمانی یک روز بر اساس ساعات کاری آرایشگاه و نوبت‌های ثبت‌شده.
+  /// خانه‌های زمانی یک روز؛ جست‌وجوی نوبت فعال با اشاره‌گر خطی انجام می‌شود.
   List<TimeSlot> slotsFor(JalaliDate date, {int? intervalMinutes}) {
     final stepMinutes = intervalMinutes ?? 30;
+    if (stepMinutes <= 0) return const [];
     final dayAppointments = appointmentsOn(date);
-    final shifts = shiftsFor(date);
+    final shifts = [...shiftsFor(date)]
+      ..sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
     final slots = <TimeSlot>[];
+    var appointmentIndex = 0;
+    final dayStart = date.toDateTime();
+    final now = date.sameDay(today) ? DateTime.now() : null;
+
     for (final shift in shifts) {
       for (var minutes = shift.startMinutes; minutes < shift.endMinutes; minutes += stepMinutes) {
-        final hour = minutes ~/ 60;
-        final minute = minutes % 60;
-        final start = date.toDateTime().add(Duration(hours: hour, minutes: minute));
-        final busy = dayAppointments.where((a) {
-          return !start.isBefore(a.startAt) && start.isBefore(a.endAt);
-        }).toList();
-        slots.add(TimeSlot(hour: hour, minute: minute, appointment: busy.isEmpty ? null : busy.first, isPast: date.sameDay(today) && DateTime.now().isAfter(start)));
+        final start = dayStart.add(Duration(minutes: minutes));
+        while (appointmentIndex < dayAppointments.length &&
+            !start.isBefore(dayAppointments[appointmentIndex].endAt)) {
+          appointmentIndex++;
+        }
+        Appointment? busy;
+        if (appointmentIndex < dayAppointments.length) {
+          final candidate = dayAppointments[appointmentIndex];
+          if (!start.isBefore(candidate.startAt) && start.isBefore(candidate.endAt)) {
+            busy = candidate;
+          }
+        }
+        slots.add(TimeSlot(
+          hour: minutes ~/ 60,
+          minute: minutes % 60,
+          appointment: busy,
+          isPast: now != null && now.isAfter(start),
+        ));
       }
     }
     return slots;

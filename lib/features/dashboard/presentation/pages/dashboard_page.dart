@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -24,7 +23,6 @@ import '../../../activity_logs/presentation/providers/activity_provider.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/dashboard_sections.dart';
-import '../widgets/dashboard_glass.dart';
 import '../widgets/performance_chart.dart';
 import '../../../notifications/presentation/providers/notifications_provider.dart';
 import '../widgets/dashboard_insights.dart';
@@ -757,34 +755,22 @@ class _DashboardDayPicker extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: () => onSelected(day),
-              child: DashboardGlassClip(
-                radius: 18,
-                child: LiquidGlassLayer(
-                  settings: DashboardGlassStyle.settings(context),
-                  defaultAppearance: DashboardGlassStyle.appearance(context),
-                  child: LiquidGlass(
-                    shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      width: 66,
-                      padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
-                      decoration: BoxDecoration(
-                        gradient: selected ? pal.primaryGradient : null,
-                        color: selected
-                            ? null
-                            : DashboardGlassStyle.surface(context, darkAlpha: 0.10),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: selected
-                              ? pal.primaryBright.withValues(alpha: 0.9)
-                              : pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
-                        ),
-                        boxShadow: selected
-                            ? AppShadows.glow(pal.primary, opacity: 0.18, blur: 12)
-                            : const [],
-                      ),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                width: 66,
+                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
+                decoration: BoxDecoration(
+                  color: selected ? pal.primary : pal.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: selected ? pal.primaryBright : pal.border,
+                  ),
+                  boxShadow: selected
+                      ? AppShadows.glow(pal.primary, opacity: 0.14, blur: 8)
+                      : const [],
+                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(
                           jalali.weekdayName.length > 3
                               ? jalali.weekdayName.substring(0, 3)
@@ -821,9 +807,6 @@ class _DashboardDayPicker extends StatelessWidget {
                           ),
                         ),
                       ]),
-                    ),
-                  ),
-                ),
               ),
             ),
           );

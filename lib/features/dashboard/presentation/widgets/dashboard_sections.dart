@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_palette.dart';
@@ -8,7 +7,6 @@ import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/activity_tile.dart';
 import '../../../../core/widgets/app_card.dart';
-import 'dashboard_glass.dart';
 import '../../../../core/widgets/badges.dart';
 import '../../../../data/models/activity_log.dart';
 import '../../../../data/models/appointment.dart';
@@ -101,8 +99,6 @@ class QuickActionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    final brightness = Theme.of(context).brightness;
-    final isDark = brightness == Brightness.dark;
     final actions = [
       ('نوبت جدید', HugeIcons.strokeRoundedAdd01, pal.primaryBright, '/appointments/new'),
       ('مشتری جدید', HugeIcons.strokeRoundedUser, pal.success, '/customers/new'),
@@ -120,88 +116,50 @@ class QuickActionsRow extends StatelessWidget {
             Semantics(
               button: true,
               label: action.$1,
-              child: DashboardGlassClip(
-                radius: 18,
-                child: LiquidGlassLayer(
-                  settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-                  child: LiquidGlass(
-                    shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => context.push(action.$4),
-                        child: Container(
-                          width: 96,
-                          padding: const EdgeInsets.fromLTRB(8, 12, 8, 11),
+              child: Material(
+                color: pal.surface,
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => context.push(action.$4),
+                  child: Container(
+                    width: 96,
+                    padding: const EdgeInsets.fromLTRB(8, 12, 8, 11),
+                    decoration: BoxDecoration(
+                      color: pal.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: pal.border),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: action.$3.withValues(alpha: DashboardGlassStyle.borderAlpha(context)),
-                            ),
-                            gradient: isDark
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      action.$3.withValues(alpha: 0.08),
-                                      pal.surface.withValues(alpha: 0.06),
-                                    ],
-                                  )
-                                : null,
+                            color: action.$3.withValues(alpha: 0.11),
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 50,
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      action.$3.withValues(alpha: isDark ? 0.20 : 0.12),
-                                      action.$3.withValues(alpha: isDark ? 0.10 : 0.06),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: action.$3.withValues(alpha: 0.34),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: action.$3.withValues(alpha: isDark ? 0.14 : 0.08),
-                                      blurRadius: 12,
-                                      spreadRadius: -4,
-                                    ),
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: HugeIcon(
-                                  icon: action.$2,
-                                  color: action.$3,
-                                  size: 28,
-                                ),
-                              ),
-                              const SizedBox(height: 9),
-                              Text(
-                                action.$1,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: pal.textPrimary,
-                                ),
-                              ),
-                            ],
+                          child: HugeIcon(
+                            icon: action.$2,
+                            color: action.$3,
+                            size: 27,
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 9),
+                        Text(
+                          action.$1,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: pal.textPrimary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -258,10 +216,7 @@ class DayStatusCards extends StatelessWidget {
       builder: (context, constraints) {
         const spacing = 15.0;
         final width = (constraints.maxWidth - spacing * 3) / 4;
-        return LiquidGlassLayer(
-          settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-          child: Row(
+        return Row(
             children: [
               for (var index = 0; index < items.length; index++) ...[
                 if (index > 0) const SizedBox(width: spacing),
@@ -320,7 +275,6 @@ class DayStatusCards extends StatelessWidget {
                 ),
               ],
             ],
-          ),
         );
       },
     );
@@ -342,7 +296,7 @@ class StatusBreakdownCard extends StatelessWidget {
         children: [
           const SectionHeader(title: 'وضعیت نوبت‌ها'),
           const SizedBox(height: 8),
-          Center(child: StatusDonut(counts: counts, size: 136, useGlassLegend: true)),
+          Center(child: StatusDonut(counts: counts, size: 136, useGlassLegend: false)),
         ],
       ),
     );

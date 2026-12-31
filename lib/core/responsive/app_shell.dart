@@ -141,7 +141,8 @@ class MobileBottomNav extends StatelessWidget {
                 left: 12,
                 right: 12,
                 bottom: 10,
-                child: LiquidGlassLayer(
+                child: RepaintBoundary(
+                  child: LiquidGlassLayer(
                   settings: LiquidGlassSettings.ios27Regular(
                     brightness: Theme.of(context).brightness,
                     tintAmount: 0.55,
@@ -168,17 +169,20 @@ class MobileBottomNav extends StatelessWidget {
                     ),
                   ),
                 ),
+                ),
               ),
               Positioned(
                 left: 12,
                 right: 12,
                 bottom: 10,
                 height: 68,
-                child: Row(
-                  children: [
-                    for (var slot = 0; slot < 5; slot++)
-                      Expanded(child: _buildSlot(context, slot)),
-                  ],
+                child: RepaintBoundary(
+                  child: Row(
+                    children: [
+                      for (var slot = 0; slot < 5; slot++)
+                        Expanded(child: _buildSlot(context, slot)),
+                    ],
+                  ),
                 ),
               ),
               if (showAdd) Positioned(bottom: 42, child: _AddButton(onTap: onAdd)),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/fa_num.dart';
 import '../../../../core/utils/formatters.dart';
@@ -8,7 +7,6 @@ import '../../../../core/widgets/app_chart.dart';
 import '../../../../data/models/report_analytics.dart';
 import '../../../../data/models/enums.dart';
 import '../../../../core/widgets/app_card.dart';
-import 'dashboard_glass.dart';
 
 /// نمودارها و شاخص‌های داشبورد از مدل گزارش مشترک تغذیه می‌شوند.
 class DashboardInsights extends StatelessWidget {
@@ -40,21 +38,9 @@ class DashboardInsights extends StatelessWidget {
       }),
       // Compact gap between analytics and combined filters.
       const SizedBox(height: 2),
-      DashboardGlassClip(
-        radius: 18,
-        child: LiquidGlassLayer(
-          settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-          child: LiquidGlass(
-            shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-              decoration: BoxDecoration(
-                color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AppCard(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('فیلترهای ترکیبی', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, c) {
@@ -74,9 +60,6 @@ class DashboardInsights extends StatelessWidget {
         Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(
           onPressed: () => onFilterChanged(const ReportAnalyticsFilter()), child: const Text('پاک‌کردن فیلترها'))),
               ]),
-            ),
-          ),
-        ),
       ),
       const SizedBox(height: 12),
       _Chart(title: 'ترکیب روش‌های پرداخت', subtitle: 'مبالغ خالص دریافتی پس از کسر برگشت وجه', child: AppChart(
@@ -170,60 +153,41 @@ class DashboardInsights extends StatelessWidget {
       if (selection != null) changed(selection.value);
     }
 
-    return DashboardGlassClip(
-      radius: 14,
-      child: LiquidGlassLayer(
-        settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-        child: LiquidGlass(
-          shape: const LiquidRoundedSuperellipse(borderRadius: 14),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: openOptions,
-              child: Container(
-                key: fieldKey,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                decoration: BoxDecoration(
-                  color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
-                ),
-                child: Row(
+    return Material(
+      color: pal.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: openOptions,
+        child: Container(
+          key: fieldKey,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          decoration: BoxDecoration(
+            color: pal.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: pal.border),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            label,
-                            style: TextStyle(color: pal.textSecondary, fontSize: 10.5),
-                          ),
-                          const SizedBox(height: 4),
-                          DefaultTextStyle(
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: pal.textPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            child: selectedItem.child,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    HugeIcon(
-                      icon: HugeIcons.strokeRoundedArrowDown01,
-                      color: pal.textMuted,
-                      size: 17,
+                    Text(label, style: TextStyle(color: pal.textSecondary, fontSize: 10.5)),
+                    const SizedBox(height: 4),
+                    DefaultTextStyle(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: pal.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+                      child: selectedItem.child,
                     ),
                   ],
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, color: pal.textMuted, size: 17),
+            ],
           ),
         ),
       ),
@@ -245,50 +209,36 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
-    return DashboardGlassClip(
-      radius: 18,
-      child: LiquidGlassLayer(
-        settings: DashboardGlassStyle.settings(context),
-          defaultAppearance: DashboardGlassStyle.appearance(context),
-        child: LiquidGlass(
-          shape: const LiquidRoundedSuperellipse(borderRadius: 18),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+    return AppCard(
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: DashboardGlassStyle.surface(context, darkAlpha: 0.12),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: pal.border.withValues(alpha: DashboardGlassStyle.borderAlpha(context))),
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Row(
+            alignment: Alignment.center,
+            child: HugeIcon(icon: icon, color: color, size: 25),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: HugeIcon(icon: icon, color: color, size: 25),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: pal.textSecondary)),
-                      const SizedBox(height: 4),
-                      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
-                    ],
-                  ),
-                ),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: pal.textSecondary)),
+                const SizedBox(height: 4),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pal.textPrimary)),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
